@@ -334,11 +334,15 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 pt-2.5 sm:pt-3">
               <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
                 <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">FORMATI</span>
-                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-neutral-200 truncate block">VST3 & AU</span>
+                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-neutral-200 truncate block">
+                  {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).formats}
+                </span>
               </div>
               <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
                 <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">LATENZA</span>
-                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-emerald-400 truncate block">0.0 ms Safe</span>
+                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-emerald-400 truncate block">
+                  {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).latencyLabel}
+                </span>
               </div>
               <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
                 <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">CPU GUARD</span>
@@ -360,13 +364,13 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               </span>
               <span className="text-emerald-400 font-semibold text-[10px] sm:text-[11px] flex items-center gap-1 shrink-0 self-end sm:self-auto">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>64-bit • 0 ms</span>
+                <span>64-bit • {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).latencyLabel}</span>
               </span>
             </div>
 
             {/* Live Web Audio A/B Demo Player */}
             <div className="mt-3">
-              <ProAudioDemoPlayer pluginId={plugin.id} pluginName={plugin.name} />
+              <ProAudioDemoPlayer key={plugin.id} pluginId={plugin.id} pluginName={plugin.name} />
             </div>
           </div>
         </div>
@@ -798,30 +802,27 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                   <span>DIAGRAMMA DEL FLUSSO DI SEGNALE & TOPOLOGIA HARDWARE</span>
                 </span>
                 <span className="text-[9.5px] sm:text-[10px] font-mono text-neutral-400">
-                  Zero Latency Live Processing
+                  {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).topology} • {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).latencyLabel}
                 </span>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-center font-mono">
-                <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black border border-neutral-800 relative">
-                  <span className="text-[8px] sm:text-[8.5px] text-neutral-500 uppercase block">STAGE 01</span>
-                  <span className="text-[11px] sm:text-xs font-bold text-white block mt-0.5">INPUT BUFFER</span>
-                  <span className="text-[8.5px] sm:text-[9.5px] text-amber-400/90 block mt-1 truncate">Transformer Impedance</span>
-                </div>
-                <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black border border-amber-500/30 relative">
-                  <span className="text-[8px] sm:text-[8.5px] text-neutral-500 uppercase block">STAGE 02</span>
-                  <span className="text-[11px] sm:text-xs font-bold text-amber-300 block mt-0.5">TUBE HARMONICS</span>
-                  <span className="text-[8.5px] sm:text-[9.5px] text-amber-400/90 block mt-1 truncate">2nd & 3rd Non-Linear</span>
-                </div>
-                <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black border border-emerald-500/30 relative">
-                  <span className="text-[8px] sm:text-[8.5px] text-neutral-500 uppercase block">STAGE 03</span>
-                  <span className="text-[11px] sm:text-xs font-bold text-emerald-400 block mt-0.5">CORE DSP</span>
-                  <span className="text-[8.5px] sm:text-[9.5px] text-emerald-400/90 block mt-1 truncate">64-Bit Float Math</span>
-                </div>
-                <div className="p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black border border-cyan-500/30 relative">
-                  <span className="text-[8px] sm:text-[8.5px] text-neutral-500 uppercase block">STAGE 04</span>
-                  <span className="text-[11px] sm:text-xs font-bold text-cyan-400 block mt-0.5">OUTPUT GAIN</span>
-                  <span className="text-[8.5px] sm:text-[9.5px] text-cyan-400/90 block mt-1 truncate">True Peak Guard</span>
-                </div>
+                {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).signalFlow.map((stage, idx) => {
+                  const stageColors = [
+                    'border-neutral-800 text-white',
+                    'border-amber-500/30 text-amber-300',
+                    'border-emerald-500/30 text-emerald-400',
+                    'border-cyan-500/30 text-cyan-400',
+                  ];
+                  return (
+                    <div key={stage} className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black border relative ${stageColors[idx] || 'border-neutral-800 text-white'}`}>
+                      <span className="text-[8px] sm:text-[8.5px] text-neutral-500 uppercase block">STAGE 0{idx + 1}</span>
+                      <span className="text-[11px] sm:text-xs font-bold block mt-0.5 break-words">{stage}</span>
+                      <span className="text-[8.5px] sm:text-[9.5px] text-neutral-400 block mt-1 truncate">
+                        {idx === 0 ? 'Input Conditioning' : idx === 3 ? 'Output Safety' : (PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).oversampling}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

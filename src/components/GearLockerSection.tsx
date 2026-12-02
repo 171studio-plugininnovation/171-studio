@@ -363,7 +363,7 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
             </div>
             <div>
               <strong className="text-white text-xs block">171Plugin Innovation</strong>
-              <span className="text-[10.5px] text-neutral-400 block mt-0.5">RealTune v2.2.1, EasyVoice v3.2.1, VocalCraft v2.2.1</span>
+              <span className="text-[10.5px] text-neutral-400 block mt-0.5">RealTune v2.2.1, EasyVoice v3.2.1, CleanReso v2.3.0, PerfectPre v2.2.0</span>
             </div>
             <span className="text-[9px] font-mono text-amber-400 font-semibold">Zero Latenza di Tracking</span>
           </div>

@@ -413,10 +413,10 @@ assertTest('Counter Visite', 'Visualizzazione counter in Footer e Hero rack tele
 console.log('\n\x1b[34m[PILLAR 5/6] PACCHETTI PLUGIN v2.2.5 & AUDIO THE GOD CYPHER\x1b[0m');
 
 const requiredPlugins = [
-  { name: '171 RealTune', file: '171RealTune_v2.2.5_Win64.zip', minSize: 19_000_000 },
-  { name: '171 PerfectPre', file: '171PerfectPre_v2.2.5_Win64.zip', minSize: 18_000_000 },
-  { name: '171 EasyVoice', file: '171EasyVoice_v2.2.5_Win64.zip', minSize: 30_000_000 },
-  { name: '171 SpaceLuxe', file: '171SpaceLuxe_v2.2.5_Win64.zip', minSize: 8_500_000 },
+  { name: '171 RealTune', file: '171RealTune_v2.2.1_Win64.zip', minSize: 19_000_000 },
+  { name: '171 PerfectPre', file: '171PerfectPre_v2.2.0_Win64.zip', minSize: 18_000_000 },
+  { name: '171 EasyVoice', file: '171EasyVoice_v3.2.1_Win64.zip', minSize: 30_000_000 },
+  { name: '171 CleanReso', file: '171CleanReso_v2.3.0_Win64.zip', minSize: 11_000_000 },
 ];
 
 for (const p of requiredPlugins) {
@@ -489,7 +489,16 @@ assertTest('Live Server', 'Verifica contenuto live: tariffe microfoni caricate n
     throw new Error('Nessun bundle JS rilevato su https://171studio.it');
   }
   const bundleUrl = `https://171studio.it/assets/${match[1]}`;
-  const jsOutput = execSync(`node -e "fetch('${bundleUrl}').then(r=>r.text()).then(t=>{ console.log(t.includes('lewitt-440') && t.includes('+10€ A SESSIONE') && t.includes('warm-wa47jr') && t.includes('shure-sm7b') && t.includes('rode-nt1a')) })"`).toString().trim();
+  const jsOutput = execSync(`node -e "
+    fetch('${bundleUrl}').then(r=>r.text()).then(async t => {
+      const m = t.match(/BookingSessionPage-[a-zA-Z0-9_\\-]+\\.js/);
+      let targetText = t;
+      if (m) {
+        targetText = await fetch('https://171studio.it/assets/' + m[0]).then(r=>r.text());
+      }
+      console.log(targetText.includes('lewitt-440') && targetText.includes('+10€ A SESSIONE') && targetText.includes('warm-wa47jr') && targetText.includes('shure-sm7b') && targetText.includes('rode-nt1a'));
+    })
+  "`).toString().trim();
 
   if (jsOutput !== 'true') {
     throw new Error(`Verifica runtime tariffe microfoni live fallita: ${jsOutput}`);
