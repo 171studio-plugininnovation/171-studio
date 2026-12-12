@@ -1593,15 +1593,15 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-amber-300">
                       <span>Pack 4 Ore Messina (Mezza Giornata):</span>
-                      <strong className="text-amber-400">70€ (17,50€/h)</strong>
+                      <strong className="text-amber-400">90€ (22,50€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-emerald-400">
                       <span>Day-Slot 8 Ore Messina (Intera Giornata):</span>
-                      <strong className="text-emerald-400">135€ (16,88€/h)</strong>
+                      <strong className="text-emerald-400">150€ (18,75€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-indigo-300">
                       <span>Pack Weekend 16 Ore (2 Giorni Intensivi):</span>
-                      <strong className="text-indigo-400">250€ (15,63€/h)</strong>
+                      <strong className="text-indigo-400">300€ (18,75€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Mix &amp; Master in Studio (1h REC inclusa):</span>
@@ -1616,12 +1616,12 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       <strong className="text-amber-400">{siteContent.soloMixOnlinePrice ?? 45}€ fisso</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Brano Completo (Non Esclusivo, 3h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 130}€</strong>
+                      <span>Brano Completo (Non Esclusivo, 1h REC):</span>
+                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 150}€ (+20€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Brano Completo (Esclusivo Totale, 3h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 320}€</strong>
+                      <span>Brano Completo (Esclusivo Totale, 2h REC):</span>
+                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 250}€ (+25€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Produzione Beat / Base (Senza Esclusiva):</span>

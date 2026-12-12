@@ -268,21 +268,25 @@ assertTest('Automatismi', 'Generazione file calendario standard iCalendar (.ICS)
   return `File .ICS generato correttamente (${icsContent.length} bytes)`;
 });
 
-assertTest('Automatismi', 'Motore tariffe: Pacchetti Messina (4h 70€, 8h 135€, 16h 250€) + Mix&Master 1h REC', () => {
+assertTest('Automatismi', 'Motore tariffe: Pacchetti Messina (4h 90€, 8h 150€, 16h 300€) + Brano Completo + Mix&Master', () => {
   const pack4h = calculateEstimatedPrice('pack_4h_messina', 4);
   const pack4hExtra = calculateEstimatedPrice('pack_4h_messina', 6);
   const pack8h = calculateEstimatedPrice('pack_8h_day_messina', 8);
   const pack16h = calculateEstimatedPrice('pack_weekend_16h', 16);
   const mix1h = calculateEstimatedPrice('mix_master', 1);
   const mix2h = calculateEstimatedPrice('mix_master', 2);
+  const branoNonEscl = calculateEstimatedPrice('brano_completo_non_esclusivo', 2);
+  const branoEscl = calculateEstimatedPrice('brano_completo_esclusivo', 3);
 
-  if (pack4h.total !== 70) throw new Error(`Pack 4h base errato: ${pack4h.total}`);
-  if (pack4hExtra.total !== 70 + (2 * 20)) throw new Error(`Pack 4h + 2h extra errato: ${pack4hExtra.total}`);
-  if (pack8h.total !== 135) throw new Error(`Pack 8h errato: ${pack8h.total}`);
-  if (pack16h.total !== 250) throw new Error(`Pack 16h errato: ${pack16h.total}`);
+  if (pack4h.total !== 90) throw new Error(`Pack 4h base errato: ${pack4h.total}`);
+  if (pack4hExtra.total !== 90 + (2 * 20)) throw new Error(`Pack 4h + 2h extra errato: ${pack4hExtra.total}`);
+  if (pack8h.total !== 150) throw new Error(`Pack 8h errato: ${pack8h.total}`);
+  if (pack16h.total !== 300) throw new Error(`Pack 16h errato: ${pack16h.total}`);
   if (mix1h.total !== 60) throw new Error(`Mix&Master 1h REC inclusa errato: ${mix1h.total}`);
   if (mix2h.total !== 80) throw new Error(`Mix&Master + 1h extra errato: ${mix2h.total}`);
-  return `4h=70€, 6h=110€, 8h=135€, 16h=250€, Mix&Master(1h)=60€`;
+  if (branoNonEscl.total !== 170) throw new Error(`Brano non esclusivo 1h+1h errato: ${branoNonEscl.total}`);
+  if (branoEscl.total !== 275) throw new Error(`Brano esclusivo 2h+1h errato: ${branoEscl.total}`);
+  return `4h=90€, 8h=150€, 16h=300€, Mix&Master(1h)=60€, BranoNonEscl(2h)=170€, BranoEscl(3h)=275€`;
 });
 
 // ========================================================================================
