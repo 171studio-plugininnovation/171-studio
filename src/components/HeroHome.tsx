@@ -376,6 +376,51 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
         )}
       </section>
 
+      {/* 5. COMPACT REAL STUDIO PHOTO STRIP */}
+      <section className="space-y-3" aria-label="Lo Studio a Messina">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
+              MESSINA • REGIA &amp; SALA RIPRESA
+            </span>
+            <h3 className="text-lg font-heading font-bold text-white">
+              Lo Studio dal Vivo
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('chi-siamo')}
+            className="text-xs font-mono text-amber-400 hover:text-amber-300 flex items-center gap-1 cursor-pointer"
+          >
+            <span>Vedi Tutto</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { src: '/assets/studio-gallery/apollo-twin-x.jpg', alt: '171 Studio Messina - Universal Audio Apollo Twin X' },
+            { src: '/assets/studio-gallery/rode-nt1a-regia.jpg', alt: '171 Studio Messina - Microfono RØDE NT1-A e Regia' },
+            { src: '/assets/studio-gallery/lewitt-control-room.jpg', alt: '171 Studio Messina - Microfono Lewitt e Monitor Kali LP-6' },
+            { src: '/assets/studio-gallery/lounge-messina.jpg', alt: '171 Studio Messina - Sala Lounge con Vista su Messina' },
+          ].map((photo) => (
+            <button
+              key={photo.src}
+              type="button"
+              onClick={() => onNavigate('chi-siamo')}
+              className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-neutral-800/80 hover:border-amber-500/40 bg-neutral-950 cursor-pointer"
+            >
+              <img
+                src={getAssetUrl(photo.src)}
+                alt={photo.alt}
+                loading="lazy"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </button>
+          ))}
+        </div>
+      </section>
+
     </div>
   );
 };

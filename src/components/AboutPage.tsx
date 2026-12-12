@@ -5,6 +5,7 @@ import { useStudio } from '../context/StudioContext';
 import { DEFAULT_PAGE_VALUES } from '../types/cms';
 import { StudioButton } from './ui';
 import { GearLockerSection } from './GearLockerSection';
+import { getAssetUrl } from '../utils/assetPath';
 import { CheckCircle2, Shield, Activity, Waves, Zap } from 'lucide-react';
 
 interface AboutPageProps {
@@ -243,6 +244,44 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </StudioButton>
           </div>
         </div>
+
+        {/* Real Studio Photo Gallery */}
+        <section className="space-y-4 pt-2" aria-label="Galleria Fotografica 171 Studio Messina">
+          <div>
+            <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 font-bold">
+              GALLERIA REALE • MESSINA
+            </span>
+            <h2 className="text-2xl font-heading font-black text-white mt-0.5">
+              Dentro 171 Studio
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              { src: '/assets/studio-gallery/apollo-twin-x.jpg', label: 'Universal Audio Apollo Twin X' },
+              { src: '/assets/studio-gallery/rode-nt1a-regia.jpg', label: 'Postazione RØDE NT1-A & Kali LP-6' },
+              { src: '/assets/studio-gallery/lewitt-control-room.jpg', label: 'Regia Lewitt & Dual Monitor' },
+              { src: '/assets/studio-gallery/production-desk.jpg', label: 'Production Desk & Controller MIDI' },
+              { src: '/assets/studio-gallery/sessione-regia.jpg', label: 'Sessione Mix & Master in Regia' },
+              { src: '/assets/studio-gallery/lounge-messina.jpg', label: 'Area Lounge con Vista su Messina' },
+            ].map((item) => (
+              <figure
+                key={item.src}
+                className="group relative aspect-[4/3] rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-950"
+              >
+                <img
+                  src={getAssetUrl(item.src)}
+                  alt={`171 Studio Messina - ${item.label}`}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent px-4 py-3 text-xs font-mono text-neutral-200">
+                  {item.label}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
 
       </div>
 
