@@ -713,60 +713,98 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 ))}
               </div>
 
-              {/* Service Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {filteredServices.map((srv) => {
-                  const isSelected = selectedService === srv.id;
-                  return (
-                    <HardwareTiltCard
-                      key={srv.id}
-                      maxTilt={5}
-                      glareColor="gold"
-                      showCornerRivets={true}
-                      isSelected={isSelected}
-                      onClick={() => {
-                        setSelectedService(srv.id);
-                        if (srv.includesHours && hours < srv.includesHours) {
-                          setHours(srv.includesHours);
-                        }
-                      }}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setSelectedService(srv.id);
-                          if (srv.includesHours && hours < srv.includesHours) {
-                            setHours(srv.includesHours);
-                          }
-                        }
-                      }}
-                      className={`text-left p-4 rounded-2xl transition-all text-xs flex flex-col justify-between cursor-pointer overflow-hidden ${
-                        isSelected
-                          ? 'bg-gradient-to-b from-amber-500/20 to-amber-600/5'
-                          : 'bg-neutral-900/70 hover:bg-neutral-900'
-                      }`}
-                      aria-label={`Seleziona ${srv.title}`}
-                    >
-                      <div className="mb-2">
-                        <div className="flex items-start justify-between gap-1 mb-1.5">
-                          <span className="font-semibold text-white text-sm">{srv.title}</span>
-                          {isSelected && (
-                            <span className="w-4 h-4 rounded-full bg-amber-400 text-black flex items-center justify-center shrink-0 shadow-sm shadow-amber-400">
-                              <Check className="w-3 h-3 stroke-[3]" />
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[11px] font-mono text-amber-400 font-bold block mb-1">
-                          {srv.priceNote}
+              {/* Two Sections: Servizi in Studio & Servizi Online */}
+              <div className="space-y-6">
+                {(
+                  [
+                    {
+                      mode: 'in_studio' as const,
+                      title: 'Servizi in Studio — Messina',
+                      badge: 'Include 1h+ di REC • Presenza Fonico',
+                      items: filteredServices.filter((s) => s.deliveryMode === 'in_studio'),
+                    },
+                    {
+                      mode: 'online' as const,
+                      title: 'Servizi Online — A Distanza',
+                      badge: 'Invio Stems / Remoto (No REC)',
+                      items: filteredServices.filter((s) => s.deliveryMode === 'online'),
+                    },
+                  ] as const
+                )
+                  .filter((sec) => sec.items.length > 0)
+                  .map((sec) => (
+                    <div key={sec.mode} className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-neutral-800/80">
+                        <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">
+                          {sec.title}
+                        </h3>
+                        <span
+                          className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${
+                            sec.mode === 'in_studio'
+                              ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                              : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                          }`}
+                        >
+                          {sec.badge}
                         </span>
-                        <p className="text-[11px] text-neutral-400 leading-relaxed font-light">
-                          {srv.description}
-                        </p>
                       </div>
-                    </HardwareTiltCard>
-                  );
-                })}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        {sec.items.map((srv) => {
+                          const isSelected = selectedService === srv.id;
+                          return (
+                            <HardwareTiltCard
+                              key={srv.id}
+                              maxTilt={5}
+                              glareColor="gold"
+                              showCornerRivets={true}
+                              isSelected={isSelected}
+                              onClick={() => {
+                                setSelectedService(srv.id);
+                                if (srv.includesHours && hours < srv.includesHours) {
+                                  setHours(srv.includesHours);
+                                }
+                              }}
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  setSelectedService(srv.id);
+                                  if (srv.includesHours && hours < srv.includesHours) {
+                                    setHours(srv.includesHours);
+                                  }
+                                }
+                              }}
+                              className={`text-left p-4 rounded-2xl transition-all text-xs flex flex-col justify-between cursor-pointer overflow-hidden ${
+                                isSelected
+                                  ? 'bg-gradient-to-b from-amber-500/20 to-amber-600/5'
+                                  : 'bg-neutral-900/70 hover:bg-neutral-900'
+                              }`}
+                              aria-label={`Seleziona ${srv.title}`}
+                            >
+                              <div className="mb-2">
+                                <div className="flex items-start justify-between gap-1 mb-1.5">
+                                  <span className="font-semibold text-white text-sm">{srv.title}</span>
+                                  {isSelected && (
+                                    <span className="w-4 h-4 rounded-full bg-amber-400 text-black flex items-center justify-center shrink-0 shadow-sm shadow-amber-400">
+                                      <Check className="w-3 h-3 stroke-[3]" />
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[11px] font-mono text-amber-400 font-bold block mb-1">
+                                  {srv.priceNote}
+                                </span>
+                                <p className="text-[11px] text-neutral-400 leading-relaxed font-light">
+                                  {srv.description}
+                                </p>
+                              </div>
+                            </HardwareTiltCard>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
               </div>
 
               {/* INTERACTIVE DURATION SELECTION BAR (Ore & Minuti) */}
@@ -783,7 +821,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           Barra a Selezione Ore & Minuti
                         </span>
                         <span className="text-[11px] text-neutral-400 font-light">
-                          Tariffa oraria {siteContent.hourlyRecordingPrice ?? 25}€/h (minimo 1 ora, regolabile a scatti di 30 minuti)
+                          Tariffa oraria {siteContent.hourlyRecordingPrice ?? 20}€/h (minimo 1 ora, regolabile a scatti di 30 minuti)
                         </span>
                       </div>
                     </div>
@@ -1531,7 +1569,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <ul className="text-xs font-mono space-y-2 text-neutral-300">
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Registrazione Vocale / Strumentale:</span>
-                      <strong className="text-amber-400">{siteContent.hourlyRecordingPrice ?? 25}€ / ora</strong>
+                      <strong className="text-amber-400">{siteContent.hourlyRecordingPrice ?? 20}€ / ora</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-neutral-400 text-[11px]">
                       <span>Setup di Studio (Apollo Twin X Duo, Palmer, Kali LP-6 2nd Wave, Auratone 5C, PG-1):</span>
@@ -1555,43 +1593,43 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-amber-300">
                       <span>Pack 4 Ore Messina (Mezza Giornata):</span>
-                      <strong className="text-amber-400">90€ (22,50€/h)</strong>
+                      <strong className="text-amber-400">70€ (17,50€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-emerald-400">
                       <span>Day-Slot 8 Ore Messina (Intera Giornata):</span>
-                      <strong className="text-emerald-400">170€ (21,25€/h)</strong>
+                      <strong className="text-emerald-400">135€ (16,88€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-indigo-300">
                       <span>Pack Weekend 16 Ore (2 Giorni Intensivi):</span>
-                      <strong className="text-indigo-400">320€ (20€/h)</strong>
+                      <strong className="text-indigo-400">250€ (15,63€/h)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Mix & Master in Studio:</span>
-                      <strong className="text-amber-400">{siteContent.mixMasterPrice ?? 50}€ + {siteContent.hourlyRecordingPrice ?? 25}€/h</strong>
+                      <span>Mix &amp; Master in Studio (1h REC inclusa):</span>
+                      <strong className="text-amber-400">{siteContent.mixMasterPrice ?? 45}€ (+{siteContent.hourlyRecordingPrice ?? 20}€/h extra)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Solo Master Traccia:</span>
-                      <strong className="text-amber-400">{siteContent.soloMasterPrice ?? 40}€ fisso</strong>
+                      <span>Solo Master Online:</span>
+                      <strong className="text-amber-400">{siteContent.soloMasterPrice ?? 25}€ fisso</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Solo Mix Online:</span>
-                      <strong className="text-amber-400">{siteContent.soloMixOnlinePrice ?? 60}€ fisso</strong>
+                      <strong className="text-amber-400">{siteContent.soloMixOnlinePrice ?? 40}€ fisso</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Brano Completo (Non Esclusivo, 3h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 150}€</strong>
+                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 110}€</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Brano Completo (Esclusivo Totale, 3h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 200}€</strong>
+                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 150}€</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Produzione Beat / Base (Senza Esclusiva):</span>
-                      <strong className="text-amber-400">{siteContent.produzioneNonEsclusivaPrice ?? 50}€</strong>
+                      <strong className="text-amber-400">{siteContent.produzioneNonEsclusivaPrice ?? 35}€</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Produzione Beat / Base (Esclusiva Totale):</span>
-                      <strong className="text-amber-400">{siteContent.produzioneEsclusivaPrice ?? siteContent.beatProductionPrice ?? 150}€</strong>
+                      <strong className="text-amber-400">{siteContent.produzioneEsclusivaPrice ?? siteContent.beatProductionPrice ?? 100}€</strong>
                     </li>
                     <li className="flex justify-between pt-1 text-[11px] text-amber-400/90 font-sans">
                       <span>🎓 Studenti UniMe / Giovani Artisti Messina:</span>

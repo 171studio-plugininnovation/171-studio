@@ -15,6 +15,7 @@ export interface ServiceOption {
   id: ServiceType;
   title: string;
   category: 'Recording' | 'Pacchetti Messina' | 'Mix & Master' | 'Pacchetti Brano' | 'Produzione';
+  deliveryMode: 'in_studio' | 'online';
   basePrice: number;
   priceNote: string;
   description: string;
@@ -22,15 +23,16 @@ export interface ServiceOption {
   allowsExtraHours?: boolean;
 }
 
-export const HOURLY_STUDIO_RATE = 25; // 25€ all'ora
+export const HOURLY_STUDIO_RATE = 20; // 20€ all'ora
 
 export const SERVICE_OPTIONS: ServiceOption[] = [
   {
     id: 'recording_hourly',
     title: 'Sessione di Registrazione (Tariffa Oraria)',
     category: 'Recording',
-    basePrice: 25,
-    priceNote: '25€ / ora',
+    deliveryMode: 'in_studio',
+    basePrice: 20,
+    priceNote: '20€ / ora',
     description: 'Registrazione vocale o strumentale in ambiente trattato con feedback diretto dell\'ingegnere del suono.',
     allowsExtraHours: true,
   },
@@ -38,8 +40,9 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     id: 'pack_4h_messina',
     title: 'Pack 4 Ore Messina (Mezza Giornata)',
     category: 'Pacchetti Messina',
-    basePrice: 90,
-    priceNote: '90€ (22,50€/h — Risparmi 10€)',
+    deliveryMode: 'in_studio',
+    basePrice: 70,
+    priceNote: '70€ (17,50€/h — Risparmi 10€)',
     description: '4 ore continuative di registrazione vocale o acustica con fonico dedicato. Ideale per 1-2 tracce vocali complete.',
     includesHours: 4,
     allowsExtraHours: true,
@@ -48,8 +51,9 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     id: 'pack_8h_day_messina',
     title: 'Day-Slot 8 Ore Messina (Intera Giornata)',
     category: 'Pacchetti Messina',
-    basePrice: 170,
-    priceNote: '170€ (21,25€/h — Risparmi 30€)',
+    deliveryMode: 'in_studio',
+    basePrice: 135,
+    priceNote: '135€ (16,88€/h — Risparmi 25€)',
     description: 'Giornata intera di produzione e registrazione in studio (8h) con fonico e supporto editing. Formula leader a Messina.',
     includesHours: 8,
     allowsExtraHours: true,
@@ -58,45 +62,31 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     id: 'pack_weekend_16h',
     title: 'Pack Weekend 16 Ore (2 Giorni)',
     category: 'Pacchetti Messina',
-    basePrice: 320,
-    priceNote: '320€ (20€/h — Risparmi 80€)',
+    deliveryMode: 'in_studio',
+    basePrice: 250,
+    priceNote: '250€ (15,63€/h — Risparmi 70€)',
     description: 'Sessione intensiva su due giornate (8h + 8h) ideale per band, produzione EP da 4-5 brani o registrazione intero album.',
     includesHours: 16,
     allowsExtraHours: true,
   },
   {
     id: 'mix_master',
-    title: 'Mix & Master in Studio',
+    title: 'Mix & Master in Studio (1h REC Inclusa)',
     category: 'Mix & Master',
-    basePrice: 50,
-    priceNote: '50€ + 25€/ora di studio',
-    description: 'Missaggio professionale e mastering con processing analogico e digitale in studio assieme a te.',
+    deliveryMode: 'in_studio',
+    basePrice: 45,
+    priceNote: '45€ (Include 1h di REC • +20€/h extra)',
+    description: 'Missaggio professionale e mastering in studio con 1 ora di registrazione già inclusa nel pacchetto.',
+    includesHours: 1,
     allowsExtraHours: true,
-  },
-  {
-    id: 'solo_master',
-    title: 'Solo Master',
-    category: 'Mix & Master',
-    basePrice: 40,
-    priceNote: '40€ a brano',
-    description: 'Finalizzazione professionale, bilanciamento dinamico e loudness ottimizzato per streaming e radio.',
-    allowsExtraHours: false,
-  },
-  {
-    id: 'solo_mix_online',
-    title: 'Solo Mix Online',
-    category: 'Mix & Master',
-    basePrice: 60,
-    priceNote: '60€ a brano',
-    description: 'Missaggio completo in the box con stems inviati online e revisioni concordate a distanza.',
-    allowsExtraHours: false,
   },
   {
     id: 'brano_completo_non_esclusivo',
     title: 'Brano Completo (Base Non Esclusiva)',
     category: 'Pacchetti Brano',
-    basePrice: 150,
-    priceNote: '150€ (Include 3h di REC)',
+    deliveryMode: 'in_studio',
+    basePrice: 110,
+    priceNote: '110€ (Include 3h di REC + Mix & Master)',
     description: 'Pacchetto all-inclusive: base musicale non esclusiva, 3 ore di registrazione in studio, Mix & Master inclusi.',
     includesHours: 3,
     allowsExtraHours: true,
@@ -105,18 +95,40 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     id: 'brano_completo_esclusivo',
     title: 'Brano Completo (Base Esclusiva)',
     category: 'Pacchetti Brano',
-    basePrice: 200,
-    priceNote: '200€ (Include 3h di REC)',
+    deliveryMode: 'in_studio',
+    basePrice: 150,
+    priceNote: '150€ (Include 3h di REC + Mix & Master)',
     description: 'Pacchetto all-inclusive top tier: base in esclusiva totale al 100%, 3 ore di REC, Mix & Master definitivi.',
     includesHours: 3,
     allowsExtraHours: true,
   },
   {
+    id: 'solo_mix_online',
+    title: 'Solo Mix Online',
+    category: 'Mix & Master',
+    deliveryMode: 'online',
+    basePrice: 40,
+    priceNote: '40€ a brano (Online)',
+    description: 'Missaggio completo in the box con stems inviati online e revisioni concordate a distanza.',
+    allowsExtraHours: false,
+  },
+  {
+    id: 'solo_master',
+    title: 'Solo Master Online',
+    category: 'Mix & Master',
+    deliveryMode: 'online',
+    basePrice: 25,
+    priceNote: '25€ a brano (Online)',
+    description: 'Finalizzazione professionale, bilanciamento dinamico e loudness ottimizzato per streaming e radio.',
+    allowsExtraHours: false,
+  },
+  {
     id: 'produzione_non_esclusiva',
-    title: 'Produzione Beat / Base (Diritti senza Esclusiva)',
+    title: 'Produzione Beat / Base (Senza Esclusiva)',
     category: 'Produzione',
-    basePrice: 50,
-    priceNote: '50€',
+    deliveryMode: 'online',
+    basePrice: 35,
+    priceNote: '35€ (Online)',
     description: 'Creazione e licenza di produzione musicale con diritti di pubblicazione ma senza esclusiva.',
     allowsExtraHours: false,
   },
@@ -124,8 +136,9 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     id: 'produzione_esclusiva',
     title: 'Produzione Beat / Base (Esclusiva Totale)',
     category: 'Produzione',
-    basePrice: 150,
-    priceNote: '150€',
+    deliveryMode: 'online',
+    basePrice: 100,
+    priceNote: '100€ (Online)',
     description: 'Produzione su misura creata ad hoc per l\'artista con cessione dei diritti in esclusiva assoluta.',
     allowsExtraHours: false,
   },
@@ -172,17 +185,17 @@ export interface DynamicPricingConfig {
 }
 
 export function getDynamicServiceOptions(pricing?: DynamicPricingConfig): ServiceOption[] {
-  const hourlyRate = pricing?.hourlyRecordingPrice ?? 25;
-  const pack4h = pricing?.pack4hMessinaPrice ?? 90;
-  const pack8h = pricing?.pack8hDayMessinaPrice ?? 170;
-  const pack16h = pricing?.packWeekend16hPrice ?? 320;
-  const mixMasterBase = pricing?.mixMasterPrice ?? 50;
-  const soloMaster = pricing?.soloMasterPrice ?? 40;
-  const soloMixOnline = pricing?.soloMixOnlinePrice ?? 60;
-  const branoNonEsclusivo = pricing?.branoCompletoNonEsclusivoPrice ?? 150;
-  const branoEsclusivo = pricing?.branoCompletoEsclusivoPrice ?? 200;
-  const prodNonEsclusiva = pricing?.produzioneNonEsclusivaPrice ?? 50;
-  const prodEsclusiva = pricing?.produzioneEsclusivaPrice ?? pricing?.beatProductionPrice ?? 150;
+  const hourlyRate = pricing?.hourlyRecordingPrice ?? 20;
+  const pack4h = pricing?.pack4hMessinaPrice ?? 70;
+  const pack8h = pricing?.pack8hDayMessinaPrice ?? 135;
+  const pack16h = pricing?.packWeekend16hPrice ?? 250;
+  const mixMasterBase = pricing?.mixMasterPrice ?? 45;
+  const soloMaster = pricing?.soloMasterPrice ?? 25;
+  const soloMixOnline = pricing?.soloMixOnlinePrice ?? 40;
+  const branoNonEsclusivo = pricing?.branoCompletoNonEsclusivoPrice ?? 110;
+  const branoEsclusivo = pricing?.branoCompletoEsclusivoPrice ?? 150;
+  const prodNonEsclusiva = pricing?.produzioneNonEsclusivaPrice ?? 35;
+  const prodEsclusiva = pricing?.produzioneEsclusivaPrice ?? pricing?.beatProductionPrice ?? 100;
 
   return SERVICE_OPTIONS.map((opt) => {
     switch (opt.id) {
@@ -196,37 +209,37 @@ export function getDynamicServiceOptions(pricing?: DynamicPricingConfig): Servic
         return {
           ...opt,
           basePrice: pack4h,
-          priceNote: `${pack4h}€ (22,50€/h — Risparmi 10€)`,
+          priceNote: `${pack4h}€ (17,50€/h — Risparmi 10€)`,
         };
       case 'pack_8h_day_messina':
         return {
           ...opt,
           basePrice: pack8h,
-          priceNote: `${pack8h}€ (21,25€/h — Risparmi 30€)`,
+          priceNote: `${pack8h}€ (16,88€/h — Risparmi 25€)`,
         };
       case 'pack_weekend_16h':
         return {
           ...opt,
           basePrice: pack16h,
-          priceNote: `${pack16h}€ (20€/h — Risparmi 80€)`,
+          priceNote: `${pack16h}€ (15,63€/h — Risparmi 70€)`,
         };
       case 'mix_master':
         return {
           ...opt,
           basePrice: mixMasterBase,
-          priceNote: `${mixMasterBase}€ + ${hourlyRate}€/ora di studio`,
+          priceNote: `${mixMasterBase}€ (Include 1h di REC • +${hourlyRate}€/h extra)`,
         };
       case 'solo_master':
         return {
           ...opt,
           basePrice: soloMaster,
-          priceNote: `${soloMaster}€ a brano`,
+          priceNote: `${soloMaster}€ a brano (Online)`,
         };
       case 'solo_mix_online':
         return {
           ...opt,
           basePrice: soloMixOnline,
-          priceNote: `${soloMixOnline}€ a brano`,
+          priceNote: `${soloMixOnline}€ a brano (Online)`,
         };
       case 'brano_completo_non_esclusivo':
         return {
@@ -324,13 +337,18 @@ export function calculateEstimatedPrice(
       };
     }
     case 'mix_master': {
-      const extraHoursCost = Number((safeHours * hourlyRate).toFixed(2));
+      const included = 1;
+      const additionalHours = Math.max(0, safeHours - included);
+      const extraHoursCost = Number((additionalHours * hourlyRate).toFixed(2));
       const total = service.basePrice + extraHoursCost;
       return {
         base: service.basePrice,
         extraHoursCost,
         total,
-        explanation: `${service.basePrice}€ base Mix&Master + ${formatDurationLabel(safeHours)} di studio (${extraHoursCost}€)`,
+        explanation:
+          additionalHours > 0
+            ? `${service.basePrice}€ (Mix&Master + 1h REC inclusa) + ${formatDurationLabel(additionalHours)} extra (${extraHoursCost}€)`
+            : `${service.basePrice}€ fisso (Mix & Master + 1h di REC inclusa)`,
       };
     }
     case 'brano_completo_non_esclusivo': {

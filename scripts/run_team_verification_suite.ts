@@ -268,17 +268,21 @@ assertTest('Automatismi', 'Generazione file calendario standard iCalendar (.ICS)
   return `File .ICS generato correttamente (${icsContent.length} bytes)`;
 });
 
-assertTest('Automatismi', 'Motore tariffe: Pacchetti Messina (4h 90€, 8h 170€, 16h 320€) con ore extra', () => {
+assertTest('Automatismi', 'Motore tariffe: Pacchetti Messina (4h 70€, 8h 135€, 16h 250€) + Mix&Master 1h REC', () => {
   const pack4h = calculateEstimatedPrice('pack_4h_messina', 4);
   const pack4hExtra = calculateEstimatedPrice('pack_4h_messina', 6);
   const pack8h = calculateEstimatedPrice('pack_8h_day_messina', 8);
   const pack16h = calculateEstimatedPrice('pack_weekend_16h', 16);
+  const mix1h = calculateEstimatedPrice('mix_master', 1);
+  const mix2h = calculateEstimatedPrice('mix_master', 2);
 
-  if (pack4h.total !== 90) throw new Error(`Pack 4h base errato: ${pack4h.total}`);
-  if (pack4hExtra.total !== 90 + (2 * 25)) throw new Error(`Pack 4h + 2h extra errato: ${pack4hExtra.total}`);
-  if (pack8h.total !== 170) throw new Error(`Pack 8h errato: ${pack8h.total}`);
-  if (pack16h.total !== 320) throw new Error(`Pack 16h errato: ${pack16h.total}`);
-  return `4h=90€, 6h=140€, 8h=170€, 16h=320€`;
+  if (pack4h.total !== 70) throw new Error(`Pack 4h base errato: ${pack4h.total}`);
+  if (pack4hExtra.total !== 70 + (2 * 20)) throw new Error(`Pack 4h + 2h extra errato: ${pack4hExtra.total}`);
+  if (pack8h.total !== 135) throw new Error(`Pack 8h errato: ${pack8h.total}`);
+  if (pack16h.total !== 250) throw new Error(`Pack 16h errato: ${pack16h.total}`);
+  if (mix1h.total !== 45) throw new Error(`Mix&Master 1h REC inclusa errato: ${mix1h.total}`);
+  if (mix2h.total !== 65) throw new Error(`Mix&Master + 1h extra errato: ${mix2h.total}`);
+  return `4h=70€, 6h=110€, 8h=135€, 16h=250€, Mix&Master(1h)=45€`;
 });
 
 // ========================================================================================

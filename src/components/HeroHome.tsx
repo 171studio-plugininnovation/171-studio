@@ -157,7 +157,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
             </div>
 
             <div className="pt-4 border-t border-neutral-800/80 flex items-center justify-between text-xs font-mono uppercase tracking-wider text-amber-400">
-              <span>Da 25€/h • Apri Calendario</span>
+              <span>Da 20€/h • Apri Calendario</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </button>
