@@ -993,12 +993,16 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
       const isPct = v.discountType === 'percent' || v.discountType === 'percentage';
       const isVip10 = vCode === '171VIP10';
+      const isMixMaster15 = vCode === 'MIXMASTER15';
       return {
         ...v,
         code: vCode,
         minOrderAmount: isVip10 ? (v.minOrderAmount && v.minOrderAmount >= 50 ? v.minOrderAmount : 50) : v.minOrderAmount,
+        expiresAt: isMixMaster15 ? (v.expiresAt || '2026-12-31T23:59:59') : v.expiresAt,
         description: isVip10
           ? 'Buono sconto fisso da 10€ su qualsiasi sessione o prodotto (spesa minima 50€)'
+          : isMixMaster15
+          ? 'Voucher -15% dedicato al servizio Mix & Master in Studio (valido fino al 31/12/2026)'
           : v.description,
         title: v.title || v.description || `Voucher ${vCode} (${isPct ? `-${v.discountValue}%` : `-${v.discountValue}€`})`,
         applicableProducts,
@@ -2424,6 +2428,19 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
         finalPrice: basePrice,
         message: `Il voucher "${cleanCode}" è valido solo per i prodotti dedicati (${matched.title || matched.description}).`,
       };
+    }
+
+    // 4B. CHECK EXPIRATION DATE
+    if (matched.expiresAt) {
+      const expMs = new Date(matched.expiresAt).getTime();
+      if (!Number.isNaN(expMs) && Date.now() > expMs) {
+        return {
+          valid: false,
+          discountAmount: 0,
+          finalPrice: basePrice,
+          message: `Il voucher "${cleanCode}" è scaduto il ${new Date(expMs).toLocaleDateString('it-IT')}.`,
+        };
+      }
     }
 
     // 5. CHECK MINIMUM ORDER
