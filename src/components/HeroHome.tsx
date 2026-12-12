@@ -214,7 +214,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
                 The God Cypher
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400 font-light leading-relaxed">
-                14 tracce prodotte a 171 Studio. Ascolta le anteprime o ordina CD Deluxe e Master Pack.
+                14 tracce prodotte a 171 Studio. Ascolta le anteprime o acquista l'album sulle piattaforme digitali.
               </p>
             </div>
 

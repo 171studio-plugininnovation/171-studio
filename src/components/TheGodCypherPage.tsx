@@ -429,88 +429,55 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                   Un progetto collettivo dove i migliori liricisti e rapper si sfidano in una cypher senza sconti su sonorità boom-bap, trap e west coast con attitudine cinematografica.
                 </p>
 
-                {/* Pricing summary buttons - 3 hardware options with €4.99 in the middle */}
+                {/* Platform Purchase & Streaming Quick Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
-                  <HardwareTiltCard
-                    maxTilt={7}
-                    glareColor="ruby"
-                    showCornerRivets={true}
-                    onClick={() => openOrderModal('physical')}
-                    className="p-3.5 rounded-2xl bg-gradient-to-br from-red-900/80 to-red-950 border border-red-600/60 hover:border-red-500 text-left cursor-pointer shadow-lg group"
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openOrderModal('physical');
-                      }
-                    }}
-                    aria-label="Ordina CD Deluxe Pack"
+                  <a
+                    href="https://music.apple.com/it/search?term=The+God+Cypher+171+Studio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-3.5 rounded-2xl bg-[#140c0f] border border-rose-500/40 hover:border-rose-400 text-left transition-all shadow-lg group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[9px] font-['Cinzel_Decorative',serif] uppercase text-red-300 font-bold truncate">CD DELUXE</span>
-                      <ShoppingBag className="w-3.5 h-3.5 text-red-400 group-hover:scale-110 transition-transform" />
+                      <span className="text-[9px] font-['Cinzel_Decorative',serif] uppercase text-rose-300 font-bold truncate">APPLE / ITUNES</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-rose-400 group-hover:scale-110 transition-transform" />
                     </div>
-                    <div className="text-xl font-serif font-black text-white">€9.99</div>
-                    <div className="text-[10px] text-[#fdf6e2]/80 font-mono mt-0.5 truncate">
-                      Copia Fisica + Booklet
+                    <div className="text-base font-serif font-black text-white">Acquista &amp; Stream</div>
+                    <div className="text-[10px] text-[#fdf6e2]/70 font-mono mt-0.5 truncate">
+                      iTunes Store &amp; Apple Music
                     </div>
-                  </HardwareTiltCard>
+                  </a>
 
-                  {/* €4.99 IN MEZZO (MASTER PACK) */}
-                  <HardwareTiltCard
-                    maxTilt={7}
-                    glareColor="gold"
-                    isSelected={true}
-                    showCornerRivets={true}
-                    onClick={() => openOrderModal('digital_master')}
-                    className="p-3.5 rounded-2xl bg-[#1c0f0f] border-2 border-amber-500/80 hover:border-amber-400 text-left cursor-pointer shadow-xl shadow-amber-950/40 group relative"
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openOrderModal('digital_master');
-                      }
-                    }}
-                    aria-label="Ordina Master Pack"
+                  <a
+                    href="https://music.amazon.it/search/The+God+Cypher"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-3.5 rounded-2xl bg-[#0c1116] border border-cyan-500/40 hover:border-cyan-400 text-left transition-all shadow-lg group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[9px] font-['Cinzel_Decorative',serif] uppercase text-amber-300 font-bold truncate">MASTER PACK</span>
-                      <Download className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
+                      <span className="text-[9px] font-['Cinzel_Decorative',serif] uppercase text-cyan-300 font-bold truncate">AMAZON MUSIC</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-cyan-400 group-hover:scale-110 transition-transform" />
                     </div>
-                    <div className="text-xl font-serif font-black text-white">€4.99</div>
-                    <div className="text-[10px] text-amber-200/90 font-mono mt-0.5 truncate">
-                      WAV + MP3 + Grafiche
+                    <div className="text-base font-serif font-black text-white">Acquista MP3</div>
+                    <div className="text-[10px] text-[#fdf6e2]/70 font-mono mt-0.5 truncate">
+                      Amazon Digital &amp; Ultra HD
                     </div>
-                  </HardwareTiltCard>
+                  </a>
 
-                  {/* SOLO MP3 */}
-                  <HardwareTiltCard
-                    maxTilt={7}
-                    glareColor="amber"
-                    showCornerRivets={true}
-                    onClick={() => openOrderModal('digital_mp3')}
-                    className="p-3.5 rounded-2xl bg-[#140b0b] border border-[#fdf6e2]/30 hover:border-white text-left cursor-pointer shadow-lg group"
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        openOrderModal('digital_mp3');
-                      }
-                    }}
-                    aria-label="Ordina Solo MP3"
+                  <a
+                    href="https://www.youtube.com/results?search_query=The+God+Cypher+171+Studio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-3.5 rounded-2xl bg-[#140a0a] border border-red-500/40 hover:border-red-400 text-left transition-all shadow-lg group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-[9px] font-['Cinzel_Decorative',serif] uppercase text-[#fdf6e2]/80 font-bold truncate">SOLO MP3</span>
-                      <Music className="w-3.5 h-3.5 text-[#fdf6e2] group-hover:scale-110 transition-transform" />
+                      <span className="text-[9px] font-['Cinzel_Decorative',serif] uppercase text-red-300 font-bold truncate">YOUTUBE MUSIC</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-red-400 group-hover:scale-110 transition-transform" />
                     </div>
-                    <div className="text-xl font-serif font-black text-white">€2.99</div>
-                    <div className="text-[10px] text-[#fdf6e2]/80 font-mono mt-0.5 truncate">
-                      14 Tracce Audio MP3
+                    <div className="text-base font-serif font-black text-white">Ascolta Ora</div>
+                    <div className="text-[10px] text-[#fdf6e2]/70 font-mono mt-0.5 truncate">
+                      Tracce &amp; Videoclip Ufficiali
                     </div>
-                  </HardwareTiltCard>
+                  </a>
                 </div>
 
                 {/* Direct quick action */}
@@ -881,27 +848,33 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => openOrderModal('digital_master')}
-                  className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider transition-all shadow-xl cursor-pointer"
+                <a
+                  href={spotifyDirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-black font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider transition-all shadow-xl flex items-center gap-2"
                 >
-                  Sblocca con Master Pack (€4.99)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openOrderModal('physical')}
-                  className="px-5 py-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider transition-all shadow-xl shadow-red-950 cursor-pointer"
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Ascolta su Spotify</span>
+                </a>
+                <a
+                  href="https://music.apple.com/it/search?term=The+God+Cypher+171+Studio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider transition-all shadow-xl flex items-center gap-2"
                 >
-                  Acquista CD Deluxe (€9.99)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openOrderModal('digital_mp3')}
-                  className="px-4 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-700 font-['Cinzel_Decorative',serif] text-xs uppercase tracking-wider transition-all cursor-pointer"
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Acquista su Apple / iTunes</span>
+                </a>
+                <a
+                  href="https://music.amazon.it/search/The+God+Cypher"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white border border-neutral-700 font-['Cinzel_Decorative',serif] text-xs uppercase tracking-wider transition-all flex items-center gap-2"
                 >
-                  Solo MP3 (€2.99)
-                </button>
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Amazon Music</span>
+                </a>
               </div>
             </div>
 
@@ -931,207 +904,102 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
         </section>
 
         {/* ========================================================================= */}
-        {/* OFFICIAL STORE: PHYSICAL CD VS DIGITAL DOWNLOAD */}
+        {/* OFFICIAL PLATFORM STORE LINKS */}
         {/* ========================================================================= */}
         <section id="store" className="mb-24 sm:mb-32">
-          <div className="text-center mb-12">
+          <div className="text-center mb-10">
             <span className="text-xs font-mono uppercase tracking-[0.25em] text-red-500 font-bold block mb-1">
-              STORE UFFICIALE 171
+              ACQUISTA &amp; ASCOLTA ONLINE
             </span>
             <h3 className="text-3xl sm:text-5xl font-['Cinzel_Decorative',serif] font-black text-white">
-              Lo Store della Famiglia
+              Disponibile Sugli Store Digitali
             </h3>
             <p className="text-sm sm:text-base font-['Playfair_Display',serif] italic text-[#fdf6e2]/75 max-w-xl mx-auto mt-2">
-              Scegli tra la prestigiosa copia fisica da collezione o il download digitale immediato ad altissima fedeltà
+              Acquista o ascolta "The God Cypher" direttamente sulla tua piattaforma musicale preferita
             </p>
           </div>
 
-          {/* 3 TIERS: CD FISICO €9.99 | MASTER PACK €4.99 (IN MEZZO) | SOLO MP3 €2.99 */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto items-stretch">
-            
-            {/* OPTION 1: CD FISICO DELUXE PACK (€9.99) */}
-            <HardwareTiltCard
-              maxTilt={5}
-              glareColor="ruby"
-              showCornerRivets={true}
-              className="p-7 sm:p-8 rounded-3xl bg-[#0d0606] border-2 border-red-700/80 shadow-2xl flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 px-4 py-1.5 bg-red-700 text-white font-['Cinzel_Decorative',serif] font-bold text-[10px] uppercase tracking-widest rounded-bl-2xl">
-                EDIZIONE LIMITATA
-              </div>
-
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-red-400 font-bold">
-                  FORMATO FISICO
-                </span>
-                <h4 className="text-2xl sm:text-3xl font-['Cinzel_Decorative',serif] font-black text-white mt-1 mb-2">
-                  CD Audio Deluxe Pack
-                </h4>
-                <div className="flex items-baseline gap-2 mb-6">
-                  <span className="text-4xl font-serif font-black text-white">€9.99</span>
-                  <span className="text-xs font-mono text-[#fdf6e2]/80">IVA inclusa</span>
-                </div>
-
-                <div className="space-y-3 border-t border-red-950/80 pt-6 mb-8 text-sm">
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <span>CD Audio originale ad alta fedeltà (14 Tracce)</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <span>Booklet integrale di 16 pagine con foto e grafiche esclusive</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <span>Locandina poster promozionale cartacea inclusa</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <span>Download Master Pack Digitale HD incluso all'acquisto</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-black/60 border border-neutral-800 text-xs font-mono text-[#fdf6e2]/80 mt-4">
-                    <div className="flex items-center gap-1.5 font-bold text-red-400 mb-1">
-                      <Truck className="w-3.5 h-3.5" />
-                      <span>OPZIONI DI CONSEGNA:</span>
-                    </div>
-                    <div>• Spedizione con corriere espresso: <strong>+€5.00</strong></div>
-                    <div>• Ritiro a mano gratuito: <strong>171 Studio Messina</strong></div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => openOrderModal('physical')}
-                className="w-full py-4 rounded-2xl bg-red-700 hover:bg-red-600 text-white font-['Cinzel_Decorative',serif] font-black text-sm uppercase tracking-widest transition-all shadow-xl shadow-red-950 cursor-pointer hover:scale-[1.02]"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
+            {[
+              {
+                name: 'Apple Music & iTunes',
+                tag: 'ACQUISTA ALBUM / LOSSLESS',
+                desc: 'Acquista l\'album completo su iTunes Store o ascoltalo in Lossless su Apple Music.',
+                href: 'https://music.apple.com/it/search?term=The+God+Cypher+171+Studio',
+                cta: 'Apri su Apple / iTunes',
+                border: 'border-rose-500/40 hover:border-rose-400',
+                btn: 'bg-rose-600 hover:bg-rose-500 text-white',
+              },
+              {
+                name: 'Amazon Music',
+                tag: 'ACQUISTA MP3 / ULTRA HD',
+                desc: 'Acquista le tracce o l\'album digitale su Amazon Music Italia.',
+                href: 'https://music.amazon.it/search/The+God+Cypher',
+                cta: 'Acquista su Amazon Music',
+                border: 'border-cyan-500/40 hover:border-cyan-400',
+                btn: 'bg-cyan-500 hover:bg-cyan-400 text-black',
+              },
+              {
+                name: 'Spotify',
+                tag: 'STREAMING UFFICIALE',
+                desc: 'Salva la playlist e ascolta tutte le 14 tracce di The God Cypher su Spotify.',
+                href: spotifyDirectUrl,
+                cta: 'Apri su Spotify',
+                border: 'border-emerald-500/40 hover:border-emerald-400',
+                btn: 'bg-emerald-500 hover:bg-emerald-400 text-black',
+              },
+              {
+                name: 'YouTube & YouTube Music',
+                tag: 'VIDEO & AUDIO HD',
+                desc: 'Ascolta l\'album completo e guarda i videoclip ufficiali su YouTube.',
+                href: 'https://www.youtube.com/results?search_query=The+God+Cypher+171+Studio',
+                cta: 'Apri su YouTube',
+                border: 'border-red-500/40 hover:border-red-400',
+                btn: 'bg-red-600 hover:bg-red-500 text-white',
+              },
+              {
+                name: 'Tidal',
+                tag: 'HI-RES / MASTER QUALITY',
+                desc: 'Streaming ad alta risoluzione master direttamente su Tidal.',
+                href: 'https://tidal.com/search?q=The+God+Cypher',
+                cta: 'Apri su Tidal',
+                border: 'border-sky-500/40 hover:border-sky-400',
+                btn: 'bg-sky-500 hover:bg-sky-400 text-black',
+              },
+              {
+                name: 'Deezer',
+                tag: 'HI-FI STREAMING',
+                desc: 'Ascolta The God Cypher in qualità Hi-Fi su Deezer.',
+                href: 'https://www.deezer.com/search/The%20God%20Cypher',
+                cta: 'Apri su Deezer',
+                border: 'border-purple-500/40 hover:border-purple-400',
+                btn: 'bg-purple-500 hover:bg-purple-400 text-white',
+              },
+            ].map((platform) => (
+              <a
+                key={platform.name}
+                href={platform.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`p-6 rounded-3xl bg-[#0d0606] border ${platform.border} flex flex-col justify-between gap-5 transition-all hover:-translate-y-0.5 shadow-xl`}
               >
-                Ordina Copia Fisica (€9.99)
-              </button>
-            </HardwareTiltCard>
-
-            {/* OPTION 2 (IN MEZZO): DIGITAL DOWNLOAD PREMIUM WAVE (€4.99) */}
-            <HardwareTiltCard
-              maxTilt={5}
-              glareColor="gold"
-              isSelected={true}
-              showCornerRivets={true}
-              className="p-7 sm:p-8 rounded-3xl bg-[#130707] border-2 border-amber-500/80 shadow-[0_0_50px_rgba(245,158,11,0.22)] flex flex-col justify-between relative overflow-hidden lg:-translate-y-2 z-10"
-            >
-              <div className="absolute top-0 right-0 px-4 py-1.5 bg-gradient-to-r from-amber-500 to-amber-400 text-black font-['Cinzel_Decorative',serif] font-black text-[10px] uppercase tracking-widest rounded-bl-2xl shadow-lg">
-                BEST SELLER • PIÙ SCELTO
-              </div>
-
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">
-                  FORMATO PREMIUM STUDIO LOSSLESS
+                <div>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-bold">
+                    {platform.tag}
+                  </span>
+                  <h4 className="text-xl font-['Cinzel_Decorative',serif] font-black text-white mt-1.5 mb-2">
+                    {platform.name}
+                  </h4>
+                  <p className="text-xs text-[#fdf6e2]/75 font-light leading-relaxed">
+                    {platform.desc}
+                  </p>
+                </div>
+                <span className={`w-full py-3 px-4 rounded-2xl font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 transition-colors ${platform.btn}`}>
+                  <span>{platform.cta}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </span>
-                <h4 className="text-2xl sm:text-3xl font-['Cinzel_Decorative',serif] font-black text-white mt-1 mb-2">
-                  Edizione Premium WAVE
-                </h4>
-                <div className="flex items-baseline gap-2 mb-6">
-                  <span className="text-4xl font-serif font-black text-white">€4.99</span>
-                  <span className="text-xs font-mono text-amber-300/80">Accesso istantaneo</span>
-                </div>
-
-                <div className="space-y-3 border-t border-amber-950/60 pt-6 mb-8 text-sm">
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>Tutte le 14 Tracce in <strong>WAV Studio Master 24-bit</strong></span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>Tutte le 14 Tracce in <strong>MP3 a 320 kbps</strong> con tag ID3</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>Grafica: <strong>Copertine Fronte & Retro ad altissima risoluzione</strong></span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span>Tutte le <strong>16 illustrazioni stilizzate originali</strong> della Famiglia</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                    <span><strong>Locandina Poster vol. 1</strong> in alta definizione + Booklet</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-black/70 border border-amber-500/30 text-xs font-mono text-amber-200/90 mt-4">
-                    <div className="flex items-center gap-1.5 font-bold mb-1 text-amber-400">
-                      <Download className="w-3.5 h-3.5" />
-                      <span>PACCHETTO COMPLETO:</span>
-                    </div>
-                    <div>Archivio Master Pack completo (WAV 24-bit + MP3 320k + Artworks).</div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => openOrderModal('digital_master')}
-                className="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-['Cinzel_Decorative',serif] font-black text-sm uppercase tracking-widest transition-all shadow-xl shadow-amber-500/25 cursor-pointer hover:scale-[1.02]"
-              >
-                Scarica Edizione Premium WAVE (€4.99)
-              </button>
-            </HardwareTiltCard>
-
-            {/* OPTION 3: ESSENTIAL MP3 PACK (€2.99) */}
-            <HardwareTiltCard
-              maxTilt={5}
-              glareColor="amber"
-              showCornerRivets={true}
-              className="p-7 sm:p-8 rounded-3xl bg-[#080505] border border-neutral-800 hover:border-neutral-700 shadow-2xl flex flex-col justify-between relative overflow-hidden"
-            >
-              <div className="absolute top-0 right-0 px-4 py-1.5 bg-neutral-800 text-neutral-300 font-['Cinzel_Decorative',serif] font-bold text-[10px] uppercase tracking-widest rounded-bl-2xl">
-                SOLO FILE MP3
-              </div>
-
-              <div>
-                <span className="text-xs font-mono uppercase tracking-widest text-neutral-400 font-bold">
-                  FORMATO AUDIO MP3 320 KBPS
-                </span>
-                <h4 className="text-2xl sm:text-3xl font-['Cinzel_Decorative',serif] font-black text-white mt-1 mb-2">
-                  Edizione MP3
-                </h4>
-                <div className="flex items-baseline gap-2 mb-6">
-                  <span className="text-4xl font-serif font-black text-white">€2.99</span>
-                  <span className="text-xs font-mono text-[#fdf6e2]/80">Download diretto</span>
-                </div>
-
-                <div className="space-y-3 border-t border-neutral-900 pt-6 mb-8 text-sm">
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-neutral-300 shrink-0 mt-0.5" />
-                    <span>Tutte le <strong>14 Tracce ufficiali</strong> dell'album in formato MP3</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-neutral-300 shrink-0 mt-0.5" />
-                    <span>Alta fedeltà audio a <strong>320 kbps</strong> (qualità studio standard)</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-neutral-300 shrink-0 mt-0.5" />
-                    <span>Tag ID3 ufficiali con titoli e artisti corretti</span>
-                  </div>
-                  <div className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-neutral-300 shrink-0 mt-0.5" />
-                    <span>Ideale per ascolto immediato su smartphone, cuffie e auto</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-black/60 border border-neutral-900 text-xs font-mono text-neutral-300 mt-4">
-                    <div className="flex items-center gap-1.5 font-bold mb-1 text-white">
-                      <Music className="w-3.5 h-3.5 text-red-500" />
-                      <span>SOLO FILE AUDIO:</span>
-                    </div>
-                    <div>Archivio audio con le 14 tracce in MP3 a 320 kbps (206 MB).</div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => openOrderModal('digital_mp3')}
-                className="w-full py-4 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-[#fdf6e2] border border-neutral-700 font-['Cinzel_Decorative',serif] font-bold text-sm uppercase tracking-widest transition-all cursor-pointer hover:border-red-600/50"
-              >
-                Scarica Edizione MP3 (€2.99)
-              </button>
-            </HardwareTiltCard>
-
+              </a>
+            ))}
           </div>
         </section>
 
