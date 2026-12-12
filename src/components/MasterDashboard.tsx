@@ -46,6 +46,10 @@ import { getGoogleCalendarWebUrl } from '../utils/googleCalendarService';
 import { BookingAnalyticsDashboard } from './BookingAnalyticsDashboard';
 import { MasterCalendarControl } from './MasterCalendarControl';
 import { FiscalTaxPanel } from './FiscalTaxPanel';
+import { MasterCommandPalette, type MasterTabId } from './MasterCommandPalette';
+import { MasterDataTable } from './MasterDataTable';
+import type { ColumnDef } from '@tanstack/react-table';
+import { exportAlbumOrdersToCsv, exportBookingsToCsv, exportUsersToCsv, type RegisteredUserSummary } from '../utils/csvExport';
 import { SERVICE_OPTIONS } from '../utils/pricing';
 
 interface MasterDashboardProps {
@@ -80,8 +84,30 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
   const [previewTabPage, setPreviewTabPage] = useState<PageId>('home');
   const [copiedLocalUrl, setCopiedLocalUrl] = useState(false);
   const [userSearchQuery, setUserSearchQuery] = useState('');
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [usersViewMode, setUsersViewMode] = useState<'table' | 'classic'>('table');
   const [isPurgingAccounts, setIsPurgingAccounts] = useState(false);
   const [purgeFeedback, setPurgeFeedback] = useState<string | null>(null);
+
+  const userTableColumns: ColumnDef<RegisteredUserSummary, unknown>[] = React.useMemo(
+    () => [
+      {
+        accessorKey: 'name',
+        header: 'Artista / Cliente',
+        cell: ({ row }) => (
+          <div className="font-semibold text-white">{row.original.name || 'Senza nome'}</div>
+        ),
+      },
+      {
+        accessorKey: 'email',
+        header: 'Email',
+        cell: ({ row }) => (
+          <span className="font-mono text-neutral-300">{row.original.email}</span>
+        ),
+      },
+    ],
+    []
+  );
 
   const handlePurgeFakeAccounts = async () => {
     setIsPurgingAccounts(true);
@@ -734,6 +760,27 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-end sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            className="px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 text-xs font-mono uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+            title="Apri Comando Rapido (Ctrl+K / Cmd+K)"
+          >
+            <Search className="w-3.5 h-3.5 text-amber-400" />
+            <span>Comando</span>
+            <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-neutral-800 text-neutral-400">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => exportBookingsToCsv(bookings)}
+            className="px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-emerald-300 border border-emerald-500/30 text-xs font-mono uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+            title="Esporta tutte le prenotazioni in CSV compatibile Excel"
+          >
+            <Download className="w-4 h-4 text-emerald-400" />
+            <span>CSV Prenotazioni</span>
+          </button>
+
           <button
             type="button"
             onClick={handleExportDatabaseBackup}
@@ -7550,6 +7597,24 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                onClick={() => exportUsersToCsv(registeredUsers)}
+                className="px-3.5 py-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/40 text-emerald-300 text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Esporta utenti registrati in CSV"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Esporta CSV</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setUsersViewMode((m) => (m === 'table' ? 'classic' : 'table'))}
+                className="px-3.5 py-2 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 text-xs font-mono transition-all cursor-pointer"
+              >
+                {usersViewMode === 'table' ? 'Vista Completa' : 'Vista Tabella Pro'}
+              </button>
+
+              <button
+                type="button"
                 onClick={handlePurgeFakeAccounts}
                 disabled={isPurgingAccounts}
                 className="px-3.5 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-600/50 text-red-300 hover:text-white text-xs font-mono flex items-center gap-1.5 transition-all shadow-md cursor-pointer disabled:opacity-50"
@@ -7597,6 +7662,16 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                 <p className="text-xs text-neutral-400 max-w-md mx-auto">
                   Il sito e il database Cloud Firestore sono attivi e sincronizzati. Non appena un cliente creerà il proprio account (con Google o Registrazione Email) oppure effettuerà una prenotazione in studio, apparirà automaticamente qui in tempo reale con tutte le relative statistiche.
                 </p>
+              </div>
+            ) : usersViewMode === 'table' ? (
+              <div className="p-4 sm:p-6">
+                <MasterDataTable
+                  data={registeredUsers}
+                  columns={userTableColumns}
+                  searchPlaceholder="Filtra clienti per nome, email o plugin..."
+                  pageSize={12}
+                  emptyMessage="Nessun utente corrispondente."
+                />
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -8361,6 +8436,17 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
           </div>
         </div>
       )}
+
+      <MasterCommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        onSelectTab={(tab: MasterTabId) => setActiveTab(tab)}
+        onExportBookingsCsv={() => exportBookingsToCsv(bookings)}
+        onExportUsersCsv={() => exportUsersToCsv(registeredUsers)}
+        onExportOrdersCsv={() => exportAlbumOrdersToCsv(albumOrders)}
+        onExportBackupJson={handleExportDatabaseBackup}
+        onNewDirectSession={() => setShowAddDirectSession(true)}
+      />
 
     </div>
   );
