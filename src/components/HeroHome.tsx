@@ -70,7 +70,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
 
         <div className="flex items-center gap-3">
           <span className="text-neutral-400 hidden sm:inline">
-            <strong className="text-neutral-200">{visitorCount.toLocaleString('it-IT')}</strong> visite
+            LIVE REACH: <strong className="text-neutral-200">{visitorCount.toLocaleString('it-IT')}</strong>
           </span>
           <span className="text-neutral-700 hidden sm:inline">•</span>
           <span className="text-emerald-400 font-semibold">{liveOnlineCount} online</span>
