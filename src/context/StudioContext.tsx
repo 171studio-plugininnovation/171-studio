@@ -992,9 +992,14 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         vCode.startsWith('171-WELCOME')
       );
       const isPct = v.discountType === 'percent' || v.discountType === 'percentage';
+      const isVip10 = vCode === '171VIP10';
       return {
         ...v,
         code: vCode,
+        minOrderAmount: isVip10 ? (v.minOrderAmount && v.minOrderAmount >= 50 ? v.minOrderAmount : 50) : v.minOrderAmount,
+        description: isVip10
+          ? 'Buono sconto fisso da 10€ su qualsiasi sessione o prodotto (spesa minima 50€)'
+          : v.description,
         title: v.title || v.description || `Voucher ${vCode} (${isPct ? `-${v.discountValue}%` : `-${v.discountValue}€`})`,
         applicableProducts,
         targetProduct: v.targetProduct || applicableProducts[0] || 'all',
