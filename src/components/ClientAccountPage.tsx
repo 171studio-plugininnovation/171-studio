@@ -199,78 +199,22 @@ export const ClientAccountPage: React.FC<ClientAccountPageProps> = ({ onNavigate
   const [uploadBookingCode, setUploadBookingCode] = useState('');
   const [uploadNotes, setUploadNotes] = useState('');
 
-  // If user is not logged in, display the registration / login gate
-  if (!currentUser) {
-    return (
-      <div className="relative z-10 min-h-screen pt-28 pb-20 px-4 sm:px-8 max-w-4xl mx-auto flex flex-col items-center justify-center animate-in fade-in duration-300">
-        <div className="w-full p-8 sm:p-12 rounded-3xl bg-neutral-900/90 border border-amber-500/40 backdrop-blur-2xl shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto shadow-lg">
-            <User className="w-8 h-8" />
-          </div>
+  // Filter records belonging strictly to current user (guarded before early return so hooks always run in order)
+  const userBookings = currentUser
+    ? bookings.filter(
+        (b) =>
+          b.userId === currentUser.id ||
+          b.userEmail.toLowerCase() === currentUser.email.toLowerCase()
+      )
+    : [];
 
-          <div className="space-y-2">
-            <span className="text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">
-              PORTALE CLIENTI • 171 STUDIO MESSINA
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-heading font-black text-white mt-2">
-              Il Mio Account Artista
-            </h1>
-            <p className="text-sm text-neutral-300 max-w-xl mx-auto font-sans leading-relaxed">
-              Accedi o registrati gratuitamente per gestire le tue sessioni in studio (con cancellazione gratuita fino a <strong className="text-amber-400">24 ore prima</strong>), consultare lo storico delle sessioni fatte, scaricare i tuoi file Mix & Master, vedere i plugin scaricati e il conteggio utilizzi del <strong className="text-amber-400">Key & BPM Finder</strong>.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs font-mono pt-2">
-            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1">
-              <Calendar className="w-4 h-4 text-amber-400 mb-1" />
-              <span className="text-white font-bold block">Sessioni & Cancellazione 24h</span>
-              <span className="text-neutral-400 text-[11px] block">Visualizza lo stato o cancella fino a 24h prima della sessione.</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1">
-              <FileAudio className="w-4 h-4 text-emerald-400 mb-1" />
-              <span className="text-white font-bold block">I Tuoi File & Plugin</span>
-              <span className="text-neutral-400 text-[11px] block">Archivio Stems, Mix/Master WAV e licenze 171PluginInnovation.</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1">
-              <Activity className="w-4 h-4 text-blue-400 mb-1" />
-              <span className="text-white font-bold block">Storico Key & BPM Finder</span>
-              <span className="text-neutral-400 text-[11px] block">Conteggio utilizzi e report di tutte le tracce analizzate.</span>
-            </div>
-          </div>
-
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => openAuthModal('Accedi o registrati per entrare nella sezione Il Mio Account.')}
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider shadow-xl shadow-amber-500/25 transition-all cursor-pointer"
-            >
-              Accedi / Registrati Ora
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('prenota-sessione')}
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-mono text-xs uppercase tracking-wider transition-all cursor-pointer"
-            >
-              Prenota una Sessione
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Filter records belonging strictly to current user
-  const userBookings = bookings.filter(
-    (b) =>
-      b.userId === currentUser.id ||
-      b.userEmail.toLowerCase() === currentUser.email.toLowerCase()
-  );
-
-  const userFiles = clientFiles.filter(
-    (f) =>
-      f.userId === currentUser.id ||
-      f.userEmail.toLowerCase() === currentUser.email.toLowerCase()
-  );
+  const userFiles = currentUser
+    ? clientFiles.filter(
+        (f) =>
+          f.userId === currentUser.id ||
+          f.userEmail.toLowerCase() === currentUser.email.toLowerCase()
+      )
+    : [];
 
   // Album Orders belonging to current user (The God Cypher)
   const userAlbumOrders: AlbumOrderRecord[] = useMemo(() => {
@@ -384,17 +328,21 @@ export const ClientAccountPage: React.FC<ClientAccountPageProps> = ({ onNavigate
     });
   }, [combinedUserFiles, myFilesCategory, myFilesStatusFilter, myFilesSearch]);
 
-  const userPlugins = downloadedPlugins.filter(
-    (p) =>
-      p.userId === currentUser.id ||
-      p.userEmail.toLowerCase() === currentUser.email.toLowerCase()
-  );
+  const userPlugins = currentUser
+    ? downloadedPlugins.filter(
+        (p) =>
+          p.userId === currentUser.id ||
+          p.userEmail.toLowerCase() === currentUser.email.toLowerCase()
+      )
+    : [];
 
-  const userKeyBpm = keyBpmHistory.filter(
-    (k) =>
-      k.userId === currentUser.id ||
-      k.userEmail.toLowerCase() === currentUser.email.toLowerCase()
-  );
+  const userKeyBpm = currentUser
+    ? keyBpmHistory.filter(
+        (k) =>
+          k.userId === currentUser.id ||
+          k.userEmail.toLowerCase() === currentUser.email.toLowerCase()
+      )
+    : [];
 
   // User Plugin Bug Reports ("Report Plugin Bug and Help Us")
   const userBugReports = useMemo(() => {
@@ -522,6 +470,7 @@ export const ClientAccountPage: React.FC<ClientAccountPageProps> = ({ onNavigate
   };
 
   const handleDownloadSimulatedFile = (file: ClientFileItem) => {
+    if (!currentUser) return;
     if (file.driveUrl) {
       window.open(file.driveUrl, '_blank', 'noopener,noreferrer');
       confirmDriveFileDownload(file.id, isMaster ? 'master' : 'cliente', currentUser.email);
@@ -553,6 +502,66 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
       confirmBookingDriveDownload(booking.id, isMaster ? 'master' : 'cliente');
     }
   };
+
+  // If user is not logged in, display the registration / login gate (placed AFTER all hooks)
+  if (!currentUser) {
+    return (
+      <div className="relative z-10 min-h-screen pt-28 pb-20 px-4 sm:px-8 max-w-4xl mx-auto flex flex-col items-center justify-center animate-in fade-in duration-300">
+        <div className="w-full p-8 sm:p-12 rounded-3xl bg-neutral-900/90 border border-amber-500/40 backdrop-blur-2xl shadow-2xl text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto shadow-lg">
+            <User className="w-8 h-8" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold">
+              PORTALE CLIENTI • 171 STUDIO MESSINA
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-heading font-black text-white mt-2">
+              Il Mio Account Artista
+            </h1>
+            <p className="text-sm text-neutral-300 max-w-xl mx-auto font-sans leading-relaxed">
+              Accedi o registrati gratuitamente per gestire le tue sessioni in studio (con cancellazione gratuita fino a <strong className="text-amber-400">24 ore prima</strong>), consultare lo storico delle sessioni fatte, scaricare i tuoi file Mix & Master, vedere i plugin scaricati e il conteggio utilizzi del <strong className="text-amber-400">Key & BPM Finder</strong>.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left text-xs font-mono pt-2">
+            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1">
+              <Calendar className="w-4 h-4 text-amber-400 mb-1" />
+              <span className="text-white font-bold block">Sessioni & Cancellazione 24h</span>
+              <span className="text-neutral-400 text-[11px] block">Visualizza lo stato o cancella fino a 24h prima della sessione.</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1">
+              <FileAudio className="w-4 h-4 text-emerald-400 mb-1" />
+              <span className="text-white font-bold block">I Tuoi File & Plugin</span>
+              <span className="text-neutral-400 text-[11px] block">Archivio Stems, Mix/Master WAV e licenze 171PluginInnovation.</span>
+            </div>
+            <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1">
+              <Activity className="w-4 h-4 text-blue-400 mb-1" />
+              <span className="text-white font-bold block">Storico Key & BPM Finder</span>
+              <span className="text-neutral-400 text-[11px] block">Conteggio utilizzi e report di tutte le tracce analizzate.</span>
+            </div>
+          </div>
+
+          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => openAuthModal('Accedi o registrati per entrare nella sezione Il Mio Account.')}
+              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider shadow-xl shadow-amber-500/25 transition-all cursor-pointer"
+            >
+              Accedi / Registrati Ora
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('prenota-sessione')}
+              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-mono text-xs uppercase tracking-wider transition-all cursor-pointer"
+            >
+              Prenota una Sessione
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative z-10 min-h-screen pt-28 pb-20 px-4 sm:px-8 max-w-7xl mx-auto animate-in fade-in duration-300">
