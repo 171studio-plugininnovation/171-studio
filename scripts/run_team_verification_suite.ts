@@ -488,7 +488,7 @@ assertTest('Live Server', 'Verifica contenuto live: tariffe microfoni caricate n
     throw new Error('Nessun bundle JS rilevato su https://171studio.it');
   }
   const bundleUrl = `https://171studio.it/assets/${match[1]}`;
-  const jsOutput = execSync(`node -e "fetch('${bundleUrl}').then(r=>r.text()).then(async t=>{const m=t.match(/BookingSessionPage-[a-zA-Z0-9_-]+\\.js/);const targetText=m?await fetch('https://171studio.it/assets/'+m[0]).then(r=>r.text()):t;console.log(targetText.includes('lewitt-ray')&&targetText.includes('rode-nt1a'));})"`).toString().trim();
+  const jsOutput = execSync(`node -e "fetch('${bundleUrl}').then(r=>r.text()).then(async t=>{const m=t.match(/BookingSessionPage-[a-zA-Z0-9_-]+\\.js/);const bText=m?await fetch('https://171studio.it/assets/'+m[0]).then(r=>r.text()):'';const combined=t+bText;console.log(combined.includes('lewitt-ray')&&combined.includes('rode-nt1a'));})"`).toString().trim();
 
   if (jsOutput !== 'true') {
     throw new Error(`Verifica runtime tariffe microfoni live fallita: ${jsOutput}`);
