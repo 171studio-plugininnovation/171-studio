@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://171studio.it/sitemap.xml
