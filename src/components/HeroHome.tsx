@@ -152,32 +152,22 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
   const currentTopology = currentRackPlugin ? (PLUGIN_TOPOLOGY_MAP[currentRackPlugin.id] || DEFAULT_TOPOLOGY_META) : null;
 
   return (
-    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-20 sm:pt-24 pb-16 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-14 sm:space-y-16">
       
-      {/* 1. UNIVERSAL AUDIO / WAVES STYLE TOP RACK METER BRIDGE (TELEMETRY STRIP) */}
-      <div className="w-full rounded-2xl bg-gradient-to-r from-neutral-950 via-neutral-900 to-neutral-950 border border-neutral-800 shadow-xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
-        {/* Hardware Status LED & Live On Air Status */}
+      {/* 1. MINIMAL STUDIO STATUS BAR (Neural DSP / FabFilter Style) */}
+      <div className="w-full rounded-full bg-neutral-950/75 border border-neutral-800/80 backdrop-blur-xl px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="text-neutral-200 font-semibold tracking-wider uppercase">
+            171 STUDIO MESSINA
           </span>
-          <span className="text-neutral-200 font-bold uppercase tracking-wider text-[11px]">
-            171 STUDIO MESSINA • DSP SUITE V2.4.0
-          </span>
-          <span className="text-neutral-600 hidden sm:inline">|</span>
-          <span className="text-amber-400 font-semibold hidden md:inline text-[11px]">
-            APOLLO TWIN X 192 kHz • AURATONE & KALI REFERENCE
-          </span>
-          <span className="text-neutral-600 hidden lg:inline">|</span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/50 text-[10px] text-emerald-300 font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>STUDIO APERTO • 15:00 - 20:00</span>
+          <span className="text-neutral-700 hidden sm:inline">/</span>
+          <span className="text-neutral-400 hidden md:inline">
+            Apollo Twin X 192 kHz • Recording &amp; DSP Lab
           </span>
         </div>
 
-        {/* Live Studio Reach Telemetry & Gear Link */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => {
@@ -188,27 +178,25 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
                 onNavigate('chi-siamo');
               }
             }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-amber-300 text-[11px] font-mono border border-amber-500/30 transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 text-neutral-400 hover:text-amber-300 transition-colors cursor-pointer"
           >
-            <span>🎛️ GEAR LOCKER</span>
+            <span>Gear Locker</span>
           </button>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-neutral-900/90 border border-neutral-800">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-[11px] text-emerald-400 font-bold">{liveOnlineCount} ATTIVI</span>
-          </div>
+          <span className="text-neutral-700 hidden sm:inline">•</span>
+          <span className="text-emerald-400 font-semibold">{liveOnlineCount} online</span>
           <button
             type="button"
             onClick={() => onNavigate('prenota-sessione')}
-            className="flex items-center gap-1 text-amber-400 hover:text-amber-300 font-bold text-[11px] uppercase tracking-wider transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold uppercase tracking-wider transition-colors cursor-pointer"
           >
-            <span>PRENOTA</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <span>Prenota</span>
+            <ChevronRight className="w-3 h-3" />
           </button>
         </div>
       </div>
 
-      {/* 2. HERO HEADER: 3D EMBLEM & BEVELED STUDIO WORDMARK */}
-      <div className="flex flex-col items-center text-center mt-1 sm:mt-4">
+      {/* 2. HERO HEADER: EDITORIAL PRO-AUDIO LOCKUP & DUAL CTA */}
+      <div className="flex flex-col items-center text-center pt-2 sm:pt-4">
         <div className="my-2 sm:my-3 flex justify-center">
           <StudioLogoLockup 
             size="hero" 
@@ -216,232 +204,189 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
           />
         </div>
 
-        <p className="text-base sm:text-xl font-light text-neutral-300 max-w-2xl mb-3 tracking-wide">
+        <p className="text-lg sm:text-2xl font-light text-neutral-200 max-w-2xl mb-3 tracking-tight">
           {siteContent.heroTagline}
         </p>
 
         {siteContent.frontpageHeroSubtitle && (
-          <p className="text-xs sm:text-sm text-neutral-400 font-mono max-w-xl mb-5">
+          <p className="text-xs sm:text-sm text-neutral-400 font-mono max-w-xl mb-6">
             {siteContent.frontpageHeroSubtitle}
           </p>
         )}
 
-        {/* Studio Specs Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-4xl p-2.5 sm:p-3 rounded-2xl bg-neutral-950/80 border border-neutral-800 backdrop-blur-xl mb-4 shadow-xl">
+        {/* Primary Hero Actions */}
+        <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+          <button
+            type="button"
+            onClick={() => onNavigate('plugin-innovation')}
+            className="px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-all shadow-lg shadow-amber-500/20 flex items-center gap-2 cursor-pointer active:scale-[0.98]"
+          >
+            <span>Scarica i 4 Plugin Gratis</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('prenota-sessione')}
+            className="px-6 py-3 rounded-full bg-neutral-900/90 hover:bg-neutral-800 text-white border border-neutral-700 hover:border-amber-500/50 font-heading font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2 cursor-pointer"
+          >
+            <Mic className="w-3.5 h-3.5 text-amber-400" />
+            <span>Prenota Sessione</span>
+          </button>
+        </div>
+
+        {/* Clean Studio Pillars Strip */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-4xl">
           {dynamicSpecs.map((spec, idx) => {
             const Icon = specIcons[idx % specIcons.length];
             return (
-              <div key={spec.id || idx} className="flex flex-col items-center p-2 rounded-xl bg-neutral-900/50 border border-neutral-800/80 hover:border-amber-500/40 hover:bg-neutral-900 transition-all">
-                <Icon className="w-4 h-4 text-amber-400 mb-0.5" />
-                <span className="text-[10px] text-neutral-400 font-mono uppercase tracking-wider">{spec.label}</span>
-                <span className="text-xs sm:text-sm font-semibold text-neutral-200">{spec.title}</span>
+              <div key={spec.id || idx} className="flex flex-col items-center p-3.5 rounded-2xl bg-neutral-950/60 border border-neutral-800/80 hover:border-amber-500/40 backdrop-blur-md transition-all">
+                <Icon className="w-4 h-4 text-amber-400 mb-1.5" />
+                <span className="text-[10px] text-neutral-400 font-mono uppercase tracking-widest">{spec.label}</span>
+                <span className="text-xs sm:text-sm font-semibold text-neutral-100 mt-0.5">{spec.title}</span>
               </div>
             );
           })}
         </div>
       </div>
 
-      {/* 3. PROMINENT DSP RELEASES LUXURY BANNER (UNIVERSAL AUDIO / WAVES STYLE) */}
-      <div 
-        className="w-full relative rounded-3xl bg-gradient-to-b from-neutral-900 via-neutral-950 to-black border-2 border-amber-500/60 shadow-[0_15px_50px_rgba(245,158,11,0.25)] p-5 sm:p-8 overflow-hidden group"
-      >
-        {/* Chassis Hex Bolts */}
-        <div className="absolute top-3 left-3 w-3 h-3 rounded-full bg-neutral-700 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-950 rotate-45" />
-        </div>
-        <div className="absolute top-3 right-3 w-3 h-3 rounded-full bg-neutral-700 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-950 -rotate-45" />
-        </div>
-        <div className="absolute bottom-3 left-3 w-3 h-3 rounded-full bg-neutral-700 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-950 -rotate-45" />
-        </div>
-        <div className="absolute bottom-3 right-3 w-3 h-3 rounded-full bg-neutral-700 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-950 rotate-45" />
-        </div>
-
-        {/* Ambient Amber Glow Background */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl pointer-events-none" />
+      {/* 3. MINIMAL EDITORIAL SUITE BANNER (CLICKABLE PLUGIN PILLS) */}
+      <div className="w-full relative rounded-3xl bg-neutral-950/80 border border-neutral-800/90 backdrop-blur-xl p-6 sm:p-9 overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-3.5 max-w-3xl text-left">
-            {/* Top Badges & Glowing Jewel Lamp */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.9)] animate-pulse" />
-              <span className="text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/50">
-                ✨ ULTIME RELEASE DISPONIBILI • NOVEMBRE 2026 • ANNUNCI DEDICATI
+          <div className="space-y-4 max-w-3xl text-left">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono uppercase tracking-widest px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/30">
+                SUITE DSP C++20 • 100% FREEWARE
               </span>
-              <span className="text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40">
-                100% FREEWARE ILLIMITATO
+              <span className="text-[10px] font-mono text-emerald-400 font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25">
+                VST3 &amp; macOS AU
               </span>
             </div>
 
-            {/* Banner Main Title */}
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-black text-white leading-tight">
-              171Plugin Innovation: Ultime Versioni DSP e Annunci Specifici per Singolo Plugin
+            <h2 className="text-2xl sm:text-3xl font-heading font-black text-white tracking-tight leading-tight">
+              171Plugin Innovation — I 4 Processori Cardine
             </h2>
 
-            {/* Technical Bullet Highlights */}
-            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
-              I 4 processori cardine della suite sono ora attivi per il download immediato gratuito: <strong>RealTune v2.2.1</strong> con Humanize sustain easing, <strong>EasyVoice v3.2.1</strong> con 0 dB pre-open expander e routing seriale invertibile, <strong>CleanReso v2.3.0</strong> con 32 filtri ZDF paralleli disaccoppiati e <strong>PerfectPre v2.2.0</strong> Gold Master con Neve 1073 Channel EQ. Gli altri processori boutique sono consultabili con il rispettivo changelog e verranno sbloccati progressivamente.
+            <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed max-w-2xl">
+              Strumenti analog-modeled progettati e calibrati in studio: zero latenza di tracking, elaborazione 64-bit float e pacchetti .ZIP dedicati per Windows 64-bit e macOS Universal.
             </p>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-mono text-neutral-300">
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-neutral-950/80 border border-neutral-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>RealTune v2.2.1 (&lt;0.01 cent)</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-neutral-950/80 border border-neutral-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>EasyVoice v3.2.1 (Dual Dyn)</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-neutral-950/80 border border-neutral-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>CleanReso v2.3.0 (ZDF 32-B)</span>
-              </div>
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-neutral-950/80 border border-neutral-800">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>PerfectPre v2.2.0 (Neve 1073)</span>
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px] font-mono">
+              {[
+                { id: 'plugin-realtune', label: 'RealTune v2.2.1' },
+                { id: 'plugin-easyvoice', label: 'EasyVoice v3.2.1' },
+                { id: 'plugin-cleanreso', label: 'CleanReso v2.3.0' },
+                { id: 'plugin-perfectpre', label: 'PerfectPre v2.2.0' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate('plugin-innovation', item.id)}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 hover:border-amber-500/40 text-neutral-200 hover:text-amber-300 transition-all cursor-pointer text-left"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 w-full lg:w-auto shrink-0">
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full lg:w-auto shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('plugin-innovation')}
-              className="py-3.5 px-6 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_25px_rgba(245,158,11,0.35)] flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+              className="py-3.5 px-6 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
             >
-              <span>Esplora Annunci Plugin</span>
+              <span>Apri Catalogo Plugin</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
-            
-            <button
-              type="button"
-              onClick={() => onNavigate('plugin-innovation', 'plugin-easyvoice')}
-              className="py-3 px-5 rounded-2xl bg-neutral-900 hover:bg-neutral-800 text-amber-300 hover:text-amber-200 font-mono text-xs uppercase tracking-wider border border-amber-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Vedi EasyVoice v3.2.1</span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* 4. INTERACTIVE HARDWARE RACK CAROUSEL SHOWCASE (IN FOREGROUND) */}
+      {/* 4. INTERACTIVE HARDWARE SHOWCASE (NEURAL DSP / TONE PROJECTS STYLE) */}
       <section 
-        className="w-full space-y-4"
-        aria-label="Carosello Rack Hardware 171PluginInnovation"
+        className="w-full space-y-5"
+        aria-label="Vetrina Hardware 171PluginInnovation"
       >
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-mono uppercase tracking-widest font-bold">
-              <Layers className="w-3.5 h-3.5" />
-              <span>CAROSELLO HARDWARE 19 POLLICI • SUITE ATTIVA</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-heading font-black text-white mt-1">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">
+              HARDWARE &amp; DSP SHOWCASE
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-heading font-black text-white tracking-tight mt-0.5">
               Esplora i Rack <span className="text-amber-400">171PluginInnovation</span>
             </h2>
           </div>
 
-          {/* Navigation Controls */}
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <button
               type="button"
               onClick={handlePrevRack}
-              className="p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-full bg-neutral-900 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-white transition-all cursor-pointer"
               aria-label="Rack precedente"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <span className="text-xs font-mono text-neutral-400 px-2">
-              <strong className="text-amber-400">{activeRackIndex + 1}</strong> / {pluginsList.length}
+              <strong className="text-white">{activeRackIndex + 1}</strong> / {pluginsList.length}
             </span>
             <button
               type="button"
               onClick={handleNextRack}
-              className="p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-white transition-all cursor-pointer"
+              className="p-2 rounded-full bg-neutral-900 border border-neutral-800 hover:border-amber-500/50 text-neutral-300 hover:text-white transition-all cursor-pointer"
               aria-label="Rack successivo"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Mini Rack Selector Strip (Scrollable Tabs) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+        {/* Clean Pill Selector */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {pluginsList.map((p, idx) => {
-            const pCountdown = null;
-            const pLocked = false;
             const isSelected = idx === activeRackIndex;
-
             return (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setActiveRackIndex(idx)}
-                className={`shrink-0 px-3 py-2 rounded-xl text-left border transition-all cursor-pointer flex items-center gap-2 ${
+                className={`shrink-0 px-4 py-2 rounded-full text-xs font-heading font-bold tracking-wide border transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-amber-500 text-black font-bold border-amber-400 shadow-lg shadow-amber-500/20'
+                    ? 'bg-amber-500 text-black border-amber-400 shadow-md shadow-amber-500/20'
                     : 'bg-neutral-950/80 text-neutral-400 hover:text-white border-neutral-800 hover:border-neutral-700'
                 }`}
               >
-                <div className="flex flex-col">
-                  <span className="text-xs font-heading uppercase tracking-wide truncate max-w-[130px]">
-                    {p.name.replace('171 ', '')}
-                  </span>
-                  <span className={`text-[9px] font-mono uppercase tracking-wider ${
-                    isSelected ? 'text-black/80' : pLocked ? 'text-amber-500' : 'text-emerald-400'
-                  }`}>
-                    {pLocked ? (p.unlockWeek ? `Settimana ${p.unlockWeek}` : 'In Arrivo') : 'Disponibile'}
-                  </span>
-                </div>
+                {p.name.replace('171 ', '')}
               </button>
             );
           })}
         </div>
 
-        {/* Master Active Rack Frame */}
+        {/* Clean Active Showcase Frame */}
         {currentRackPlugin && (
-          <div className="relative rounded-3xl bg-neutral-950 border-2 border-neutral-800 hover:border-amber-500/60 shadow-2xl p-4 sm:p-7 overflow-hidden transition-all duration-300">
-            {/* Chassis Mounting Ears & Screws */}
-            <div className="absolute top-4 left-4 w-3.5 h-3.5 rounded-full bg-neutral-800 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-              <div className="w-2 h-0.5 bg-neutral-950 rotate-45" />
-            </div>
-            <div className="absolute top-4 right-4 w-3.5 h-3.5 rounded-full bg-neutral-800 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-              <div className="w-2 h-0.5 bg-neutral-950 -rotate-45" />
-            </div>
-            <div className="absolute bottom-4 left-4 w-3.5 h-3.5 rounded-full bg-neutral-800 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-              <div className="w-2 h-0.5 bg-neutral-950 -rotate-45" />
-            </div>
-            <div className="absolute bottom-4 right-4 w-3.5 h-3.5 rounded-full bg-neutral-800 border border-neutral-950 shadow-inner flex items-center justify-center pointer-events-none">
-              <div className="w-2 h-0.5 bg-neutral-950 rotate-45" />
-            </div>
-
-            {/* Rack Header Info Bar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-neutral-800/80">
+          <div className="relative rounded-3xl bg-neutral-950/90 border border-neutral-800/90 hover:border-amber-500/40 shadow-2xl p-5 sm:p-8 overflow-hidden transition-all duration-300">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-neutral-800/70">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
+                  <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/30">
                     {currentRackPlugin.badge}
                   </span>
                   <span className="text-[10px] font-mono text-neutral-400">
-                    VERSIONE {currentRackPlugin.version || 'v2.2.0'}
+                    {currentRackPlugin.version || 'v2.2.0'}
                   </span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-heading font-black text-white">
+                <h3 className="text-2xl sm:text-3xl font-heading font-black text-white tracking-tight">
                   {currentRackPlugin.name}
                 </h3>
               </div>
 
-              {/* Status Badge */}
-              <div>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/60 border border-emerald-500/50 text-emerald-400 text-xs font-mono font-bold">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span>DISPONIBILE ORA • DOWNLOAD GRATUITO</span>
-                </div>
-              </div>
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>DISPONIBILE • FREEWARE</span>
+              </span>
             </div>
 
             {/* Hardware Faceplate Screenshot View */}
