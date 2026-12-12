@@ -37,3 +37,22 @@ export const CookieConsentSchema = z.object({
   analytics: z.boolean(),
   updatedAt: z.string(),
 });
+
+export const BugReportInputSchema = z.object({
+  pluginName: z.string().trim().min(2).max(80),
+  description: z.string().trim().min(10, 'Descrivi il problema (minimo 10 caratteri)').max(2000),
+  daw: z.string().trim().max(80).optional(),
+  os: z.string().trim().max(80).optional(),
+});
+
+/**
+ * Validates that an external URL uses a safe protocol (https: or http:) and blocks javascript:/data: XSS schemes.
+ */
+export function isSafeExternalUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl, window.location.origin);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}

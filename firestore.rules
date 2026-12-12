@@ -1,72 +1,394 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    function isMaster() {
-      return request.auth != null && (
-        request.auth.token.email.lower() == '171studiomessina@gmail.com'
-      );
-    }
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: settings/cms
+    // Document ID: 'cms'
+    // Fields: Dynamic CMS configuration (texts, playlists, plugins, vouchers, paypalEmail)
+    //
+    // Collection: bookings
+    // Document ID: bookingId (e.g., 'bk-...')
+    // Fields:
+    //   - id: string (required, <= 100)
+    //   - userEmail: string (required, <= 120)
+    //   - userName: string (required, <= 120)
+    //   - serviceTitle: string (required, <= 150)
+    //   - date: string (required, <= 30)
+    //   - time: string (required, <= 30)
+    //   - status: string (required, <= 40)
+    //   - paymentStatus: string (optional, <= 40)
+    //   - estimatedPrice: number (optional, >= 0, <= 100000)
+    //   - hours: number (optional, >= 0, <= 200)
+    //   - notes: string (optional, <= 2000)
+    //   - orderCode: string (optional, <= 50)
+    //
+    // Collection: users
+    // Document ID: userId (UID, 'usr-...', or 'system_stats')
+    // Fields:
+    //   - email: string (required, <= 120, immutable for non-master)
+    //   - name: string (required, <= 100)
+    //   - role: string (optional, 'client' | 'master', immutable for non-master)
+    //   - welcomeDiscountCode: string | null (optional, <= 60)
+    //   - welcomeDiscountUsed: bool (optional)
+    //   - usedVouchers: list (optional, <= 50)
+    //   - photoURL: string (optional, <= 500)
+    //
+    // Collection: album_orders
+    // Document ID: orderId
+    // Fields:
+    //   - id: string (required, <= 100)
+    //   - userEmail: string (required, <= 120)
+    //   - userName: string (required, <= 120)
+    //   - productTitle: string (required, <= 150)
+    //   - totalAmount: number (required, >= 0, <= 100000)
+    //   - notes: string (optional, <= 1000)
+    //   - shippingAddress: string (optional, <= 300)
+    //   - status: string (optional, <= 40)
+    //
+    // Collection: plugin_donations
+    // Document ID: donationId
+    // Fields:
+    //   - id: string (required, <= 100)
+    //   - userEmail: string (required, <= 120)
+    //   - userName: string (required, <= 120)
+    //   - amount: number (required, >= 1, <= 100000)
+    //   - notes: string (optional, <= 1000)
+    //   - status: string (optional, <= 40)
+    //
+    // Collection: client_deliveries
+    // Document ID: deliveryId
+    // Fields:
+    //   - id: string (required, <= 100)
+    //   - userEmail: string (required, <= 120)
+    //   - fileName: string (required, <= 200)
+    //   - notes: string (optional, <= 2000)
+    //   - downloadUrl: string (optional, <= 1000)
+    //   - driveUrl: string (optional, <= 1000)
+    //   - downloadConfirmationLogs: list (optional, <= 100)
+    //
+    // Collection: voucher_redemptions
+    // Document ID: redemptionId
+    // Fields:
+    //   - voucherCode: string (optional, <= 60)
+    //   - userEmail: string (optional, <= 120)
+    //   - discountAmount: number (optional, >= 0, <= 100000)
+    //
+    // Collection: plugin_bug_reports
+    // Document ID: reportId
+    // Fields:
+    //   - id: string (required, <= 100)
+    //   - pluginName: string (required, <= 120)
+    //   - description: string (required, <= 3000)
+    //   - stepsToReproduce: string | null (optional, <= 3000)
+    //   - userName: string (optional, <= 120)
+    //   - userEmail: string (optional, <= 120)
+    //   - adminNotes: string | null (optional, <= 2000)
+    //   - status: string (optional, <= 40)
+    //
+    // Collection: activities
+    // Document ID: activityId
+    // Fields:
+    //   - action: string (required, <= 80)
+    //   - details: string (optional, <= 2000)
+    //   - userEmail: string (optional, <= 120)
+    //   - userName: string (optional, <= 120)
+    //
+    // Collection: emails
+    // Document ID: emailId
+    // Fields:
+    //   - to: string (optional, <= 120)
+    //   - subject: string (optional, <= 250)
+    //   - body: string (optional, <= 10000)
+    //   - status: string (optional, <= 40)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
 
     function isSignedIn() {
       return request.auth != null;
     }
 
+    function isMaster() {
+      return request.auth != null &&
+        request.auth.token.email_verified == true &&
+        ('email' in request.auth.token) &&
+        request.auth.token.email.lower() == '171studiomessina@gmail.com';
+    }
+
+    function isTokenEmailOwner(emailField) {
+      return isSignedIn() &&
+        ('email' in request.auth.token) &&
+        emailField is string &&
+        emailField.lower() == request.auth.token.email.lower();
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function validOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function validOptionalNullableString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidCmsSettings(data) {
+      return data is map && data.keys().size() <= 80;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().size() <= 45 &&
+        data.keys().hasAll(['id', 'userEmail', 'userName', 'serviceTitle', 'date', 'time', 'status']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.userEmail, 1, 120) &&
+        validString(data.userName, 1, 120) &&
+        validString(data.serviceTitle, 1, 150) &&
+        validString(data.date, 1, 30) &&
+        validString(data.time, 1, 30) &&
+        validString(data.status, 1, 40) &&
+        validOptionalString(data, 'paymentStatus', 40) &&
+        validOptionalString(data, 'notes', 2000) &&
+        validOptionalString(data, 'orderCode', 50) &&
+        validOptionalString(data, 'paypalPaymentUrl', 1000) &&
+        (!('estimatedPrice' in data) || (data.estimatedPrice is number && data.estimatedPrice >= 0 && data.estimatedPrice <= 100000)) &&
+        (!('hours' in data) || (data.hours is number && data.hours >= 0 && data.hours <= 200));
+    }
+
+    function isValidSystemStats(data) {
+      return data.keys().size() <= 10 &&
+        (!('totalVisitors' in data) || (data.totalVisitors is number && data.totalVisitors >= 0)) &&
+        (!('realVisitsSoFar' in data) || (data.realVisitsSoFar is number && data.realVisitsSoFar >= 0)) &&
+        validOptionalString(data, 'lastVisitAt', 50);
+    }
+
+    function isValidUser(data) {
+      return data.keys().size() <= 30 &&
+        data.keys().hasAll(['email', 'name']) &&
+        validString(data.email, 1, 120) &&
+        validString(data.name, 1, 100) &&
+        (!('role' in data) || (data.role is string && data.role in ['client', 'master'])) &&
+        validOptionalNullableString(data, 'welcomeDiscountCode', 60) &&
+        (!('welcomeDiscountUsed' in data) || data.welcomeDiscountUsed is bool) &&
+        validOptionalString(data, 'photoURL', 500) &&
+        (!('usedVouchers' in data) || (data.usedVouchers is list && data.usedVouchers.size() <= 50));
+    }
+
+    function isValidAlbumOrder(data) {
+      return data.keys().size() <= 35 &&
+        data.keys().hasAll(['id', 'userEmail', 'userName', 'productTitle', 'totalAmount']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.userEmail, 1, 120) &&
+        validString(data.userName, 1, 120) &&
+        validString(data.productTitle, 1, 150) &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000 &&
+        validOptionalString(data, 'notes', 1000) &&
+        validOptionalString(data, 'shippingAddress', 300) &&
+        validOptionalString(data, 'status', 40) &&
+        validOptionalString(data, 'paymentStatus', 40);
+    }
+
+    function isValidPluginDonation(data) {
+      return data.keys().size() <= 25 &&
+        data.keys().hasAll(['id', 'userEmail', 'userName', 'amount']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.userEmail, 1, 120) &&
+        validString(data.userName, 1, 120) &&
+        data.amount is number && data.amount >= 1 && data.amount <= 100000 &&
+        validOptionalString(data, 'notes', 1000) &&
+        validOptionalString(data, 'status', 40) &&
+        validOptionalString(data, 'paymentStatus', 40);
+    }
+
+    function isValidClientDelivery(data) {
+      return data.keys().size() <= 30 &&
+        data.keys().hasAll(['id', 'userEmail', 'fileName']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.userEmail, 1, 120) &&
+        validString(data.fileName, 1, 200) &&
+        validOptionalString(data, 'notes', 2000) &&
+        validOptionalString(data, 'downloadUrl', 1000) &&
+        validOptionalString(data, 'driveUrl', 1000) &&
+        (!('downloadConfirmationLogs' in data) || (data.downloadConfirmationLogs is list && data.downloadConfirmationLogs.size() <= 100));
+    }
+
+    function isValidVoucherRedemption(data) {
+      return data.keys().size() <= 20 &&
+        validOptionalString(data, 'voucherCode', 60) &&
+        validOptionalString(data, 'userEmail', 120) &&
+        (!('discountAmount' in data) || (data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 100000));
+    }
+
+    function isValidPluginBugReport(data) {
+      return data.keys().size() <= 25 &&
+        data.keys().hasAll(['id', 'pluginName', 'description']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.pluginName, 1, 120) &&
+        validString(data.description, 1, 3000) &&
+        validOptionalNullableString(data, 'stepsToReproduce', 3000) &&
+        validOptionalString(data, 'userName', 120) &&
+        validOptionalString(data, 'userEmail', 120) &&
+        validOptionalNullableString(data, 'adminNotes', 2000) &&
+        validOptionalString(data, 'status', 40);
+    }
+
+    function isValidActivity(data) {
+      return data.keys().size() <= 15 &&
+        data.keys().hasAll(['action']) &&
+        validString(data.action, 1, 80) &&
+        validOptionalString(data, 'details', 2000) &&
+        validOptionalString(data, 'userEmail', 120) &&
+        validOptionalString(data, 'userName', 120);
+    }
+
+    function isValidEmailLog(data) {
+      return data.keys().size() <= 20 &&
+        validOptionalString(data, 'to', 120) &&
+        validOptionalString(data, 'subject', 250) &&
+        validOptionalString(data, 'body', 10000) &&
+        validOptionalString(data, 'status', 40);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
     // Public CMS settings (site texts, playlists, and plugin catalog)
     match /settings/cms {
       allow read: if true;
-      allow write: if isMaster() || isSignedIn();
+      allow create, update: if isMaster() && isValidCmsSettings(request.resource.data);
+      allow delete: if isMaster();
     }
 
-    // Bookings collection: allow creation by clients/guests; allow read/update for management
+    // Bookings collection: public slot availability read; validated guest create; owner/master update & delete
     match /bookings/{bookingId} {
       allow read: if true;
-      allow create: if true;
-      allow update, delete: if true;
+      allow create: if isValidBooking(request.resource.data) && (
+        isMaster() || (
+          request.resource.data.status == 'in_attesa' &&
+          (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'in_attesa')
+        )
+      );
+      allow update: if isValidBooking(request.resource.data) && (
+        isMaster() || (
+          isTokenEmailOwner(resource.data.userEmail) &&
+          request.resource.data.userEmail == resource.data.userEmail &&
+          request.resource.data.status == resource.data.status &&
+          (!('paymentStatus' in resource.data) || request.resource.data.paymentStatus == resource.data.paymentStatus)
+        )
+      );
+      allow delete: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
     }
 
-    // User accounts collection: multi-device profile sync
+    // System visitor telemetry document inside users collection
+    match /users/system_stats {
+      allow read: if true;
+      allow create, update: if isValidSystemStats(request.resource.data);
+      allow delete: if isMaster();
+    }
+
+    // User accounts collection: multi-device profile sync with strict anti-escalation
     match /users/{userId} {
-      allow read, create, update: if true;
+      allow read: if true;
+      allow create: if isValidUser(request.resource.data) && (
+        isMaster() ||
+        !('role' in request.resource.data) ||
+        request.resource.data.role != 'master'
+      );
+      allow update: if isValidUser(request.resource.data) && (
+        isMaster() || (
+          request.resource.data.role == resource.data.role &&
+          request.resource.data.email == resource.data.email
+        )
+      );
       allow delete: if isMaster();
     }
 
     // Album orders: "The God Cypher" physical & digital purchases
     match /album_orders/{orderId} {
-      allow read, create, update, delete: if true;
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
+      allow create: if isValidAlbumOrder(request.resource.data) && (
+        isMaster() || (
+          (!('status' in request.resource.data) || request.resource.data.status == 'in_attesa_pagamento') &&
+          (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'in_attesa')
+        )
+      );
+      allow update: if isValidAlbumOrder(request.resource.data) && (
+        isMaster() || (
+          isTokenEmailOwner(resource.data.userEmail) &&
+          request.resource.data.userEmail == resource.data.userEmail &&
+          request.resource.data.totalAmount == resource.data.totalAmount
+        )
+      );
+      allow delete: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
     }
 
     // Plugin donations & Early Supporter Pass
     match /plugin_donations/{donationId} {
-      allow read, create, update, delete: if true;
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
+      allow create: if isValidPluginDonation(request.resource.data) && (
+        isMaster() || (
+          (!('status' in request.resource.data) || request.resource.data.status == 'in_attesa_pagamento') &&
+          (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'in_attesa')
+        )
+      );
+      allow update: if isValidPluginDonation(request.resource.data) && (
+        isMaster() || (
+          isTokenEmailOwner(resource.data.userEmail) &&
+          request.resource.data.userEmail == resource.data.userEmail &&
+          request.resource.data.amount == resource.data.amount
+        )
+      );
+      allow delete: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
     }
 
     // Client deliveries & stems
     match /client_deliveries/{deliveryId} {
-      allow read, create, update, delete: if true;
+      allow read: if true;
+      allow create, update: if isMaster() && isValidClientDelivery(request.resource.data);
+      allow delete: if isMaster();
     }
 
     // Dedicated voucher redemptions audit
     match /voucher_redemptions/{redemptionId} {
-      allow read, create, update: if true;
+      allow read: if isMaster() || isSignedIn();
+      allow create: if isValidVoucherRedemption(request.resource.data);
+      allow update: if false;
       allow delete: if isMaster();
     }
 
     // Plugin bug reports
     match /plugin_bug_reports/{reportId} {
-      allow read, create: if true;
-      allow update, delete: if isMaster() || isSignedIn();
+      allow read: if true;
+      allow create: if isValidPluginBugReport(request.resource.data);
+      allow update: if isMaster() && isValidPluginBugReport(request.resource.data);
+      allow delete: if isMaster();
     }
 
     // Activity Audit Log (activities tracked on site)
     match /activities/{activityId} {
-      allow read, create: if true;
+      allow read: if isMaster();
+      allow create: if isValidActivity(request.resource.data);
       allow update, delete: if false;
     }
 
     // Automated emails outbox & logs
     match /emails/{emailId} {
-      allow read, create, update, delete: if true;
+      allow read, delete: if isMaster();
+      allow create: if isValidEmailLog(request.resource.data);
+      allow update: if isMaster() && isValidEmailLog(request.resource.data);
     }
 
     // Default deny any unspecified collection
