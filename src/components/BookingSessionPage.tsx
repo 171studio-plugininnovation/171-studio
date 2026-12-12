@@ -366,34 +366,27 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
       <div className="flex flex-col gap-8">
         
         {/* Title & Introduction */}
-        <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono tracking-widest uppercase mb-4">
+        <div className="text-center max-w-2xl mx-auto">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-mono tracking-widest uppercase mb-3">
             <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
-            <span>{siteContent.bookingBadge || 'BOOKING SESSIONI & CALENDARIO INTELLIGENTE'}</span>
-          </div>
+            <span>{siteContent.bookingBadge || 'BOOKING SESSIONI • MESSINA'}</span>
+          </span>
           
-          <h1 className="font-heading font-black text-4xl sm:text-6xl text-white tracking-tight mb-3">
+          <h1 className="font-heading font-black text-3xl sm:text-5xl text-white tracking-tight mb-2">
             {siteContent.bookingTitle || 'Prenota la tua Sessione'}
           </h1>
           
-          <p className="text-neutral-300 text-sm sm:text-base font-light leading-relaxed">
-            {siteContent.bookingSubtitle || 'Seleziona la durata con la barra oraria, scegli la tua fascia preferita (pomeriggio o sera) e prenota il tuo slot ideale tra le 15:00 e le 20:00.'}
+          <p className="text-neutral-400 text-xs sm:text-sm font-light leading-relaxed">
+            {siteContent.bookingSubtitle || 'Seleziona durata, fascia oraria e microfono per prenotare in studio.'}
           </p>
         </div>
 
-        {/* Studio Acoustic & Recording Philosophy Notice */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-neutral-950/80 border border-amber-500/30 backdrop-blur-xl shadow-xl flex flex-col md:flex-row items-start gap-4">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-            <Info className="w-5 h-5" />
-          </div>
-          <div className="flex-1 text-xs sm:text-sm text-neutral-300 leading-relaxed font-light">
-            <strong className="text-amber-400 font-semibold block mb-1 uppercase tracking-wider font-mono">
-              Ambiente di Ripresa & Feedback Diretto
-            </strong>
-            A 171 Studio <span className="text-white font-medium">non è presente un vocal booth isolato</span>: 
-            l'intero ambiente è acusticamente calibrato e trattato per registrare nella stessa stanza a stretto contatto con l'ingegnere del suono. 
-            Questo garantisce un <strong className="text-amber-300 font-medium">feedback immediato e continuo</strong> durante l'esecuzione.
-          </div>
+        {/* Compact Studio Acoustic Bar */}
+        <div className="px-4 py-3 rounded-2xl bg-neutral-950/75 border border-neutral-800/90 flex items-center gap-3 text-xs text-neutral-400 font-light">
+          <Info className="w-4 h-4 text-amber-400 shrink-0" />
+          <p>
+            <strong className="text-neutral-200 font-medium">Feedback diretto in regia:</strong> ambiente acusticamente trattato senza vetro isolante per lavorare a stretto contatto con il fonico.
+          </p>
         </div>
 
         {/* Success Confirmation View */}

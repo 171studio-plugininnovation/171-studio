@@ -119,6 +119,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
   const [dawUsed, setDawUsed] = useState<string>('Ableton Live');
   const [feedbackComment, setFeedbackComment] = useState<string>('');
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean>(false);
+  const [showSuiteDetails, setShowSuiteDetails] = useState<boolean>(false);
 
   // Donation amount state (20 € default for Early Supporter Lifetime Pass, or custom amount)
   const [selectedDonationAmount, setSelectedDonationAmount] = useState<number | 'custom'>(20);
@@ -872,82 +873,68 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
       <div className="flex flex-col gap-6 sm:gap-8">
         
         {/* Title & Introduction */}
-        <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono tracking-widest uppercase mb-4">
+        <div className="text-center max-w-2xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-mono tracking-widest uppercase mb-3">
             <Cpu className="w-3.5 h-3.5 text-amber-400" />
-            <span>{siteContent.pluginIntroBadge || 'SOFTWARE DSP & INGEGNERIA AUDIO • 100% FREEWARE'}</span>
+            <span>{siteContent.pluginIntroBadge || 'SUITE DSP C++20 • 100% FREEWARE'}</span>
           </div>
 
-          <h1 className="font-heading font-black text-3xl sm:text-5xl md:text-6xl text-white tracking-tight mb-3">
+          <h1 className="font-heading font-black text-3xl sm:text-5xl text-white tracking-tight mb-2">
             {siteContent.pluginIntroTitle || '171 Plugin Innovation'}
           </h1>
 
-          <p className="text-sm sm:text-base md:text-lg text-neutral-300 font-light leading-relaxed">
-            {siteContent.pluginIntroSubtitle || "I nostri plugin audio di nuova generazione: strumenti digitali proprietari gratuiti concepiti e calibrati all'interno di 171 Studio per offrire una qualità da studio professionale direttamente nella tua DAW."}
+          <p className="text-xs sm:text-sm text-neutral-400 font-light leading-relaxed mb-4">
+            {siteContent.pluginIntroSubtitle || 'I 4 processori DSP proprietari calibrati in studio per Windows VST3 e macOS AU.'}
           </p>
+
+          <button
+            type="button"
+            onClick={() => setShowSuiteDetails((v) => !v)}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 text-[11px] font-mono uppercase tracking-wider transition-colors cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>{showSuiteDetails ? 'Nascondi Dettagli & Vantaggi DSP' : 'Scopri Architettura & Vantaggi DSP'}</span>
+          </button>
         </div>
 
-        {/* Cos'è 171 Plugin Innovation */}
-        <div className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-neutral-950/80 border border-amber-500/30 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+        {/* Collapsible Suite Details & Benefits (keeps catalog front-and-center) */}
+        {showSuiteDetails && (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            <div className="p-5 sm:p-6 rounded-2xl bg-neutral-950/80 border border-neutral-800 space-y-3 text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
+              <h2 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-400" />
+                <span>{siteContent.pluginAboutSectionTitle || "Cos'è 171 Plugin Innovation"}</span>
+              </h2>
+              <p>
+                {siteContent.pluginAboutSectionText1 || "171 Plugin Innovation è la divisione di ricerca e sviluppo software di 171 Studio: musicalità analogica e precisione chirurgica nella tua DAW."}
+              </p>
+              <p>
+                {siteContent.pluginAboutSectionText2 || 'Il nostro è un progetto gratuito: scarica liberamente i pacchetti .ZIP dei 4 plugin e lasciaci un feedback.'}
+              </p>
+            </div>
 
-          <div className="flex items-center gap-3 mb-4">
-            <Sparkles className="w-6 h-6 text-amber-400" />
-            <h2 className="text-xl sm:text-2xl font-heading font-bold text-white">
-              {siteContent.pluginAboutSectionTitle || "Cos'è 171 Plugin Innovation"}
-            </h2>
-          </div>
-
-          <div className="space-y-4 text-sm sm:text-base text-neutral-300 font-light leading-relaxed">
-            <p>
-              {siteContent.pluginAboutSectionText1 || "171 Plugin Innovation è la divisione di ricerca e sviluppo software di 171 Studio. Nasce da un'esigenza diretta: durante le nostre sessioni quotidiane di missaggio e mastering cercavamo plugin che combinassero la musicalità e la pasta sonora degli outboard analogici d'epoca con la flessibilità chirurgica e la stabilità del software moderno."}
-            </p>
-            <p>
-              {siteContent.pluginAboutSectionText2 || 'Il nostro è un progetto gratuito e rimarrà sempre tale: scarica liberamente i pacchetti .ZIP dei plugin, provali nelle tue produzioni e lasciaci un feedback per aiutarci a migliorarli costantemente!'}
-            </p>
-          </div>
-        </div>
-
-        {/* Benefici Chiave */}
-        <div>
-          <div className="text-center mb-6">
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-neutral-400">
-              VANTAGGI COMPETITIVI
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-heading font-bold text-white mt-1">
-              {siteContent.pluginBenefitsTitle || 'Quali Benefici Offrono i Nostri Plugin'}
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-            {dynamicBenefits.map((item, idx) => {
-              const Icon = benefitIcons[idx % benefitIcons.length];
-              return (
-                <div
-                  key={item.id || idx}
-                  className="p-4 sm:p-6 rounded-2xl bg-neutral-950/80 border border-neutral-800/80 hover:border-amber-500/40 backdrop-blur-xl transition-all duration-300 group shadow-lg"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-neutral-900 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-black transition-all">
-                      <Icon className="w-6 h-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {dynamicBenefits.map((item, idx) => {
+                const Icon = benefitIcons[idx % benefitIcons.length];
+                return (
+                  <div
+                    key={item.id || idx}
+                    className="p-4 sm:p-5 rounded-2xl bg-neutral-950/80 border border-neutral-800/80 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <Icon className="w-5 h-5 text-amber-400" />
+                      <span className="text-[10px] font-mono tracking-widest text-amber-400 uppercase">
+                        {item.tag}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-mono tracking-widest text-amber-400 px-2.5 py-1 rounded-full bg-neutral-900/90 border border-amber-500/30 uppercase">
-                      {item.tag}
-                    </span>
+                    <h4 className="font-heading font-bold text-base text-white">{item.title}</h4>
+                    <p className="text-xs text-neutral-400 font-light leading-relaxed">{item.desc}</p>
                   </div>
-
-                  <h4 className="font-heading font-bold text-lg text-white group-hover:text-amber-400 transition-colors mb-2">
-                    {item.title}
-                  </h4>
-
-                  <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Plugin Suite Catalog with Free .ZIP Download */}
         <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-950/85 border border-amber-500/30 backdrop-blur-xl shadow-2xl relative">
