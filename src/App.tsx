@@ -39,6 +39,20 @@ function MainApp() {
   const [isMasterDashboardOpen, setIsMasterDashboardOpen] = useState(false);
   const { isMaster } = useStudio();
 
+  // Dynamic SEO document.title per active view
+  useEffect(() => {
+    const titles: Record<PageId, string> = {
+      home: '171 Studio Messina | Studio di Registrazione, Mix & Master e Plugin Audio',
+      'prenota-sessione': 'Prenota Sessione a Messina | 171 Studio Recording, Mix & Master',
+      'plugin-innovation': '171PluginInnovation | 4 Plugin Audio Freeware VST3 & AU',
+      'the-god-cypher': 'The God Cypher | Album Ufficiale 171 Studio Messina',
+      'strumenti-online': 'Key & BPM Finder Online Gratis | 171 Studio Audio Tools',
+      'chi-siamo': 'Studio & Gear Locker Messina | 171 Studio',
+      'il-mio-account': 'Il Mio Account Artista | 171 Studio',
+    };
+    document.title = titles[currentPage] || titles.home;
+  }, [currentPage]);
+
   // Smooth scroll (Lenis) respecting prefers-reduced-motion
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

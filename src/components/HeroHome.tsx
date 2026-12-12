@@ -241,7 +241,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
               icon: Users,
             },
             {
-              id: 'account' as PageId,
+              id: 'il-mio-account' as PageId,
               title: 'Area Cliente',
               subtitle: 'Download plugin, ordini e voucher',
               icon: User,
