@@ -21,7 +21,7 @@ export const StudioLogoLockup: React.FC<StudioLogoLockupProps> = ({
     sm: 'w-28 sm:w-36',
     md: 'w-44 sm:w-56',
     lg: 'w-60 sm:w-72 md:w-80',
-    hero: 'w-72 sm:w-88 md:w-[420px] lg:w-[460px]',
+    hero: 'w-56 sm:w-68 md:w-[300px] lg:w-[330px]',
   }[size];
 
   return (

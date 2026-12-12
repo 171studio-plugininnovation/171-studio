@@ -14,6 +14,7 @@ import { StudioProvider, useStudio } from './context/StudioContext';
 import { AuthModal } from './components/AuthModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { Toaster } from 'sonner';
+import Lenis from 'lenis';
 
 const BookingSessionPage = lazy(() => import('./components/BookingSessionPage').then(m => ({ default: m.BookingSessionPage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
@@ -37,6 +38,22 @@ function MainApp() {
   const [selectedPluginId, setSelectedPluginId] = useState<string | null>(null);
   const [isMasterDashboardOpen, setIsMasterDashboardOpen] = useState(false);
   const { isMaster } = useStudio();
+
+  // Smooth scroll (Lenis) respecting prefers-reduced-motion
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ duration: 1.05, smoothWheel: true });
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   // Sync with URL hash for browser history & direct links (including Waves-style dedicated plugin pages)
   useEffect(() => {

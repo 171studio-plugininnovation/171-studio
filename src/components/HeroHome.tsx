@@ -53,7 +53,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
   const youtubeId = cleanYoutubeId(siteContent.youtubePlaylistId);
 
   return (
-    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-20 sm:pt-24 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-12 sm:space-y-14">
+    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-28 sm:pt-32 pb-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-8 sm:space-y-10">
 
       {/* 1. MINIMAL STUDIO STATUS BAR */}
       <div className="w-full rounded-full bg-neutral-950/75 border border-neutral-800/80 backdrop-blur-xl px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
@@ -94,7 +94,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
           />
         </div>
 
-        <p className="text-base sm:text-xl font-light text-neutral-300 max-w-xl mt-2 mb-7 tracking-tight">
+        <p className="text-base sm:text-xl font-light text-neutral-300 max-w-xl mt-1 mb-5 tracking-tight">
           {siteContent.heroTagline}
         </p>
 
