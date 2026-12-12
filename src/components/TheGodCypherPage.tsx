@@ -337,7 +337,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                   <img
                     src={getAssetUrl(
                       activeCover === 'front' 
-                        ? '/assets/the-god-cypher/covers/cover-front.png' 
+                        ? '/assets/the-god-cypher/covers/cover-front.webp' 
                         : activeCover === 'back' 
                           ? '/assets/the-god-cypher/covers/cover-back.jpg' 
                           : '/assets/the-god-cypher/covers/locandina.png'
@@ -1224,7 +1224,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
               <img
                 src={getAssetUrl(
                   activeCover === 'front' 
-                    ? '/assets/the-god-cypher/covers/cover-front.png' 
+                    ? '/assets/the-god-cypher/covers/cover-front.webp' 
                     : activeCover === 'back' 
                       ? '/assets/the-god-cypher/covers/cover-back.jpg' 
                       : '/assets/the-god-cypher/covers/locandina.png'

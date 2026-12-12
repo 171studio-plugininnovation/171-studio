@@ -1,20 +1,35 @@
-import React from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { getAssetUrl } from '../utils/assetPath';
-import { InteractiveDelaunayMesh } from './InteractiveDelaunayMesh';
+
+const InteractiveDelaunayMesh = lazy(() =>
+  import('./InteractiveDelaunayMesh').then((m) => ({ default: m.InteractiveDelaunayMesh }))
+);
 
 interface BackgroundLayerProps {
   currentPage: string;
 }
 
 export const BackgroundLayer: React.FC<BackgroundLayerProps> = ({ currentPage }) => {
+  const [enableWebGL, setEnableWebGL] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isDesktop = window.innerWidth >= 768;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!isDesktop || reducedMotion) return;
+
+    const timer = window.setTimeout(() => setEnableWebGL(true), 350);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div 
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Primary Background Image uploaded by user */}
+      {/* Optimized WebP Background Image (98 KB vs 2.27 MB) */}
       <img
-        src={getAssetUrl('/assets/aistudio/Gemini_Generated_Image_778pje778pje778p_3e4279d5.jpeg')}
+        src={getAssetUrl('/assets/aistudio/Gemini_Generated_Image_778pje778pje778p_3e4279d5.webp')}
         alt="171 Studio Background"
         className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-1000 ease-out"
         style={{
@@ -24,15 +39,19 @@ export const BackgroundLayer: React.FC<BackgroundLayerProps> = ({ currentPage })
         }}
       />
 
-      {/* Dynamic Triangulation Geometric Mesh with Audio-Reactive Lattice */}
-      <InteractiveDelaunayMesh
-        mode="background"
-        density="normal"
-        faceOpacity={0.035}
-        wireframeOpacity={0.22}
-        showNodes={true}
-        className="absolute inset-0 z-0"
-      />
+      {/* Lazy-loaded Dynamic Triangulation Geometric Mesh (desktop only) */}
+      {enableWebGL && (
+        <Suspense fallback={null}>
+          <InteractiveDelaunayMesh
+            mode="background"
+            density="normal"
+            faceOpacity={0.035}
+            wireframeOpacity={0.22}
+            showNodes={true}
+            className="absolute inset-0 z-0"
+          />
+        </Suspense>
+      )}
 
       {/* Atmospheric Overlays for studio aesthetic & contrast */}
       <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/60 to-neutral-950/80" />

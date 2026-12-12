@@ -136,19 +136,16 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
     };
   }, [spotifyUri, instanceId]);
 
-  // Dynamic Studio VU Meter Animation: responsive to Spotify playback state
+  // Dynamic Studio VU Meter Animation: only runs interval while actively playing (0 idle CPU/re-renders)
   useEffect(() => {
+    if (!isPlaying) {
+      setMeterBars([10, 14, 12, 8, 13, 10, 15, 11, 9, 13, 12, 8, 14, 10, 12, 9]);
+      return;
+    }
+
     let phase = 0;
     const interval = window.setInterval(() => {
       phase += 0.25;
-
-      if (!isPlaying) {
-        // Resting studio ambient pulse (6% - 14%)
-        setMeterBars((prev) =>
-          prev.map((_, idx) => Math.round(Math.max(6, 10 + Math.sin(phase + idx * 0.45) * 4)))
-        );
-        return;
-      }
 
       // High-energy rhythmic studio transient response (20% - 100%)
       setMeterBars((prev) =>
@@ -161,7 +158,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           return Math.round(Math.min(100, Math.max(20, height)));
         })
       );
-    }, 60);
+    }, 75);
 
     return () => clearInterval(interval);
   }, [isPlaying]);

@@ -18,6 +18,7 @@ import { HardwareTiltCard } from './HardwareTiltCard';
 import { StudioInput, StudioButton } from './ui';
 import { playMicrophoneAcousticPreview, stopCurrentMicPreview } from '../utils/micAudioMatcher';
 import { getPayPalPaymentUrl } from '../utils/emailService';
+import { toast } from 'sonner';
 
 interface BookingSessionPageProps {
   onNavigate: (page: PageId) => void;
@@ -183,9 +184,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
       setVoucherInput(targetCode);
       setAppliedVoucherCode(targetCode);
       setVoucherMessage({ text: res.message || 'Codice sconto applicato!', isError: false });
+      toast.success(res.message || `Voucher ${targetCode} applicato!`);
     } else {
       setAppliedVoucherCode('');
       setVoucherMessage({ text: res.message || 'Codice sconto non valido per questo servizio.', isError: true });
+      toast.error(res.message || 'Codice sconto non valido per questo servizio.');
     }
   };
 
@@ -288,6 +291,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
       setSubmittedBooking(created);
       setIsSubmitted(true);
+      toast.success(`Prenotazione #${created.orderCode} inviata con successo!`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: unknown) {
       const e = err as Error;
@@ -308,7 +312,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
       );
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(effectiveUrl).catch(() => {
+      navigator.clipboard.writeText(effectiveUrl).then(() => {
+        toast.success('Link PayPal copiato negli appunti');
+      }).catch(() => {
         try {
           const ta = document.createElement('textarea');
           ta.value = effectiveUrl;

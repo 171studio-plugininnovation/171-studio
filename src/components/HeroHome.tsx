@@ -618,7 +618,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="relative w-18 h-18 sm:w-22 sm:h-22 rounded-2xl overflow-hidden border-2 border-red-600/70 shadow-2xl shrink-0 group-hover:scale-105 transition-transform">
               <img 
-                src={getAssetUrl('/assets/the-god-cypher/covers/cover-front.png')} 
+                src={getAssetUrl('/assets/the-god-cypher/covers/cover-front.webp')} 
                 alt="The God Cypher Album" 
                 className="w-full h-full object-cover" 
               />
