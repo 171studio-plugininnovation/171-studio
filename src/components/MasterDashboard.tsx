@@ -2964,16 +2964,16 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                   type="button"
                   onClick={() => {
                     const resetPrices = {
-                      hourlyRecordingPrice: 25,
-                      optionalMicFee: siteContent.optionalMicFee ?? 10,
-                      mixMasterPrice: 50,
-                      soloMasterPrice: 40,
-                      soloMixOnlinePrice: 60,
+                      hourlyRecordingPrice: 20,
+                      optionalMicFee: 0,
+                      mixMasterPrice: 60,
+                      soloMasterPrice: 30,
+                      soloMixOnlinePrice: 45,
                       branoCompletoNonEsclusivoPrice: 150,
-                      branoCompletoEsclusivoPrice: 200,
+                      branoCompletoEsclusivoPrice: 250,
                       produzioneNonEsclusivaPrice: 50,
-                      produzioneEsclusivaPrice: 150,
-                      beatProductionPrice: 150,
+                      produzioneEsclusivaPrice: 250,
+                      beatProductionPrice: 250,
                     };
                     setFormData({ ...formData, ...resetPrices });
                     updateSiteContent(resetPrices);

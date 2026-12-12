@@ -1328,9 +1328,26 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                     status: calculatedStatus,
                   };
             });
+            const isStalePricing = ((data as Record<string, unknown>).pricingVersion as number | undefined || 0) < 2;
+            const syncedPricing = isStalePricing
+              ? {
+                  hourlyRecordingPrice: DEFAULT_CONTENT.hourlyRecordingPrice,
+                  mixMasterPrice: DEFAULT_CONTENT.mixMasterPrice,
+                  soloMasterPrice: DEFAULT_CONTENT.soloMasterPrice,
+                  soloMixOnlinePrice: DEFAULT_CONTENT.soloMixOnlinePrice,
+                  branoCompletoNonEsclusivoPrice: DEFAULT_CONTENT.branoCompletoNonEsclusivoPrice,
+                  branoCompletoEsclusivoPrice: DEFAULT_CONTENT.branoCompletoEsclusivoPrice,
+                  produzioneNonEsclusivaPrice: DEFAULT_CONTENT.produzioneNonEsclusivaPrice,
+                  produzioneEsclusivaPrice: DEFAULT_CONTENT.produzioneEsclusivaPrice,
+                  beatProductionPrice: DEFAULT_CONTENT.beatProductionPrice,
+                  optionalMicFee: DEFAULT_CONTENT.optionalMicFee,
+                  pricingVersion: 2,
+                }
+              : {};
             return {
               ...prev,
               ...data,
+              ...syncedPricing,
               plugins: officialPlugins,
               vouchers: normalizeVouchers(data.vouchers || prev.vouchers),
             };
@@ -2134,7 +2151,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
   };
 
   const updateSiteContent = (updates: Partial<SiteContent>) => {
-    const updated = { ...siteContent, ...updates };
+    const updated = { ...siteContent, ...updates, pricingVersion: 2 };
     setSiteContent(updated);
     logActivity('CMS_EDIT', `Contenuti del sito aggiornati da Master: ${Object.keys(updates).join(', ')}`);
 
