@@ -236,7 +236,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            <div className="hidden xl:block">
+            <div className="hidden lg:block">
               <AudioVisualizer interactive={true} instanceId="desktop-navbar" />
             </div>
 

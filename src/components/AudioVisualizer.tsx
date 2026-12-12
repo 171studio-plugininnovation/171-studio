@@ -129,6 +129,14 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         window.SpotifyIframeApi = IFrameAPI;
         if (isMounted) initSpotifyController(IFrameAPI);
       };
+
+      // Fallback: if Spotify IFrame API script wasn't loaded yet, inject it dynamically
+      if (!document.querySelector('script[src*="open.spotify.com/embed/iframe-api"]')) {
+        const s = document.createElement('script');
+        s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+        s.async = true;
+        document.body.appendChild(s);
+      }
     }
 
     return () => {
