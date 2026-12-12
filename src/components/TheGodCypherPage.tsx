@@ -11,6 +11,7 @@ import { useStudio } from '../context/StudioContext';
 import { ALBUM_MP3_DOWNLOAD_URL, ALBUM_MASTER_DOWNLOAD_URL } from '../utils/albumDownloads';
 import { getAssetUrl } from '../utils/assetPath';
 import { HardwareTiltCard } from './HardwareTiltCard';
+import { calculateVatBreakdown } from '../utils/pricing';
 
 interface TheGodCypherPageProps {
   onNavigate: (page: PageId) => void;
@@ -143,7 +144,14 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
 
     const basePrice = orderTier === 'physical' ? 9.99 : (orderTier === 'digital_master' ? 4.99 : 2.99);
     const shippingFee = orderTier === 'physical' && shippingMethod === 'shipping' ? 5.00 : 0.00;
-    const totalAmount = basePrice + shippingFee;
+    const subtotalNet = Number((basePrice + shippingFee).toFixed(2));
+    const vat = calculateVatBreakdown(subtotalNet, {
+      vatEnabled: siteContent.vatEnabled,
+      vatRatePercent: siteContent.vatRatePercent,
+      pricesIncludeVat: siteContent.pricesIncludeVat,
+      fiscalRegime: siteContent.fiscalRegime,
+    });
+    const totalAmount = vat.totalWithVat;
 
     const productTitle = orderTier === 'physical' 
       ? 'The God Cypher — CD Deluxe Pack' 
@@ -158,6 +166,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
       productTitle,
       basePrice,
       shippingFee,
+      vatAmount: vat.vatAmount,
       totalAmount,
       shippingMethod: orderTier === 'physical' ? shippingMethod : 'digital_download',
       shippingAddress: orderForm.indirizzo,
@@ -1729,34 +1738,52 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                   </>
                 )}
 
-                {/* Price summary badge */}
-                <div className="p-3.5 rounded-2xl bg-neutral-950 border border-red-900/60 flex items-center justify-between text-xs font-mono">
-                  <div>
-                    <span className="text-neutral-400 block text-[10px] uppercase font-bold">Riepilogo Importo:</span>
-                    <span className="text-[#fdf6e2]/90 text-xs">
-                      {orderTier === 'physical'
-                        ? (shippingMethod === 'shipping' ? 'CD Deluxe €9.99 + Spedizione €5.00' : 'CD Deluxe €9.99 (Ritiro gratuito in sede)')
-                        : (orderTier === 'digital_master' ? 'Master Pack 24-bit + Grafiche' : 'Essential 14 Tracce MP3 320k')}
-                    </span>
-                  </div>
-                  <span className="text-amber-400 font-bold text-lg font-['Cinzel_Decorative',serif]">
-                    {orderTier === 'physical' 
-                      ? (shippingMethod === 'shipping' ? '€14.99' : '€9.99')
-                      : (orderTier === 'digital_master' ? '€4.99' : '€2.99')
-                    }
-                  </span>
-                </div>
+                {/* Price summary badge with IVA breakdown */}
+                {(() => {
+                  const baseP = orderTier === 'physical' ? 9.99 : (orderTier === 'digital_master' ? 4.99 : 2.99);
+                  const shipP = orderTier === 'physical' && shippingMethod === 'shipping' ? 5.00 : 0.00;
+                  const vatB = calculateVatBreakdown(baseP + shipP, {
+                    vatEnabled: siteContent.vatEnabled,
+                    vatRatePercent: siteContent.vatRatePercent,
+                    pricesIncludeVat: siteContent.pricesIncludeVat,
+                    fiscalRegime: siteContent.fiscalRegime,
+                  });
+                  return (
+                    <>
+                      <div className="p-3.5 rounded-2xl bg-neutral-950 border border-red-900/60 flex items-center justify-between text-xs font-mono">
+                        <div>
+                          <span className="text-neutral-400 block text-[10px] uppercase font-bold">
+                            Riepilogo Importo {vatB.vatEnabled ? `(IVA ${vatB.vatRatePercent}% incl.)` : ''}:
+                          </span>
+                          <span className="text-[#fdf6e2]/90 text-xs block">
+                            {orderTier === 'physical'
+                              ? (shippingMethod === 'shipping' ? 'CD Deluxe €9.99 + Spedizione €5.00' : 'CD Deluxe €9.99 (Ritiro gratuito in sede)')
+                              : (orderTier === 'digital_master' ? 'Master Pack 24-bit + Grafiche' : 'Essential 14 Tracce MP3 320k')}
+                          </span>
+                          {vatB.vatEnabled && (
+                            <span className="text-[10px] text-amber-300/80 block mt-0.5">
+                              Imponibile €{vatB.netAmount.toFixed(2)} + IVA ({vatB.vatRatePercent}%) €{vatB.vatAmount.toFixed(2)}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-amber-400 font-bold text-lg font-['Cinzel_Decorative',serif]">
+                          €{vatB.totalWithVat.toFixed(2)}
+                        </span>
+                      </div>
 
-                {/* PayPal Checkout Button */}
-                <button
-                  type="submit"
-                  className="w-full py-4 rounded-2xl bg-[#ffc439] hover:bg-[#f4b82d] text-black font-bold text-sm tracking-wide shadow-2xl transition-all cursor-pointer flex items-center justify-center gap-2 border-2 border-amber-400"
-                >
-                  <span className="font-sans font-black italic text-base text-[#003087]">Pay</span><span className="font-sans font-black italic text-base text-[#0079C1]">Pal</span>
-                  <span className="text-black font-black uppercase text-xs tracking-wider">
-                    • Paga {orderTier === 'physical' ? (shippingMethod === 'shipping' ? '€14.99' : '€9.99') : (orderTier === 'digital_master' ? '€4.99' : '€2.99')} con PayPal
-                  </span>
-                </button>
+                      {/* PayPal Checkout Button */}
+                      <button
+                        type="submit"
+                        className="w-full py-4 rounded-2xl bg-[#ffc439] hover:bg-[#f4b82d] text-black font-bold text-sm tracking-wide shadow-2xl transition-all cursor-pointer flex items-center justify-center gap-2 border-2 border-amber-400"
+                      >
+                        <span className="font-sans font-black italic text-base text-[#003087]">Pay</span><span className="font-sans font-black italic text-base text-[#0079C1]">Pal</span>
+                        <span className="text-black font-black uppercase text-xs tracking-wider">
+                          • Paga €{vatB.totalWithVat.toFixed(2)} con PayPal
+                        </span>
+                      </button>
+                    </>
+                  );
+                })()}
 
                 <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-neutral-400 text-center">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />

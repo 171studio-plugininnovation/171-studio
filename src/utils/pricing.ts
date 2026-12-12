@@ -475,3 +475,55 @@ export function getMicrophoneFee(micId: string): number {
   const found = STUDIO_MICROPHONE_OPTIONS.find((m) => m.id === micId);
   return found ? found.fee : 0;
 }
+
+export interface VatBreakdown {
+  netAmount: number;
+  vatRatePercent: number;
+  vatAmount: number;
+  totalWithVat: number;
+  vatEnabled: boolean;
+}
+
+/**
+ * Calcola imponibile, IVA (default 22%) e totale IVA inclusa.
+ * Se pricesIncludeVat è true, scorpora l'IVA dal lordo; altrimenti la aggiunge al netto.
+ */
+export function calculateVatBreakdown(
+  amount: number,
+  options?: {
+    vatEnabled?: boolean;
+    vatRatePercent?: number;
+    pricesIncludeVat?: boolean;
+    fiscalRegime?: 'ordinario_iva_22' | 'forfettario_0';
+  }
+): VatBreakdown {
+  const safeAmount = Math.max(0, Number.isFinite(amount) ? amount : 0);
+  const vatEnabled =
+    options?.fiscalRegime === 'forfettario_0'
+      ? false
+      : options?.vatEnabled !== false;
+  const vatRatePercent = vatEnabled ? (options?.vatRatePercent ?? 22) : 0;
+
+  if (!vatEnabled || vatRatePercent <= 0) {
+    const rounded = Number(safeAmount.toFixed(2));
+    return {
+      netAmount: rounded,
+      vatRatePercent: 0,
+      vatAmount: 0,
+      totalWithVat: rounded,
+      vatEnabled: false,
+    };
+  }
+
+  if (options?.pricesIncludeVat) {
+    const totalWithVat = Number(safeAmount.toFixed(2));
+    const netAmount = Number((totalWithVat / (1 + vatRatePercent / 100)).toFixed(2));
+    const vatAmount = Number((totalWithVat - netAmount).toFixed(2));
+    return { netAmount, vatRatePercent, vatAmount, totalWithVat, vatEnabled: true };
+  }
+
+  const netAmount = Number(safeAmount.toFixed(2));
+  const vatAmount = Number((netAmount * (vatRatePercent / 100)).toFixed(2));
+  const totalWithVat = Number((netAmount + vatAmount).toFixed(2));
+  return { netAmount, vatRatePercent, vatAmount, totalWithVat, vatEnabled: true };
+}

@@ -471,6 +471,16 @@ export interface SiteContent {
 
   // 5. Official Album Player "The God Cypher"
   albumPlayer?: AlbumPlayerConfig;
+
+  // 6. Fiscalità, IVA & Automazione Tasse
+  vatEnabled?: boolean;
+  vatRatePercent?: number; // Default: 22%
+  pricesIncludeVat?: boolean; // false = Imponibile + IVA 22% aggiunta al checkout
+  fiscalRegime?: 'ordinario_iva_22' | 'forfettario_0';
+  fiscalBusinessName?: string;
+  fiscalVatNumber?: string;
+  fiscalSdiCode?: string;
+  taxReservePercent?: number; // % accantonamento tasse su imponibile (es. 25%)
 }
 
 export interface UserAccount {
@@ -580,6 +590,9 @@ export interface BookingRecord {
   discountAmount?: number;
   discountPercent?: number;
   estimatedPrice: number;
+  netPrice?: number;
+  vatRatePercent?: number;
+  vatAmount?: number;
   selectedMic?: string;
   selectedMicFee?: number;
   notes: string;

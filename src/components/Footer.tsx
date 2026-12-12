@@ -1,8 +1,9 @@
 import React from 'react';
-import { Mail, MapPin, ArrowUpRight, Eye } from 'lucide-react';
+import { Mail, MapPin, ArrowUpRight, Eye, Cookie } from 'lucide-react';
 import { PageId } from '../types';
 import { useStudio } from '../context/StudioContext';
 import { getAssetUrl } from '../utils/assetPath';
+import { openCookieSettingsModal } from '../utils/cookieConsent';
 
 interface FooterProps {
   currentPage: PageId;
@@ -123,7 +124,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom copyright row */}
         <div className="mt-8 pt-6 border-t border-neutral-800/60 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-mono text-neutral-400">
-          <p>© {new Date().getFullYear()} 171 Studio. Tutti i diritti riservati.</p>
+          <div className="flex flex-wrap items-center gap-2 text-center md:text-left">
+            <p>© {new Date().getFullYear()} 171 Studio. Tutti i diritti riservati.</p>
+            {siteContent.fiscalVatNumber && (
+              <>
+                <span>•</span>
+                <span>P.IVA {siteContent.fiscalVatNumber}</span>
+              </>
+            )}
+          </div>
 
           {/* Real-time Studio Visitor Counter */}
           <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 text-neutral-300 shadow-inner">
@@ -137,8 +146,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span>STUDIO DI REGISTRAZIONE</span>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={openCookieSettingsModal}
+              className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-amber-400 transition-colors cursor-pointer underline-offset-4 hover:underline"
+            >
+              <Cookie className="w-3.5 h-3.5 text-amber-400" />
+              <span>Gestisci Cookie & Privacy</span>
+            </button>
             <span>•</span>
             <span className="text-amber-400/80">171PluginInnovation</span>
           </div>

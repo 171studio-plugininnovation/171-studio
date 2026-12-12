@@ -214,6 +214,7 @@ interface StudioContextType {
     productTitle: string;
     basePrice: number;
     shippingFee: number;
+    vatAmount?: number;
     totalAmount: number;
     shippingMethod: 'shipping' | 'pickup' | 'digital_download';
     shippingAddress?: string;
@@ -3061,7 +3062,12 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     const orderCode = generateOrderCode();
     const effectivePaypalEmail = siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL;
-    const paypalUrl = getPayPalPaymentUrl(bookingData.estimatedPrice, orderCode, effectivePaypalEmail);
+    const paypalUrl = getPayPalPaymentUrl(
+      bookingData.estimatedPrice,
+      orderCode,
+      effectivePaypalEmail,
+      bookingData.vatAmount
+    );
     const computedEndTime = bookingData.endTime || calculateEndTime(bookingData.time, bookingData.hours || 1);
 
     const newBooking: BookingRecord = {
@@ -3809,6 +3815,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     productTitle: string;
     basePrice: number;
     shippingFee: number;
+    vatAmount?: number;
     totalAmount: number;
     shippingMethod: 'shipping' | 'pickup' | 'digital_download';
     shippingAddress?: string;
@@ -3818,7 +3825,10 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
   }): AlbumOrderRecord => {
     const randomCode = Math.floor(1000 + Math.random() * 9000);
     const orderCode = `171-TGC-${randomCode}`;
-    const paypalPaymentUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(STUDIO_PAYPAL_EMAIL)}&item_name=${encodeURIComponent('171 Studio - The God Cypher (' + orderCode + ')')}&amount=${orderData.totalAmount.toFixed(2)}&currency_code=EUR&no_shipping=${orderData.orderType === 'digital' ? '1' : '0'}`;
+    const hasTax = orderData.vatAmount && orderData.vatAmount > 0 && orderData.totalAmount > orderData.vatAmount;
+    const netAmount = hasTax ? Number((orderData.totalAmount - (orderData.vatAmount || 0)).toFixed(2)) : orderData.totalAmount;
+    const taxQuery = hasTax ? `&tax=${(orderData.vatAmount || 0).toFixed(2)}` : '';
+    const paypalPaymentUrl = `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(STUDIO_PAYPAL_EMAIL)}&item_name=${encodeURIComponent('171 Studio - The God Cypher (' + orderCode + ')')}&amount=${netAmount.toFixed(2)}${taxQuery}&currency_code=EUR&no_shipping=${orderData.orderType === 'digital' ? '1' : '0'}`;
 
     const newOrder: AlbumOrderRecord = {
       id: `ord-tgc-${Date.now()}-${randomCode}`,

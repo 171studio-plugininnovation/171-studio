@@ -12,6 +12,7 @@ import { HeroHome } from './components/HeroHome';
 import { Footer } from './components/Footer';
 import { StudioProvider, useStudio } from './context/StudioContext';
 import { AuthModal } from './components/AuthModal';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 
 const BookingSessionPage = lazy(() => import('./components/BookingSessionPage').then(m => ({ default: m.BookingSessionPage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
@@ -159,6 +160,9 @@ function MainApp() {
 
       {/* User Login & Register Modal */}
       <AuthModal />
+
+      {/* GDPR Cookie Consent Banner & Preferences */}
+      <CookieConsentBanner />
     </div>
   );
 }

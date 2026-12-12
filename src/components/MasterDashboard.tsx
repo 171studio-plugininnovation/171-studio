@@ -6,7 +6,7 @@ import {
   DollarSign, CreditCard, Send, Copy, AlertCircle, Eye, ChevronDown, ChevronUp,
   Inbox, Archive, Search, RotateCcw, Printer, X, BarChart3, TrendingUp,
   Upload, Download, FolderArchive, FolderOpen, Tag, Gift, Percent, MessageSquare, Star,
-  Sliders, Music, Monitor, Smartphone, Tablet, Truck, Bug, Wrench, Globe, Heart, Users, ShieldAlert
+  Sliders, Music, Monitor, Smartphone, Tablet, Truck, Bug, Wrench, Globe, Heart, Users, ShieldAlert, Landmark
 } from 'lucide-react';
 import { useStudio, isIgnoredUserEmail } from '../context/StudioContext';
 import { PageId } from '../types';
@@ -45,6 +45,7 @@ import {
 import { getGoogleCalendarWebUrl } from '../utils/googleCalendarService';
 import { BookingAnalyticsDashboard } from './BookingAnalyticsDashboard';
 import { MasterCalendarControl } from './MasterCalendarControl';
+import { FiscalTaxPanel } from './FiscalTaxPanel';
 import { SERVICE_OPTIONS } from '../utils/pricing';
 
 interface MasterDashboardProps {
@@ -74,7 +75,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     openGmailWebCompose, openMailtoCompose, downloadBookingCalendarIcs, openGoogleCalendarWeb
   } = useStudio();
 
-  const [activeTab, setActiveTab] = useState<'preview' | 'cms' | 'pricing' | 'vouchers' | 'calendar' | 'desk' | 'deliveries' | 'album_orders' | 'plugin_bug_reports' | 'plugin_donations' | 'history' | 'analytics' | 'emails' | 'plugins' | 'audit' | 'users'>('desk');
+  const [activeTab, setActiveTab] = useState<'preview' | 'cms' | 'pricing' | 'vouchers' | 'calendar' | 'desk' | 'deliveries' | 'album_orders' | 'plugin_bug_reports' | 'plugin_donations' | 'history' | 'analytics' | 'fiscal' | 'emails' | 'plugins' | 'audit' | 'users'>('desk');
   const [previewTabDevice, setPreviewTabDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [previewTabPage, setPreviewTabPage] = useState<PageId>('home');
   const [copiedLocalUrl, setCopiedLocalUrl] = useState(false);
@@ -1227,6 +1228,15 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
               badge: pluginDonations.length > 0 ? `${pluginDonations.length}` : undefined,
               badgeClass: 'bg-neutral-900 text-amber-300 border border-amber-500/40 font-bold',
               description: 'Donazioni PayPal e pass Early Supporter'
+            },
+            {
+              id: 'fiscal',
+              label: 'Fiscalità & Tasse',
+              category: 'admin',
+              icon: Landmark,
+              badge: 'IVA 22%',
+              badgeClass: 'bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-bold',
+              description: 'IVA 22% automatica, accantonamento tasse ed export F24'
             },
             {
               id: 'history',
@@ -6594,6 +6604,11 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
       {/* TAB: ANALYTICS & TREND PRENOTAZIONI CON RECHARTS */}
       {activeTab === 'analytics' && (
         <BookingAnalyticsDashboard bookings={bookings} />
+      )}
+
+      {/* TAB: FISCALITÀ, IVA & AUTOMAZIONE TASSE */}
+      {activeTab === 'fiscal' && (
+        <FiscalTaxPanel />
       )}
 
       {/* TAB 4: REGISTRO EMAIL AUTOMATICHE & EDITOR TESTI EMAIL */}

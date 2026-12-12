@@ -29,17 +29,21 @@ export function generateOrderCode(bookingId?: string): string {
 
 /**
  * Generates the direct PayPal payment URL for vkrealhakiesake@gmail.com
- * pre-filled with the exact final session amount and order code.
+ * pre-filled with the exact final session amount, order code, and optional tax (IVA).
  */
 export function getPayPalPaymentUrl(
   amount: number,
   orderCode: string,
-  paypalEmail: string = STUDIO_PAYPAL_EMAIL
+  paypalEmail: string = STUDIO_PAYPAL_EMAIL,
+  taxAmount?: number
 ): string {
   const encodedEmail = encodeURIComponent(paypalEmail);
   const encodedItemName = encodeURIComponent(`171 Studio - Saldo Sessione #${orderCode}`);
+  if (taxAmount && taxAmount > 0 && amount > taxAmount) {
+    const netAmount = Number((amount - taxAmount).toFixed(2));
+    return `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodedEmail}&currency_code=EUR&amount=${netAmount.toFixed(2)}&tax=${taxAmount.toFixed(2)}&item_name=${encodedItemName}`;
+  }
   const formattedAmount = amount.toFixed(2);
-
   return `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodedEmail}&currency_code=EUR&amount=${formattedAmount}&item_name=${encodedItemName}`;
 }
 

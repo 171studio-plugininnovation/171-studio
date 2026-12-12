@@ -8,7 +8,7 @@ import {
 import { PageId } from '../types';
 import { 
   SERVICE_OPTIONS, ServiceType, getDynamicServiceOptions, calculateEstimatedPrice, formatDurationLabel, calculateEndTime,
-  STUDIO_MICROPHONE_OPTIONS, getMicrophoneFee, DEFAULT_OPTIONAL_MIC_FEE
+  STUDIO_MICROPHONE_OPTIONS, getMicrophoneFee, DEFAULT_OPTIONAL_MIC_FEE, calculateVatBreakdown
 } from '../utils/pricing';
 import { useStudio, isDisposableOrSpamEmail } from '../context/StudioContext';
 import { BookingRecord, STUDIO_PAYPAL_EMAIL, VoucherItem } from '../types/cms';
@@ -149,7 +149,23 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     );
   }, [appliedVoucherCode, selectedService, subtotalWithMic, email, currentUser?.email, validateAndCalculateDiscount]);
 
-  const finalPriceToPay = discountCalculation.valid ? discountCalculation.finalPrice : subtotalWithMic;
+  const netPriceAfterDiscount = discountCalculation.valid ? discountCalculation.finalPrice : subtotalWithMic;
+  const vatBreakdown = useMemo(() => {
+    return calculateVatBreakdown(netPriceAfterDiscount, {
+      vatEnabled: siteContent.vatEnabled,
+      vatRatePercent: siteContent.vatRatePercent,
+      pricesIncludeVat: siteContent.pricesIncludeVat,
+      fiscalRegime: siteContent.fiscalRegime,
+    });
+  }, [
+    netPriceAfterDiscount,
+    siteContent.vatEnabled,
+    siteContent.vatRatePercent,
+    siteContent.pricesIncludeVat,
+    siteContent.fiscalRegime,
+  ]);
+
+  const finalPriceToPay = vatBreakdown.totalWithVat;
 
   const handleApplyVoucher = (codeToApply?: string) => {
     const targetCode = (codeToApply ?? voucherInput).trim().toUpperCase();
@@ -259,6 +275,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         time: oraPreferita,
         endTime: calculatedEndTime,
         estimatedPrice: finalPriceToPay,
+        netPrice: vatBreakdown.netAmount,
+        vatRatePercent: vatBreakdown.vatRatePercent,
+        vatAmount: vatBreakdown.vatAmount,
         originalPrice: subtotalWithMic,
         discountCode: discountCalculation.valid ? appliedVoucherCode : undefined,
         discountAmount: discountCalculation.valid ? discountCalculation.discountAmount : undefined,
@@ -1170,10 +1189,17 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 {/* Mobile Preview Summary (Visible only on < lg screens) */}
                 <div className="lg:hidden p-4 rounded-2xl bg-neutral-900/90 border border-amber-500/30 flex items-center justify-between gap-3 text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-neutral-400 block uppercase">Totale Stimato Sessione</span>
+                    <span className="text-[10px] text-neutral-400 block uppercase">
+                      Totale {vatBreakdown.vatEnabled ? `(IVA ${vatBreakdown.vatRatePercent}% incl.)` : '(Esente IVA)'}
+                    </span>
                     <span className="text-base font-heading font-black text-amber-400">
                       {finalPriceToPay.toFixed(2)} €
                     </span>
+                    {vatBreakdown.vatEnabled && (
+                      <span className="text-[10px] text-neutral-400 block">
+                        Imponibile {vatBreakdown.netAmount.toFixed(2)} € + IVA {vatBreakdown.vatAmount.toFixed(2)} €
+                      </span>
+                    )}
                     {discountCalculation.valid && (
                       <span className="text-[10px] text-emerald-400 block">Sconto applicato!</span>
                     )}
@@ -1433,9 +1459,26 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           <span className="font-bold">-{discountCalculation.discountAmount} €</span>
                         </div>
                       )}
+                      {vatBreakdown.vatEnabled ? (
+                        <>
+                          <div className="flex justify-between text-neutral-400 pt-1 border-t border-neutral-800/50">
+                            <span>Imponibile Netto:</span>
+                            <span className="text-neutral-200 font-semibold">{vatBreakdown.netAmount.toFixed(2)} €</span>
+                          </div>
+                          <div className="flex justify-between text-amber-300/90">
+                            <span>IVA ({vatBreakdown.vatRatePercent}%):</span>
+                            <span className="font-bold">+{vatBreakdown.vatAmount.toFixed(2)} €</span>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="flex justify-between text-neutral-400 pt-1 border-t border-neutral-800/50">
+                          <span>Regime Fiscale:</span>
+                          <span className="text-emerald-300">Esente IVA (0%)</span>
+                        </div>
+                      )}
                       <div className="pt-2 border-t border-neutral-800/80 flex justify-between items-baseline">
                         <span className="text-xs uppercase text-neutral-300 font-bold">
-                          Totale Stimato:
+                          {vatBreakdown.vatEnabled ? 'Totale (IVA Inclusa):' : 'Totale Stimato:'}
                         </span>
                         <div className="text-right">
                           {discountCalculation.valid && discountCalculation.discountAmount > 0 ? (
