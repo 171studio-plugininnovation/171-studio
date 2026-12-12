@@ -328,30 +328,21 @@ assertTest('Link PayPal', 'Verifica link donazione libera plugin (cmd=_donations
   return donUrl;
 });
 
-assertTest('Link PayPal', 'Tariffe microfoni scelti: RØDE 0€, Lewitt +10€, Warm +20€, Shure +20€', () => {
+assertTest('Link PayPal', 'Tariffe microfoni scelti: RØDE NT1-A 0€, Lewitt RAY 0€ (nessun sovrapprezzo)', () => {
   const feeRode = getMicrophoneFee('rode-nt1a');
-  const feeLewitt = getMicrophoneFee('lewitt-440');
-  const feeWarm = getMicrophoneFee('warm-wa47jr');
-  const feeShure = getMicrophoneFee('shure-sm7b');
+  const feeLewitt = getMicrophoneFee('lewitt-ray');
 
   if (feeRode !== 0) throw new Error(`RØDE NT1-A fee errata: ${feeRode}`);
-  if (feeLewitt !== 10) throw new Error(`Lewitt LCT 440 fee errata: ${feeLewitt}`);
-  if (feeWarm !== 20) throw new Error(`Warm Audio WA-47jr fee errata: ${feeWarm}`);
-  if (feeShure !== 20) throw new Error(`Shure SM7B fee errata: ${feeShure}`);
+  if (feeLewitt !== 0) throw new Error(`Lewitt RAY fee errata: ${feeLewitt}`);
 
-  // Verifica calcolo cumulato su sessione 2h (50€)
-  const sessionBase = 50;
+  const sessionBase = 40;
   const urlRode = getPayPalPaymentUrl(sessionBase + feeRode, 'TEST-RODE');
   const urlLewitt = getPayPalPaymentUrl(sessionBase + feeLewitt, 'TEST-LEWITT');
-  const urlWarm = getPayPalPaymentUrl(sessionBase + feeWarm, 'TEST-WARM');
-  const urlShure = getPayPalPaymentUrl(sessionBase + feeShure, 'TEST-SHURE');
 
-  if (!urlRode.includes('amount=50.00')) throw new Error('RØDE totale errato (50.00)');
-  if (!urlLewitt.includes('amount=60.00')) throw new Error('Lewitt totale errato (60.00)');
-  if (!urlWarm.includes('amount=70.00')) throw new Error('Warm totale errato (70.00)');
-  if (!urlShure.includes('amount=70.00')) throw new Error('Shure totale errato (70.00)');
+  if (!urlRode.includes('amount=40.00')) throw new Error('RØDE totale errato (40.00)');
+  if (!urlLewitt.includes('amount=40.00')) throw new Error('Lewitt RAY totale errato (40.00)');
 
-  return 'RØDE: 50€ | Lewitt: 60€ | Warm: 70€ | Shure: 70€';
+  return 'RØDE NT1-A: 0€ extra | Lewitt RAY: 0€ extra';
 });
 
 // ========================================================================================
@@ -497,12 +488,12 @@ assertTest('Live Server', 'Verifica contenuto live: tariffe microfoni caricate n
     throw new Error('Nessun bundle JS rilevato su https://171studio.it');
   }
   const bundleUrl = `https://171studio.it/assets/${match[1]}`;
-  const jsOutput = execSync(`node -e "fetch('${bundleUrl}').then(r=>r.text()).then(async t=>{const m=t.match(/BookingSessionPage-[a-zA-Z0-9_-]+\\.js/);const targetText=m?await fetch('https://171studio.it/assets/'+m[0]).then(r=>r.text()):t;console.log(targetText.includes('lewitt-440')&&targetText.includes('warm-wa47jr')&&targetText.includes('shure-sm7b')&&targetText.includes('rode-nt1a'));})"`).toString().trim();
+  const jsOutput = execSync(`node -e "fetch('${bundleUrl}').then(r=>r.text()).then(async t=>{const m=t.match(/BookingSessionPage-[a-zA-Z0-9_-]+\\.js/);const targetText=m?await fetch('https://171studio.it/assets/'+m[0]).then(r=>r.text()):t;console.log(targetText.includes('lewitt-ray')&&targetText.includes('rode-nt1a'));})"`).toString().trim();
 
   if (jsOutput !== 'true') {
     throw new Error(`Verifica runtime tariffe microfoni live fallita: ${jsOutput}`);
   }
-  return 'Tariffe verificate nel JS di produzione (RØDE 0€, Lewitt +10€, Warm +20€, Shure +20€)';
+  return 'Microfoni verificati nel JS di produzione (RØDE NT1-A 0€, Lewitt RAY 0€)';
 });
 
 // ========================================================================================

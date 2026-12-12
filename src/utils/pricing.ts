@@ -422,7 +422,7 @@ export function calculateEstimatedPrice(
 // ==========================================
 // 171 STUDIO VOCAL MICROPHONES & SETUP FEES
 // ==========================================
-export const DEFAULT_OPTIONAL_MIC_FEE = 10;
+export const DEFAULT_OPTIONAL_MIC_FEE = 0;
 
 export interface StudioMicrophoneOption {
   id: string;
@@ -451,45 +451,21 @@ export const STUDIO_MICROPHONE_OPTIONS: StudioMicrophoneOption[] = [
     color: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300',
   },
   {
-    id: 'lewitt-440',
-    name: 'Lewitt LCT 440 PURE',
+    id: 'lewitt-ray',
+    name: 'Lewitt RAY',
     brand: 'Lewitt Audio (Vienna)',
-    tag: 'SU RICHIESTA • PRECISIONE',
-    badge: '+10€ A SESSIONE',
-    fee: 10,
-    retailValue: '~270 €',
-    isStandard: false,
-    desc: 'Condensatore austriaco • Dettaglio chirurgico dei transienti e massima fedeltà per fast flow',
+    tag: 'INCLUSO • AURA SENSOR',
+    badge: 'INCLUSO (0€)',
+    fee: 0,
+    retailValue: '~349 €',
+    isStandard: true,
+    desc: 'Condensatore austriaco con tecnologia AURA • Livello e timbro costanti anche in movimento',
     color: 'border-blue-500/50 bg-blue-500/10 text-blue-300',
-  },
-  {
-    id: 'warm-wa47jr',
-    name: 'Warm Audio WA-47jr',
-    brand: 'Warm Audio',
-    tag: 'SU RICHIESTA • VINTAGE',
-    badge: '+20€ A SESSIONE',
-    fee: 20,
-    retailValue: '~390 €',
-    isStandard: false,
-    desc: 'Capsula K47 stile Neumann U47 • Calore analogico, corpo e medi setosi per Pop & R&B',
-    color: 'border-amber-500/50 bg-amber-500/10 text-amber-300',
-  },
-  {
-    id: 'shure-sm7b',
-    name: 'Shure SM7B Dynamic',
-    brand: 'Shure',
-    tag: 'SU RICHIESTA • PUNCH & ISOLAMENTO',
-    badge: '+20€ A SESSIONE',
-    fee: 20,
-    retailValue: '~420 €',
-    isStandard: false,
-    desc: 'Dinamico cardioide leggendario • Zero riflessioni e punch compatto per Rap aggressivo e Drill',
-    color: 'border-red-500/50 bg-red-500/10 text-red-300',
   },
 ];
 
 export function getMicrophoneFee(micId: string): number {
-  if (!micId || micId === 'rode-nt1a') return 0;
+  if (!micId) return 0;
   const found = STUDIO_MICROPHONE_OPTIONS.find((m) => m.id === micId);
   return found ? found.fee : 0;
 }

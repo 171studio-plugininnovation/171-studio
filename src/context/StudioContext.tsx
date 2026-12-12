@@ -632,7 +632,7 @@ const DEFAULT_CONTENT: SiteContent = {
   produzioneNonEsclusivaPrice: 50,
   produzioneEsclusivaPrice: 250,
   beatProductionPrice: 250,
-  optionalMicFee: 10,
+  optionalMicFee: 0,
   paypalEmail: STUDIO_PAYPAL_EMAIL,
   allowOnlinePayment: true,
   calendarSettings: DEFAULT_CALENDAR_SETTINGS,
