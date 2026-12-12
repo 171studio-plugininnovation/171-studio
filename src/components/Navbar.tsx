@@ -236,14 +236,14 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             )}
 
-            <div className="hidden xl:block p-0.5 rounded-xl bg-neutral-950/80 border border-neutral-800/80 shadow-inner">
+            <div className="hidden xl:block">
               <AudioVisualizer interactive={true} instanceId="desktop-navbar" />
             </div>
 
             <button
               type="button"
               onClick={() => handleNavClick('prenota-sessione')}
-              className="px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-neutral-950 font-heading font-black text-[11px] tracking-wider uppercase transition-all duration-300 shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:scale-[1.02] active:scale-[0.98] border border-amber-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
+              className="whitespace-nowrap px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-neutral-950 font-heading font-black text-[11px] tracking-wider uppercase transition-all duration-300 shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:scale-[1.02] active:scale-[0.98] border border-amber-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
             >
               Prenota Ora
             </button>
