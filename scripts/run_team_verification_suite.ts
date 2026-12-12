@@ -280,9 +280,9 @@ assertTest('Automatismi', 'Motore tariffe: Pacchetti Messina (4h 70€, 8h 135�
   if (pack4hExtra.total !== 70 + (2 * 20)) throw new Error(`Pack 4h + 2h extra errato: ${pack4hExtra.total}`);
   if (pack8h.total !== 135) throw new Error(`Pack 8h errato: ${pack8h.total}`);
   if (pack16h.total !== 250) throw new Error(`Pack 16h errato: ${pack16h.total}`);
-  if (mix1h.total !== 45) throw new Error(`Mix&Master 1h REC inclusa errato: ${mix1h.total}`);
-  if (mix2h.total !== 65) throw new Error(`Mix&Master + 1h extra errato: ${mix2h.total}`);
-  return `4h=70€, 6h=110€, 8h=135€, 16h=250€, Mix&Master(1h)=45€`;
+  if (mix1h.total !== 60) throw new Error(`Mix&Master 1h REC inclusa errato: ${mix1h.total}`);
+  if (mix2h.total !== 80) throw new Error(`Mix&Master + 1h extra errato: ${mix2h.total}`);
+  return `4h=70€, 6h=110€, 8h=135€, 16h=250€, Mix&Master(1h)=60€`;
 });
 
 // ========================================================================================

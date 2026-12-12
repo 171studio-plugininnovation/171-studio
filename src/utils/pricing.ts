@@ -74,9 +74,9 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Mix & Master in Studio (1h REC Inclusa)',
     category: 'Mix & Master',
     deliveryMode: 'in_studio',
-    basePrice: 45,
-    priceNote: '45€ (Include 1h di REC • +20€/h extra)',
-    description: 'Missaggio professionale e mastering in studio con 1 ora di registrazione già inclusa nel pacchetto.',
+    basePrice: 60,
+    priceNote: '60€ (Include 1h di REC • +20€/h extra)',
+    description: 'Missaggio professionale e mastering con 1 ora di registrazione già inclusa nel pacchetto.',
     includesHours: 1,
     allowsExtraHours: true,
   },
@@ -85,8 +85,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Brano Completo (Base Non Esclusiva)',
     category: 'Pacchetti Brano',
     deliveryMode: 'in_studio',
-    basePrice: 110,
-    priceNote: '110€ (Include 3h di REC + Mix & Master)',
+    basePrice: 130,
+    priceNote: '130€ (Include 3h di REC + Mix & Master)',
     description: 'Pacchetto all-inclusive: base musicale non esclusiva, 3 ore di registrazione in studio, Mix & Master inclusi.',
     includesHours: 3,
     allowsExtraHours: true,
@@ -96,8 +96,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Brano Completo (Base Esclusiva)',
     category: 'Pacchetti Brano',
     deliveryMode: 'in_studio',
-    basePrice: 150,
-    priceNote: '150€ (Include 3h di REC + Mix & Master)',
+    basePrice: 320,
+    priceNote: '320€ (Include Beat Esclusivo + 3h REC + Mix & Master)',
     description: 'Pacchetto all-inclusive top tier: base in esclusiva totale al 100%, 3 ore di REC, Mix & Master definitivi.',
     includesHours: 3,
     allowsExtraHours: true,
@@ -107,8 +107,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Solo Mix Online',
     category: 'Mix & Master',
     deliveryMode: 'online',
-    basePrice: 40,
-    priceNote: '40€ a brano (Online)',
+    basePrice: 45,
+    priceNote: '45€ a brano (Online)',
     description: 'Missaggio completo in the box con stems inviati online e revisioni concordate a distanza.',
     allowsExtraHours: false,
   },
@@ -117,8 +117,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Solo Master Online',
     category: 'Mix & Master',
     deliveryMode: 'online',
-    basePrice: 25,
-    priceNote: '25€ a brano (Online)',
+    basePrice: 30,
+    priceNote: '30€ a brano (Online)',
     description: 'Finalizzazione professionale, bilanciamento dinamico e loudness ottimizzato per streaming e radio.',
     allowsExtraHours: false,
   },
@@ -127,8 +127,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Produzione Beat / Base (Senza Esclusiva)',
     category: 'Produzione',
     deliveryMode: 'online',
-    basePrice: 35,
-    priceNote: '35€ (Online)',
+    basePrice: 50,
+    priceNote: '50€ (Online)',
     description: 'Creazione e licenza di produzione musicale con diritti di pubblicazione ma senza esclusiva.',
     allowsExtraHours: false,
   },
@@ -137,8 +137,8 @@ export const SERVICE_OPTIONS: ServiceOption[] = [
     title: 'Produzione Beat / Base (Esclusiva Totale)',
     category: 'Produzione',
     deliveryMode: 'online',
-    basePrice: 100,
-    priceNote: '100€ (Online)',
+    basePrice: 250,
+    priceNote: '250€ (Online • Esclusiva 100%)',
     description: 'Produzione su misura creata ad hoc per l\'artista con cessione dei diritti in esclusiva assoluta.',
     allowsExtraHours: false,
   },
@@ -189,13 +189,13 @@ export function getDynamicServiceOptions(pricing?: DynamicPricingConfig): Servic
   const pack4h = pricing?.pack4hMessinaPrice ?? 70;
   const pack8h = pricing?.pack8hDayMessinaPrice ?? 135;
   const pack16h = pricing?.packWeekend16hPrice ?? 250;
-  const mixMasterBase = pricing?.mixMasterPrice ?? 45;
-  const soloMaster = pricing?.soloMasterPrice ?? 25;
-  const soloMixOnline = pricing?.soloMixOnlinePrice ?? 40;
-  const branoNonEsclusivo = pricing?.branoCompletoNonEsclusivoPrice ?? 110;
-  const branoEsclusivo = pricing?.branoCompletoEsclusivoPrice ?? 150;
-  const prodNonEsclusiva = pricing?.produzioneNonEsclusivaPrice ?? 35;
-  const prodEsclusiva = pricing?.produzioneEsclusivaPrice ?? pricing?.beatProductionPrice ?? 100;
+  const mixMasterBase = pricing?.mixMasterPrice ?? 60;
+  const soloMaster = pricing?.soloMasterPrice ?? 30;
+  const soloMixOnline = pricing?.soloMixOnlinePrice ?? 45;
+  const branoNonEsclusivo = pricing?.branoCompletoNonEsclusivoPrice ?? 130;
+  const branoEsclusivo = pricing?.branoCompletoEsclusivoPrice ?? 320;
+  const prodNonEsclusiva = pricing?.produzioneNonEsclusivaPrice ?? 50;
+  const prodEsclusiva = pricing?.produzioneEsclusivaPrice ?? pricing?.beatProductionPrice ?? 250;
 
   return SERVICE_OPTIONS.map((opt) => {
     switch (opt.id) {

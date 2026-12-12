@@ -1605,31 +1605,31 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Mix &amp; Master in Studio (1h REC inclusa):</span>
-                      <strong className="text-amber-400">{siteContent.mixMasterPrice ?? 45}€ (+{siteContent.hourlyRecordingPrice ?? 20}€/h extra)</strong>
+                      <strong className="text-amber-400">{siteContent.mixMasterPrice ?? 60}€ (+{siteContent.hourlyRecordingPrice ?? 20}€/h extra)</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Solo Master Online:</span>
-                      <strong className="text-amber-400">{siteContent.soloMasterPrice ?? 25}€ fisso</strong>
+                      <strong className="text-amber-400">{siteContent.soloMasterPrice ?? 30}€ fisso</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Solo Mix Online:</span>
-                      <strong className="text-amber-400">{siteContent.soloMixOnlinePrice ?? 40}€ fisso</strong>
+                      <strong className="text-amber-400">{siteContent.soloMixOnlinePrice ?? 45}€ fisso</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Brano Completo (Non Esclusivo, 3h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 110}€</strong>
+                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 130}€</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Brano Completo (Esclusivo Totale, 3h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 150}€</strong>
+                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 320}€</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Produzione Beat / Base (Senza Esclusiva):</span>
-                      <strong className="text-amber-400">{siteContent.produzioneNonEsclusivaPrice ?? 35}€</strong>
+                      <strong className="text-amber-400">{siteContent.produzioneNonEsclusivaPrice ?? 50}€</strong>
                     </li>
                     <li className="flex justify-between border-b border-neutral-900 pb-1.5">
                       <span>Produzione Beat / Base (Esclusiva Totale):</span>
-                      <strong className="text-amber-400">{siteContent.produzioneEsclusivaPrice ?? siteContent.beatProductionPrice ?? 100}€</strong>
+                      <strong className="text-amber-400">{siteContent.produzioneEsclusivaPrice ?? siteContent.beatProductionPrice ?? 250}€</strong>
                     </li>
                     <li className="flex justify-between pt-1 text-[11px] text-amber-400/90 font-sans">
                       <span>🎓 Studenti UniMe / Giovani Artisti Messina:</span>
