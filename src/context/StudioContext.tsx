@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import { toast } from 'sonner';
+import { sanitizePlainText } from '../utils/security';
 import { 
   SiteContent, UserAccount, UserActivity, BookingRecord, 
   PluginItem, PluginFeedbackItem, PluginBugReport, EmailLog, MASTER_EMAIL, STUDIO_PAYPAL_EMAIL,
@@ -2638,6 +2640,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     if (plugin) {
       // Trigger actual .ZIP archive download in the browser
       triggerPluginZipFileDownload(plugin, platform);
+      toast.success(`Download avviato: ${plugin.name} (${platform === 'mac' ? 'macOS' : 'Win64'})`);
 
       updatePlugin(pluginId, { downloadCount: (plugin.downloadCount || 0) + 1 });
 
@@ -3076,7 +3079,8 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
       orderCode,
       userId: activeUser.id,
       userEmail: activeUser.email,
-      userName: bookingData.userName || activeUser.name,
+      userName: sanitizePlainText(bookingData.userName || activeUser.name),
+      notes: sanitizePlainText(bookingData.notes || ''),
       endTime: computedEndTime,
       status: 'in_attesa',
       paymentStatus: 'in_attesa',

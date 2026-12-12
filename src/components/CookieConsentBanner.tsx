@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Cookie, ShieldCheck, Sliders, X, Check } from 'lucide-react';
+import { toast } from 'sonner';
 import {
   getCookieConsent,
   saveCookieConsent,
-  CookieConsentPreferences,
 } from '../utils/cookieConsent';
 
 export const CookieConsentBanner: React.FC = () => {
@@ -40,6 +40,7 @@ export const CookieConsentBanner: React.FC = () => {
     setAnalytics(true);
     setIsBannerOpen(false);
     setIsPrefsModalOpen(false);
+    toast.success('Preferenze cookie salvate (tutti accettati)');
   };
 
   const handleRejectOptional = () => {
@@ -48,12 +49,14 @@ export const CookieConsentBanner: React.FC = () => {
     setAnalytics(false);
     setIsBannerOpen(false);
     setIsPrefsModalOpen(false);
+    toast.info('Salvati solo i cookie tecnici necessari');
   };
 
   const handleSaveCustom = () => {
     saveCookieConsent({ functional, analytics });
     setIsBannerOpen(false);
     setIsPrefsModalOpen(false);
+    toast.success('Preferenze cookie aggiornate');
   };
 
   if (!isBannerOpen && !isPrefsModalOpen) return null;

@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Landmark, Calculator, Download, CheckCircle2, Save, AlertTriangle,
-  Percent, Receipt, ArrowUpRight, ShieldCheck, FileSpreadsheet
+  Landmark, Calculator, CheckCircle2, Save,
+  ShieldCheck, FileSpreadsheet
 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useStudio } from '../context/StudioContext';
 import { calculateVatBreakdown } from '../utils/pricing';
 
@@ -40,6 +41,7 @@ export const FiscalTaxPanel: React.FC = () => {
       fiscalSdiCode: fiscalSdiCode.trim().toUpperCase(),
     });
     setSavedNotice(true);
+    toast.success('Configurazione fiscale e IVA aggiornata');
     setTimeout(() => setSavedNotice(false), 3500);
   };
 
@@ -174,6 +176,7 @@ export const FiscalTaxPanel: React.FC = () => {
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast.success('Registro fiscale CSV esportato');
   };
 
   return (

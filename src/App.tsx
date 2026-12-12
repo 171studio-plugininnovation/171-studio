@@ -13,6 +13,7 @@ import { Footer } from './components/Footer';
 import { StudioProvider, useStudio } from './context/StudioContext';
 import { AuthModal } from './components/AuthModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { Toaster } from 'sonner';
 
 const BookingSessionPage = lazy(() => import('./components/BookingSessionPage').then(m => ({ default: m.BookingSessionPage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ default: m.AboutPage })));
@@ -163,6 +164,9 @@ function MainApp() {
 
       {/* GDPR Cookie Consent Banner & Preferences */}
       <CookieConsentBanner />
+
+      {/* Professional Toast Notifications (emilkowalski/sonner) */}
+      <Toaster theme="dark" position="bottom-right" richColors closeButton />
     </div>
   );
 }
