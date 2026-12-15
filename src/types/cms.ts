@@ -720,3 +720,37 @@ export interface PluginDonationRecord {
   createdAt: string;
   updatedAt?: string;
 }
+
+export type SupportReason =
+  | 'Richiesta Informazioni'
+  | 'Preventivo & Sessione'
+  | 'Supporto Tecnico & Stems'
+  | 'Plugin DSP & Ordini'
+  | 'Altro';
+
+export interface SupportChatMessage {
+  id: string;
+  senderRole: 'client' | 'staff' | 'groot';
+  senderName: string;
+  senderEmail: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface SupportThread {
+  id: string;
+  ticketCode: string;
+  userId: string;
+  userEmail: string;
+  userName: string;
+  reason: SupportReason;
+  subject: string;
+  status: 'aperto' | 'in_lavorazione' | 'risposto' | 'chiuso';
+  escalatedFromGroot?: boolean;
+  grootTranscript?: string;
+  unreadByStaff: boolean;
+  unreadByClient: boolean;
+  messages: SupportChatMessage[];
+  createdAt: string;
+  updatedAt: string;
+}

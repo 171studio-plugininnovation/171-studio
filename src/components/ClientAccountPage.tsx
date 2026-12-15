@@ -5,7 +5,7 @@ import {
   Sparkles, Shield, LogOut, ArrowRight, X, Check, Lock, History,
   CreditCard, FolderOpen, HelpCircle, Copy, Search, Disc, Truck,
   MapPin, PackageCheck, Package, MailCheck, ShoppingBag, Eye, ShieldCheck,
-  Bug, Wrench, Send, Tag, Gift, Info, AlertCircle, Heart, Award, Mail, Edit2, Mic2
+  Bug, Wrench, Send, Tag, Gift, Info, AlertCircle, Heart, Award, Mail, Edit2, Mic2, MessageSquare
 } from 'lucide-react';
 import { PageId } from '../types';
 import { useStudio } from '../context/StudioContext';
@@ -13,6 +13,7 @@ import { BookingRecord, ClientFileItem, STUDIO_PAYPAL_EMAIL, AlbumOrderRecord, P
 import { getPayPalPaymentUrl } from '../utils/emailService';
 import { ALBUM_MP3_DOWNLOAD_URL, ALBUM_MASTER_DOWNLOAD_URL } from '../utils/albumDownloads';
 import { getAssetUrl } from '../utils/assetPath';
+import { ClientMessagesSection } from './SupportMessagesPanel';
 
 interface ClientAccountPageProps {
   onNavigate: (page: PageId) => void;
@@ -54,14 +55,21 @@ export const ClientAccountPage: React.FC<ClientAccountPageProps> = ({ onNavigate
     updateBookingQuote,
     validateAndCalculateDiscount,
     sendConfirmationEmailViaGmail,
+    supportThreads,
   } = useStudio();
 
   const [quoteVoucherMap, setQuoteVoucherMap] = useState<Record<string, string>>({});
   const [quoteFeedbackMap, setQuoteFeedbackMap] = useState<Record<string, { text: string; isError?: boolean }>>({});
 
   const userCumulativeStats = getUserCumulativeDonations(currentUser?.email);
+  const mySupportThreads = React.useMemo(() => {
+    if (!currentUser?.email) return [];
+    const e = currentUser.email.toLowerCase();
+    return supportThreads.filter((t) => t.userEmail.toLowerCase() === e);
+  }, [supportThreads, currentUser?.email]);
+  const unreadMessagesCount = mySupportThreads.filter((t) => t.unreadByClient).length;
 
-  const [activeSection, setActiveSection] = useState<'overview' | 'album_orders' | 'sessions' | 'files' | 'plugins' | 'keybpm' | 'bug_report' | 'vouchers' | 'donations'>('overview');
+  const [activeSection, setActiveSection] = useState<'overview' | 'messages' | 'album_orders' | 'sessions' | 'files' | 'plugins' | 'keybpm' | 'bug_report' | 'vouchers' | 'donations'>('overview');
   const [bookingToCancel, setBookingToCancel] = useState<BookingRecord | null>(null);
   const [cancelReason, setCancelReason] = useState('');
   const [actionBanner, setActionBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -961,6 +969,12 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
       <div className="flex flex-nowrap sm:flex-wrap items-center gap-2 mb-8 border-b border-neutral-800 pb-4 overflow-x-auto scrollbar-none py-1">
         {[
           { id: 'overview', label: 'Riepilogo Completo', icon: Sparkles },
+          {
+            id: 'messages',
+            label: `I Miei Messaggi (${mySupportThreads.length})${unreadMessagesCount > 0 ? ` • ${unreadMessagesCount} Nuovi` : ''}`,
+            icon: MessageSquare,
+            highlight: unreadMessagesCount > 0,
+          },
           { 
             id: 'album_orders', 
             label: `I Miei Ordini Album (${userAlbumOrders.length})`, 
@@ -1019,6 +1033,8 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
           );
         })}
       </div>
+
+      {activeSection === 'messages' && <ClientMessagesSection />}
 
       {/* ========================================================================= */}
       {/* SECTION: ORDINI ALBUM "THE GOD CYPHER" (FISICO & DIGITALE)                */}

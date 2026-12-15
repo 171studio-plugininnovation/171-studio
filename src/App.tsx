@@ -15,6 +15,7 @@ import { StudioProvider, useStudio } from './context/StudioContext';
 import { SpotifyPlayerProvider } from './context/SpotifyPlayerContext';
 import { AuthModal } from './components/AuthModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { GrootChatWidget } from './components/GrootChatWidget';
 import { Toaster } from 'sonner';
 import Lenis from 'lenis';
 
@@ -235,6 +236,11 @@ function MainApp() {
 
       {/* GDPR Cookie Consent Banner & Preferences */}
       <CookieConsentBanner />
+
+      {/* Live AI Helper Groot + Direct Escalation to Igor */}
+      {showShellChrome && !isMasterDashboardOpen && (
+        <GrootChatWidget onNavigate={navigateTo} />
+      )}
 
       {/* Professional Toast Notifications (emilkowalski/sonner) */}
       <Toaster theme="dark" position="bottom-right" richColors closeButton />

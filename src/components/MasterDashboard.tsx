@@ -43,6 +43,7 @@ import {
   getGmailWebComposeUrl
 } from '../utils/emailService';
 import { getGoogleCalendarWebUrl } from '../utils/googleCalendarService';
+import { AdminSupportInbox } from './SupportMessagesPanel';
 import { BookingAnalyticsDashboard } from './BookingAnalyticsDashboard';
 import { MasterCalendarControl } from './MasterCalendarControl';
 import { FiscalTaxPanel } from './FiscalTaxPanel';
@@ -77,10 +78,11 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     deleteUserAccount,
     visitorCount,
     liveOnlineCount,
-    openGmailWebCompose, openMailtoCompose, downloadBookingCalendarIcs, openGoogleCalendarWeb
+    openGmailWebCompose, openMailtoCompose, downloadBookingCalendarIcs, openGoogleCalendarWeb,
+    supportThreads
   } = useStudio();
 
-  const [activeTab, setActiveTab] = useState<'preview' | 'cms' | 'pricing' | 'vouchers' | 'calendar' | 'desk' | 'deliveries' | 'album_orders' | 'plugin_bug_reports' | 'plugin_donations' | 'history' | 'analytics' | 'fiscal' | 'emails' | 'plugins' | 'audit' | 'users'>('desk');
+  const [activeTab, setActiveTab] = useState<'preview' | 'cms' | 'pricing' | 'vouchers' | 'calendar' | 'desk' | 'support_messages' | 'deliveries' | 'album_orders' | 'plugin_bug_reports' | 'plugin_donations' | 'history' | 'analytics' | 'fiscal' | 'emails' | 'plugins' | 'audit' | 'users'>('desk');
   const [previewTabDevice, setPreviewTabDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [previewTabPage, setPreviewTabPage] = useState<PageId>('home');
   const [copiedLocalUrl, setCopiedLocalUrl] = useState(false);
@@ -1330,6 +1332,17 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
               description: 'Metriche di conversione, fasce orarie e servizi più richiesti'
             },
             {
+              id: 'support_messages',
+              label: 'Messaggi & Groot',
+              category: 'admin',
+              icon: MessageSquare,
+              badge: supportThreads.filter((t) => t.unreadByStaff || t.status === 'aperto').length > 0
+                ? `${supportThreads.filter((t) => t.unreadByStaff || t.status === 'aperto').length}`
+                : undefined,
+              badgeClass: 'bg-emerald-500 text-black font-black animate-pulse',
+              description: 'Chat diretta clienti e richieste inoltrate da Groot AI'
+            },
+            {
               id: 'plugin_bug_reports',
               label: 'Plugin Bug Reports',
               category: 'admin',
@@ -1452,6 +1465,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
           <span>Modifiche salvate e sincronizzate con successo nel Database di 171 Studio!</span>
         </div>
       )}
+
+      {activeTab === 'support_messages' && <AdminSupportInbox />}
 
       {/* TAB PREVIEW: ANTEPRIMA LIVE IN TEMPO REALE DEL SITO */}
       {activeTab === 'preview' && (

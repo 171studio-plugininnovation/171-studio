@@ -8,7 +8,8 @@ import {
   ClientFileItem, DownloadedPluginRecord, KeyBpmAnalysisRecord,
   EmailTemplatesConfig, DEFAULT_EMAIL_TEMPLATES, VoucherItem, DEFAULT_VOUCHERS,
   DEFAULT_ALBUM_CONFIG, DEFAULT_FRONTPAGE_SPECS, DEFAULT_PAGE_VALUES, DEFAULT_PLUGIN_BENEFITS,
-  AlbumOrderRecord, PluginDonationRecord
+  AlbumOrderRecord, PluginDonationRecord,
+  SupportReason, SupportChatMessage, SupportThread
 } from '../types/cms';
 import { 
   auth, db, googleProvider, googleAuthProvider, googleCalendarProvider, googleWorkspaceProvider,
@@ -127,6 +128,18 @@ interface StudioContextType {
   favoritePluginIds: string[];
   toggleFavoritePlugin: (pluginId: string) => void;
   isPluginFavorite: (pluginId: string) => boolean;
+  // Support Messaging & Groot AI Escalations
+  supportThreads: SupportThread[];
+  createSupportThread: (payload: {
+    reason: SupportReason;
+    subject: string;
+    message: string;
+    escalatedFromGroot?: boolean;
+    grootTranscript?: string;
+  }) => Promise<SupportThread>;
+  replyToSupportThread: (threadId: string, text: string, senderRole: 'client' | 'staff') => Promise<void>;
+  updateSupportThreadStatus: (threadId: string, status: SupportThread['status']) => Promise<void>;
+  markSupportThreadRead: (threadId: string, role: 'client' | 'staff') => Promise<void>;
   // Client Account ("Il Mio Account") & Key/BPM Finder Tracking
   clientFiles: ClientFileItem[];
   downloadedPlugins: DownloadedPluginRecord[];
@@ -1456,6 +1469,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let unsubDonations: (() => void) | undefined;
     let unsubUsers: (() => void) | undefined;
     let unsubActivities: (() => void) | undefined;
+    let unsubSupportThreads: (() => void) | undefined;
 
     try {
       unsubBookings = onSnapshot(collection(db, 'bookings'), (snap) => {
@@ -1539,12 +1553,26 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }, () => {});
     } catch {}
 
+    try {
+      unsubSupportThreads = onSnapshot(collection(db, 'support_threads'), (snap) => {
+        if (!snap.empty) {
+          const remote: SupportThread[] = snap.docs.map((d) => d.data() as SupportThread);
+          setSupportThreads((prev) => {
+            const remoteIds = new Set(remote.map((t) => t.id));
+            const localOnly = prev.filter((t) => !remoteIds.has(t.id));
+            return [...remote, ...localOnly].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+          });
+        }
+      }, () => {});
+    } catch {}
+
     return () => {
       if (unsubBookings) unsubBookings();
       if (unsubAlbumOrders) unsubAlbumOrders();
       if (unsubDonations) unsubDonations();
       if (unsubUsers) unsubUsers();
       if (unsubActivities) unsubActivities();
+      if (unsubSupportThreads) unsubSupportThreads();
     };
   }, []);
 
@@ -2598,6 +2626,149 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       localStorage.setItem('171_plugin_bug_reports', JSON.stringify(pluginBugReports));
     } catch {}
   }, [pluginBugReports]);
+
+  // Support Messaging & Groot AI Escalations
+  const [supportThreads, setSupportThreads] = useState<SupportThread[]>(() => {
+    try {
+      const saved = localStorage.getItem('171_support_threads');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('171_support_threads', JSON.stringify(supportThreads));
+    } catch {}
+  }, [supportThreads]);
+
+  const createSupportThread = async (payload: {
+    reason: SupportReason;
+    subject: string;
+    message: string;
+    escalatedFromGroot?: boolean;
+    grootTranscript?: string;
+  }): Promise<SupportThread> => {
+    if (!currentUser) {
+      openAuthModal('Accedi o registrati per inviare un messaggio diretto allo Staff / Igor.');
+      throw new Error('Accesso richiesto per inviare messaggi allo Staff.');
+    }
+    const now = new Date().toISOString();
+    const cleanText = sanitizePlainText(payload.message);
+    const cleanSubject = sanitizePlainText(payload.subject) || payload.reason;
+    const threadId = `msg-${Date.now()}-${Math.floor(Math.random() * 900 + 100)}`;
+    const ticketCode = `171-MSG-${Math.floor(1000 + Math.random() * 9000)}`;
+    const firstMsg: SupportChatMessage = {
+      id: `m-${Date.now()}`,
+      senderRole: 'client',
+      senderName: currentUser.name,
+      senderEmail: currentUser.email,
+      text: cleanText,
+      createdAt: now,
+    };
+    const newThread: SupportThread = {
+      id: threadId,
+      ticketCode,
+      userId: currentUser.id,
+      userEmail: currentUser.email,
+      userName: currentUser.name,
+      reason: payload.reason,
+      subject: cleanSubject,
+      status: 'aperto',
+      escalatedFromGroot: Boolean(payload.escalatedFromGroot),
+      grootTranscript: payload.grootTranscript ? sanitizePlainText(payload.grootTranscript).slice(0, 4000) : undefined,
+      unreadByStaff: true,
+      unreadByClient: false,
+      messages: [firstMsg],
+      createdAt: now,
+      updatedAt: now,
+    };
+    setSupportThreads((prev) => [newThread, ...prev]);
+    try {
+      await setDoc(doc(db, 'support_threads', newThread.id), sanitizeForFirestore(newThread));
+    } catch {}
+    logActivity(
+      'CMS_EDIT',
+      `${payload.escalatedFromGroot ? '[Groot → Igor] ' : ''}Nuovo messaggio #${ticketCode} da ${currentUser.name} (${currentUser.email}) — ${payload.reason}`
+    );
+    return newThread;
+  };
+
+  const replyToSupportThread = async (threadId: string, text: string, senderRole: 'client' | 'staff'): Promise<void> => {
+    const cleanText = sanitizePlainText(text);
+    if (!cleanText) return;
+    const now = new Date().toISOString();
+    const senderName = senderRole === 'staff' ? 'Igor • 171 Studio Staff' : (currentUser?.name || 'Cliente');
+    const senderEmail = senderRole === 'staff' ? MASTER_EMAIL : (currentUser?.email || '');
+    const newMsg: SupportChatMessage = {
+      id: `m-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+      senderRole,
+      senderName,
+      senderEmail,
+      text: cleanText,
+      createdAt: now,
+    };
+    let updatedTarget: SupportThread | null = null;
+    setSupportThreads((prev) =>
+      prev.map((t) => {
+        if (t.id !== threadId) return t;
+        updatedTarget = {
+          ...t,
+          status: senderRole === 'staff' ? 'risposto' : (t.status === 'chiuso' ? 'aperto' : 'in_lavorazione'),
+          unreadByStaff: senderRole === 'client',
+          unreadByClient: senderRole === 'staff',
+          messages: [...(t.messages || []), newMsg],
+          updatedAt: now,
+        };
+        return updatedTarget;
+      })
+    );
+    if (updatedTarget) {
+      try {
+        await setDoc(doc(db, 'support_threads', threadId), sanitizeForFirestore(updatedTarget));
+      } catch {}
+    }
+  };
+
+  const updateSupportThreadStatus = async (threadId: string, status: SupportThread['status']): Promise<void> => {
+    const now = new Date().toISOString();
+    let updatedTarget: SupportThread | null = null;
+    setSupportThreads((prev) =>
+      prev.map((t) => {
+        if (t.id !== threadId) return t;
+        updatedTarget = { ...t, status, updatedAt: now };
+        return updatedTarget;
+      })
+    );
+    if (updatedTarget) {
+      try {
+        await setDoc(doc(db, 'support_threads', threadId), sanitizeForFirestore(updatedTarget));
+      } catch {}
+    }
+  };
+
+  const markSupportThreadRead = async (threadId: string, role: 'client' | 'staff'): Promise<void> => {
+    let updatedTarget: SupportThread | null = null;
+    setSupportThreads((prev) =>
+      prev.map((t) => {
+        if (t.id !== threadId) return t;
+        const needsUpdate = role === 'client' ? t.unreadByClient : t.unreadByStaff;
+        if (!needsUpdate) return t;
+        updatedTarget = {
+          ...t,
+          unreadByClient: role === 'client' ? false : t.unreadByClient,
+          unreadByStaff: role === 'staff' ? false : t.unreadByStaff,
+        };
+        return updatedTarget;
+      })
+    );
+    if (updatedTarget) {
+      try {
+        await setDoc(doc(db, 'support_threads', threadId), sanitizeForFirestore(updatedTarget));
+      } catch {}
+    }
+  };
 
   const addPluginBugReport = (data: {
     pluginId: string;
@@ -4681,6 +4852,12 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         favoritePluginIds,
         toggleFavoritePlugin,
         isPluginFavorite,
+        // Support Messaging & Groot AI Escalations
+        supportThreads,
+        createSupportThread,
+        replyToSupportThread,
+        updateSupportThreadStatus,
+        markSupportThreadRead,
       }}
     >
       {children}

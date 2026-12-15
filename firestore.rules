@@ -108,6 +108,25 @@ service cloud.firestore {
     //   - body: string (optional, <= 10000)
     //   - status: string (optional, <= 40)
     //
+    // Collection: support_threads
+    // Document ID: threadId (e.g., 'msg-...')
+    // Fields:
+    //   - id: string (required, <= 100, immutable)
+    //   - ticketCode: string (required, <= 40, immutable)
+    //   - userId: string (required, <= 100, immutable)
+    //   - userEmail: string (required, <= 120, immutable)
+    //   - userName: string (required, <= 120, immutable)
+    //   - reason: string (required, <= 80, immutable)
+    //   - subject: string (required, <= 200, immutable)
+    //   - status: string (required, 'aperto' | 'in_lavorazione' | 'risposto' | 'chiuso')
+    //   - escalatedFromGroot: bool (optional, immutable)
+    //   - grootTranscript: string | null (optional, <= 4000, immutable)
+    //   - unreadByStaff: bool (required)
+    //   - unreadByClient: bool (required)
+    //   - messages: list (required, <= 200)
+    //   - createdAt: string (required, <= 50, immutable)
+    //   - updatedAt: string (required, <= 50)
+    //
     // ===============================================================
 
     // ===============================================================
@@ -385,6 +404,35 @@ service cloud.firestore {
         validOptionalString(data, 'status', 40);
     }
 
+    function isValidSupportThread(data) {
+      return data.keys().hasOnly([
+          'id', 'ticketCode', 'userId', 'userEmail', 'userName',
+          'reason', 'subject', 'status', 'escalatedFromGroot',
+          'grootTranscript', 'unreadByStaff', 'unreadByClient',
+          'messages', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasAll([
+          'id', 'ticketCode', 'userId', 'userEmail', 'userName',
+          'reason', 'subject', 'status', 'unreadByStaff',
+          'unreadByClient', 'messages', 'createdAt', 'updatedAt'
+        ]) &&
+        validString(data.id, 1, 100) &&
+        validString(data.ticketCode, 1, 40) &&
+        validString(data.userId, 1, 100) &&
+        validString(data.userEmail, 1, 120) &&
+        validString(data.userName, 1, 120) &&
+        validString(data.reason, 1, 80) &&
+        validString(data.subject, 1, 200) &&
+        data.status is string && data.status in ['aperto', 'in_lavorazione', 'risposto', 'chiuso'] &&
+        (!('escalatedFromGroot' in data) || data.escalatedFromGroot is bool) &&
+        validOptionalNullableString(data, 'grootTranscript', 4000) &&
+        data.unreadByStaff is bool &&
+        data.unreadByClient is bool &&
+        data.messages is list && data.messages.size() <= 200 &&
+        validString(data.createdAt, 1, 50) &&
+        validString(data.updatedAt, 1, 50);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -545,6 +593,28 @@ service cloud.firestore {
       allow read, delete: if isMaster();
       allow create: if isValidEmailLog(request.resource.data);
       allow update: if isMaster() && isValidEmailLog(request.resource.data);
+    }
+
+    // Client-to-Staff support threads
+    match /support_threads/{threadId} {
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
+      allow create: if isValidSupportThread(request.resource.data) && (
+        isMaster() || (
+          isSignedIn() &&
+          isTokenEmailOwner(request.resource.data.userEmail) &&
+          request.resource.data.status == 'aperto'
+        )
+      );
+      allow update: if isValidSupportThread(request.resource.data) && (
+        isMaster() || (
+          isTokenEmailOwner(resource.data.userEmail) &&
+          areImmutableFieldsUnchanged([
+            'id', 'ticketCode', 'userId', 'userEmail', 'userName',
+            'reason', 'subject', 'escalatedFromGroot', 'grootTranscript', 'createdAt'
+          ])
+        )
+      );
+      allow delete: if isMaster();
     }
 
     // Default deny any unspecified collection
