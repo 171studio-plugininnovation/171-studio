@@ -171,7 +171,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, -0.02, 4.3);
+    camera.position.set(0, 0.12, 4.85);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
