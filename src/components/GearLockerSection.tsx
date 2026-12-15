@@ -2,10 +2,89 @@ import React, { useState } from 'react';
 import { 
   Mic2, Radio, Volume2, Headphones, Zap, Sliders, 
   Check, Sparkles, ArrowRight, ShieldCheck, Cpu, 
-  Layers, Info, ChevronRight, Activity, Disc
+  Layers, Info, ChevronRight, ChevronLeft, Activity, Disc
 } from 'lucide-react';
 import { PageId } from '../types';
-import { HardwareTiltCard } from './HardwareTiltCard';
+import { GearCard3D } from './GearCard3D';
+
+const GEAR_CARD_ART_MAP: Record<
+  string,
+  { bg: string; img: string; isRealPhoto?: boolean; kanji: string; spec: string; ovr: number }
+> = {
+  'gear-rode-nt1a': {
+    bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
+    img: '/assets/studio-gallery/rode-nt1a-regia.jpg',
+    isRealPhoto: true,
+    kanji: '黄金波',
+    spec: '4.5 dBA',
+    ovr: 98,
+  },
+  'gear-lewitt-ray': {
+    bg: '/assets/gear-cards/bg-jp-cyber-torii.jpg',
+    img: '/assets/studio-gallery/lewitt-control-room.jpg',
+    isRealPhoto: true,
+    kanji: '電脳鳥居',
+    spec: 'AURA 1"',
+    ovr: 99,
+  },
+  'gear-apollo-twin-x': {
+    bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
+    img: '/assets/studio-gallery/apollo-twin-x.jpg',
+    isRealPhoto: true,
+    kanji: '音響核',
+    spec: '192 kHz',
+    ovr: 99,
+  },
+  'gear-palmer-monicon': {
+    bg: '/assets/gear-cards/bg-jp-kintsugi-zen.jpg',
+    img: '/assets/gear-cards/gear-palmer-monicon.jpg',
+    kanji: '金継ぎ',
+    spec: 'PASSIVE',
+    ovr: 97,
+  },
+  'gear-kali-lp6': {
+    bg: '/assets/gear-cards/bg-jp-cyber-torii.jpg',
+    img: '/assets/gear-cards/gear-kali-lp6.jpg',
+    kanji: '波動音',
+    spec: '3D WAVE',
+    ovr: 98,
+  },
+  'gear-auratone-5c': {
+    bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
+    img: '/assets/gear-cards/gear-auratone-5c.jpg',
+    kanji: '伝説立方',
+    spec: 'LEGEND',
+    ovr: 99,
+  },
+  'gear-sennheiser-hd600': {
+    bg: '/assets/gear-cards/bg-jp-kintsugi-zen.jpg',
+    img: '/assets/gear-cards/gear-sennheiser-hd600.jpg',
+    kanji: '透明聴',
+    spec: '300 Ω',
+    ovr: 99,
+  },
+  'gear-ath-m50x': {
+    bg: '/assets/gear-cards/bg-jp-cyber-torii.jpg',
+    img: '/assets/gear-cards/gear-ath-m50x.jpg',
+    kanji: '重低音',
+    spec: '45mm PRO',
+    ovr: 97,
+  },
+  'gear-ath-m30x': {
+    bg: '/assets/gear-cards/bg-jp-kintsugi-zen.jpg',
+    img: '/assets/gear-cards/gear-ath-m50x.jpg',
+    kanji: '静寂録音',
+    spec: '0 BLEED',
+    ovr: 97,
+  },
+  'gear-black-lion-pg1': {
+    bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
+    img: '/assets/gear-cards/gear-black-lion-pg1.jpg',
+    kanji: '黒獅子',
+    spec: '-99.7%',
+    ovr: 98,
+  },
+};
 
 export type GearCategory = 'all' | 'mics' | 'interface' | 'monitors' | 'headphones' | 'power';
 
@@ -196,11 +275,30 @@ interface GearLockerSectionProps {
 
 export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate, className = '' }) => {
   const [activeCategory, setActiveCategory] = useState<GearCategory>('all');
-  const [expandedGearId, setExpandedGearId] = useState<string | null>(null);
+  const [carouselIdx, setCarouselIdx] = useState(0);
 
   const filteredGear = activeCategory === 'all'
     ? STUDIO_GEAR_INVENTORY
     : STUDIO_GEAR_INVENTORY.filter(item => item.category === activeCategory);
+
+  const safeIdx = carouselIdx < filteredGear.length ? carouselIdx : 0;
+  const activeItem = filteredGear[safeIdx] || STUDIO_GEAR_INVENTORY[0];
+  const activeArt = GEAR_CARD_ART_MAP[activeItem.id] || {
+    bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
+    img: '/assets/studio-gallery/apollo-twin-x.jpg',
+    isRealPhoto: true,
+    kanji: '音響魂',
+    spec: '171 PRO',
+    ovr: 98,
+  };
+
+  const handleCategoryChange = (catId: GearCategory) => {
+    setActiveCategory(catId);
+    setCarouselIdx(0);
+  };
+
+  const prevGear = () => setCarouselIdx((i) => (i - 1 + filteredGear.length) % filteredGear.length);
+  const nextGear = () => setCarouselIdx((i) => (i + 1) % filteredGear.length);
 
   const categories: { id: GearCategory; label: string; count: number }[] = [
     { id: 'all', label: 'TUTTO IL SETUP', count: STUDIO_GEAR_INVENTORY.length },
@@ -403,7 +501,7 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
             <button
               key={cat.id}
               type="button"
-              onClick={() => setActiveCategory(cat.id)}
+              onClick={() => handleCategoryChange(cat.id)}
               className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 shrink-0 cursor-pointer border ${
                 isActive
                   ? 'bg-amber-500 text-black font-bold border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
@@ -421,152 +519,141 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
         })}
       </div>
 
-      {/* Gear Grid (3D Hardware Tilt Cards) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-        {filteredGear.map((item) => {
-          const isExpanded = expandedGearId === item.id;
+      {/* Interactive 3D TCGP Gear Carousel + Description & Perks Panel */}
+      <div className="p-5 sm:p-8 rounded-3xl bg-neutral-950/90 border border-amber-500/30 shadow-2xl space-y-6">
+        {/* Carousel Top Navigation */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-black font-heading text-xs font-black">
+              OVR {activeArt.ovr}
+            </span>
+            <span className="text-xs font-mono text-neutral-400">
+              CARTA {safeIdx + 1} DI {filteredGear.length} • <strong className="text-white">{activeItem.name}</strong>
+            </span>
+          </div>
 
-          const colorClasses = {
-            amber: {
-              border: 'border-amber-500/40 hover:border-amber-500/80',
-              badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-              led: 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]',
-            },
-            emerald: {
-              border: 'border-emerald-500/40 hover:border-emerald-500/80',
-              badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-              led: 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.9)]',
-            },
-            blue: {
-              border: 'border-blue-500/40 hover:border-blue-500/80',
-              badge: 'bg-blue-500/15 text-blue-300 border-blue-500/40',
-              led: 'bg-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.9)]',
-            },
-            purple: {
-              border: 'border-purple-500/40 hover:border-purple-500/80',
-              badge: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
-              led: 'bg-purple-400 shadow-[0_0_8px_rgba(168,85,247,0.9)]',
-            },
-            red: {
-              border: 'border-red-500/40 hover:border-red-500/80',
-              badge: 'bg-red-500/15 text-red-300 border-red-500/40',
-              led: 'bg-red-400 shadow-[0_0_8px_rgba(239,68,68,0.9)]',
-            },
-          }[item.chassisColor];
-
-          return (
-            <div
-              key={item.id}
-              className={`p-5 sm:p-6 rounded-3xl bg-gradient-to-b from-neutral-900/90 via-neutral-950/95 to-black border ${colorClasses.border} shadow-xl backdrop-blur-xl flex flex-col justify-between transition-all duration-300 group relative overflow-hidden`}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={prevGear}
+              aria-label="Strumentazione precedente"
+              className="p-2.5 rounded-xl bg-neutral-900 hover:bg-amber-500 hover:text-black text-white border border-white/15 transition-colors cursor-pointer"
             >
-              {/* Chassis Hex Bolt Accents */}
-              <div className="absolute top-3 left-3 w-2.5 h-2.5 rounded-full bg-neutral-800 border border-neutral-950 flex items-center justify-center pointer-events-none">
-                <div className="w-1.5 h-0.5 bg-neutral-950 rotate-45" />
-              </div>
-              <div className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-neutral-800 border border-neutral-950 flex items-center justify-center pointer-events-none">
-                <div className="w-1.5 h-0.5 bg-neutral-950 -rotate-45" />
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={nextGear}
+              aria-label="Strumentazione successiva"
+              className="p-2.5 rounded-xl bg-neutral-900 hover:bg-amber-500 hover:text-black text-white border border-white/15 transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Focused 3D Card + Description & Perks */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 max-w-sm mx-auto w-full">
+            <GearCard3D
+              key={activeItem.id}
+              item={activeItem}
+              backgroundUrl={activeArt.bg}
+              gearImageUrl={activeArt.img}
+              isRealPhoto={activeArt.isRealPhoto}
+              kanjiMark={activeArt.kanji}
+              specBadge={activeArt.spec}
+              ovrScore={activeArt.ovr}
+            />
+          </div>
+
+          <div className="lg:col-span-7 space-y-5 text-left">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-mono font-bold uppercase">
+                  {activeItem.brand}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-bold uppercase">
+                  {activeItem.badge}
+                </span>
               </div>
 
-              {/* Card Header */}
-              <div className="space-y-3 pt-2">
-                {/* Top Badges & LED Indicator */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2.5 h-2.5 rounded-full ${colorClasses.led} animate-pulse`} />
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 font-bold">
-                      {item.brand}
-                    </span>
+              <h3 className="text-2xl sm:text-3xl font-heading font-black text-white">
+                {activeItem.name}
+              </h3>
+
+              <p className="text-xs font-mono text-amber-400 uppercase tracking-wider">
+                {activeItem.role}
+              </p>
+            </div>
+
+            <p className="text-sm text-neutral-300 leading-relaxed">
+              {activeItem.description}
+            </p>
+
+            {/* Perks / Specifiche Hardware */}
+            <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-white/10 space-y-2.5">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 font-bold block">
+                Perks &amp; Specifiche Tecniche
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {activeItem.highlightSpecs.map((spec, idx) => (
+                  <div key={idx} className="flex items-start gap-2 text-xs font-mono text-neutral-200">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>{spec}</span>
                   </div>
-                  <span className={`text-[9px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${colorClasses.badge}`}>
-                    {item.badge}
-                  </span>
-                </div>
-
-                {/* Hardware Name & Role */}
-                <div>
-                  <h3 className="font-heading font-black text-lg sm:text-xl text-white group-hover:text-amber-400 transition-colors">
-                    {item.name}
-                  </h3>
-                  <p className="text-[11px] font-mono text-neutral-400 mt-0.5">
-                    {item.role}
-                  </p>
-                </div>
-
-                {/* Key Technical Specs Pills */}
-                <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10px] font-mono text-neutral-300">
-                  {item.highlightSpecs.map((spec, sIdx) => (
-                    <div 
-                      key={sIdx}
-                      className="px-2 py-1 rounded-lg bg-black/60 border border-neutral-800/80 truncate flex items-center gap-1.5"
-                      title={spec}
-                    >
-                      <span className="text-amber-400 font-bold shrink-0">•</span>
-                      <span className="truncate">{spec}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Description */}
-                <p className="text-xs text-neutral-300 font-light leading-relaxed pt-1">
-                  {item.description}
-                </p>
-              </div>
-
-              {/* Expandable Section: Vocal Profile & Best For */}
-              <div className="pt-4 border-t border-neutral-800/80 mt-4 space-y-3">
-                {isExpanded && (
-                  <div className="space-y-3 text-xs animate-in fade-in duration-200">
-                    {/* Vocal Profile Box */}
-                    <div className="p-3 rounded-2xl bg-black/80 border border-neutral-800 space-y-1">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1">
-                        <Activity className="w-3.5 h-3.5" />
-                        <span>Carattere Sonoro & Resa Vocale:</span>
-                      </span>
-                      <p className="text-[11px] text-neutral-200 leading-snug">
-                        {item.vocalProfile}
-                      </p>
-                    </div>
-
-                    {/* Best For Tags */}
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 font-semibold block mb-1.5">
-                        Consigliato In Studio Per:
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {item.bestFor.map((bf, bfIdx) => (
-                          <span 
-                            key={bfIdx}
-                            className="text-[9.5px] font-mono px-2 py-0.5 rounded-md bg-neutral-900 border border-neutral-700/60 text-neutral-300"
-                          >
-                            ✔ {bf}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedGearId(isExpanded ? null : item.id)}
-                    className="text-[11px] font-mono text-neutral-400 hover:text-white transition-colors flex items-center gap-1 cursor-pointer py-1"
-                  >
-                    <Info className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{isExpanded ? 'Chiudi Scheda' : 'Scheda Tecnica'}</span>
-                  </button>
-
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-black/60 border border-neutral-800 text-neutral-300">
-                    {item.category === 'mics' 
-                      ? (item.isStandardInSession ? 'Standard di Sala' : 'In Dotazione') 
-                      : 'Setup Fisso di Sala'}
-                  </span>
-                </div>
+                ))}
               </div>
             </div>
-          );
-        })}
+
+            {/* Resa Sonora & Tag Ideale Per */}
+            <div className="p-4 rounded-2xl bg-neutral-900/70 border border-white/10 space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
+                Resa Sonora in Sessione
+              </span>
+              <p className="text-xs text-neutral-300 italic leading-relaxed">
+                &ldquo;{activeItem.vocalProfile}&rdquo;
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {activeItem.bestFor.map((tag, idx) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-0.5 rounded-md bg-black/60 border border-white/10 text-[10px] font-mono text-neutral-300"
+                  >
+                    ✓ {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Carousel Quick Selector Strip */}
+        <div className="flex items-center gap-2 overflow-x-auto pt-3 border-t border-white/10 pb-1">
+          {filteredGear.map((g, idx) => {
+            const art = GEAR_CARD_ART_MAP[g.id];
+            const isSel = idx === safeIdx;
+            return (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => setCarouselIdx(idx)}
+                className={`shrink-0 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
+                  isSel
+                    ? 'bg-amber-500/20 border-amber-400 text-white'
+                    : 'bg-neutral-900/60 border-white/10 text-neutral-400 hover:text-white hover:border-white/25'
+                }`}
+              >
+                <span className="px-1.5 py-0.5 rounded bg-amber-400 text-black font-mono text-[9px] font-black">
+                  {art?.ovr ?? 98}
+                </span>
+                <span className="text-[11px] font-mono font-bold whitespace-nowrap">
+                  {g.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Studio Hardware Permanent Setup Banner */}
