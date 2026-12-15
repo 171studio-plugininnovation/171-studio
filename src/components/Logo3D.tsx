@@ -229,22 +229,30 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       reflectivity: 1.0,
     });
 
-    // Internal yellow neon material
+    // Internal yellow neon material (recessed behind/inside the extrusion, never on the front face)
     const innerYellowNeon = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xffe970),
-      emissive: new THREE.Color(0xffcc00),
-      emissiveIntensity: 3.0,
-      roughness: 0.15,
-      metalness: 0.1,
+      color: new THREE.Color(0xffe066),
+      emissive: new THREE.Color(0xffc400),
+      emissiveIntensity: 3.4,
+      roughness: 0.2,
+      metalness: 0.05,
     });
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // Subtle internal neon light casting warm yellow onto nearby black metal bevels
-    const internalNeonGlow = new THREE.PointLight(0xffcf24, 9, 5);
-    internalNeonGlow.position.set(0, -0.1, 0.55);
-    rootGroup.add(internalNeonGlow);
+    // Natural warm yellow lights emanating from inside/behind the letters onto the metal bevels
+    const innerGlowTop = new THREE.PointLight(0xffcf33, 18, 6, 2);
+    innerGlowTop.position.set(0.0, 0.25, -0.18);
+    rootGroup.add(innerGlowTop);
+
+    const innerGlowBottom = new THREE.PointLight(0xffcf33, 14, 5, 2);
+    innerGlowBottom.position.set(0.1, -0.82, -0.18);
+    rootGroup.add(innerGlowBottom);
+
+    const innerSpillFront = new THREE.PointLight(0xffe066, 8, 5, 2);
+    innerSpillFront.position.set(0, -0.1, 0.45);
+    rootGroup.add(innerSpillFront);
 
     const buildLogoAssembly = () => {
       const assembly = new THREE.Group();
@@ -279,8 +287,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
         emblemGroup.add(mesh);
 
-        // Internal yellow neon line recessed just inside the front face
-        const neonGeo = createNeonTubeFromPolygon(pts, emblemDepth / 2 + 0.022, 0.011, 0.042);
+        // Recessed backlit yellow neon inside the back/inner cavity (never on front face)
+        const neonGeo = createNeonTubeFromPolygon(pts, -emblemDepth / 2 - 0.006, 0.016, 0.022);
         if (neonGeo) {
           emblemGroup.add(new THREE.Mesh(neonGeo, innerYellowNeon));
         }
@@ -325,13 +333,13 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
         studioGroup.add(mesh);
 
-        // Internal yellow neon inside each STUDIO letter
+        // Recessed backlit yellow neon inside each STUDIO letter (behind front face)
         const pts2D = shape.getPoints().map((v) => [v.x + cursorX, v.y] as Pt);
         const neonGeo = createNeonTubeFromPolygon(
           pts2D,
-          studioDepth / 2 + 0.022 / studioScale,
-          0.01 / studioScale,
-          0.065
+          -studioDepth / 2 - 0.006 / studioScale,
+          0.015 / studioScale,
+          0.035
         );
         if (neonGeo) {
           studioGroup.add(new THREE.Mesh(neonGeo, innerYellowNeon));
