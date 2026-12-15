@@ -262,8 +262,40 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     e.preventDefault();
     setFormError('');
 
+    if (!currentUser && checkoutAuthMode === 'login') {
+      if (!email.trim() || !checkoutPassword || checkoutPassword.length < 6) {
+        setFormError('Inserisci Email e Password del tuo account per accedere e continuare con il preventivo.');
+        return;
+      }
+      if (!dataPreferita || !oraPreferita) {
+        setFormError('Seleziona data e orario nel calendario.');
+        return;
+      }
+      if (isSlotBookedOrBlocked) {
+        setFormError('L\'intervallo orario selezionato entra in conflitto con un\'altra sessione o impegno dello studio. Seleziona un orario differente nel calendario.');
+        return;
+      }
+      if (!privacyAccepted) {
+        setFormError('Devi accettare la Privacy Policy e i Termini e Condizioni prima di proseguire con il preventivo.');
+        return;
+      }
+      const loggedOk = await login(email.trim().toLowerCase(), undefined, checkoutPassword);
+      if (!loggedOk) {
+        setFormError('Credenziali non valide. Controlla email e password oppure seleziona "Nuovo Cliente (Registrati)".');
+        return;
+      }
+      setQuoteGenerated(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     if (!nome.trim() || !email.trim() || !telefono.trim() || !dataPreferita || !oraPreferita) {
       setFormError('Compila tutti i campi obbligatori contrassegnati con * (Nome, Email, Telefono) e seleziona data e orario.');
+      return;
+    }
+
+    if (!currentUser && checkoutAuthMode === 'register' && (!checkoutPassword || checkoutPassword.length < 6)) {
+      setFormError('Inserisci una Password di almeno 6 caratteri per creare il tuo nuovo account.');
       return;
     }
 
@@ -1327,6 +1359,73 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   )}
                 </div>
 
+                {!currentUser && (
+                  <div className="p-4 rounded-xl bg-[#0A0A0B] border border-amber-500/35 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-heading font-bold text-amber-400 block">
+                          Sei già cliente o nuovo cliente?
+                        </span>
+                        <span className="text-[11px] text-neutral-400">
+                          {checkoutAuthMode === 'register'
+                            ? 'Registrati ora con email di conferma e password per confermare la richiesta di preventivo.'
+                            : 'Accedi con il tuo account mantenendo tutte le impostazioni della sessione appena scelte.'}
+                        </span>
+                      </div>
+                      <div className="inline-flex p-1 rounded-lg bg-[#111113] border border-white/10 text-[11px] font-mono shrink-0 self-start">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCheckoutAuthMode('register');
+                            setCheckoutOtpSent(false);
+                            setFormError('');
+                          }}
+                          className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                            checkoutAuthMode === 'register'
+                              ? 'bg-amber-500 text-black font-bold'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          Nuovo Cliente (Registrati)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCheckoutAuthMode('login');
+                            setCheckoutOtpSent(false);
+                            setFormError('');
+                          }}
+                          className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                            checkoutAuthMode === 'login'
+                              ? 'bg-amber-500 text-black font-bold'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          Già Cliente (Accedi)
+                        </button>
+                      </div>
+                    </div>
+
+                    {checkoutAuthMode === 'login' && (
+                      <div className="flex items-center justify-between pt-1 border-t border-white/10">
+                        <span className="text-[11px] font-mono text-neutral-400">
+                          Inserisci la tua Email e Password qui sotto, oppure:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const ok = await loginWithGoogle();
+                            if (ok) toast.success('Accesso Google completato! Le tue scelte sono state mantenute.');
+                          }}
+                          className="text-[11px] font-mono text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                        >
+                          Accedi con Google →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="p-4 rounded-xl bg-neutral-950/90 border border-neutral-800 hover:border-amber-500/40 transition-colors">
               <label className="flex items-start gap-3 cursor-pointer select-none">
                 <input
@@ -1356,22 +1455,24 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   </div>
                 )}
 
-                {/* Nome & Cognome / Nome d'Arte (Single flexible input so no user gets blocked) */}
-                <StudioInput
-                  id="field-nome"
-                  label="Nome Completo o Nome d'Arte *"
-                  type="text"
-                  required
-                  placeholder="Es. Marco Rossi oppure Kid Yugi"
-                  value={nome}
-                  onChange={(e) => {
-                    setNome(e.target.value);
-                    setFormError('');
-                  }}
-                  leftIcon={<User className="w-4 h-4" />}
-                />
+                {/* Nome & Cognome / Nome d'Arte (shown for new clients or logged-in users) */}
+                {(currentUser || checkoutAuthMode === 'register') && (
+                  <StudioInput
+                    id="field-nome"
+                    label="Nome Completo o Nome d'Arte *"
+                    type="text"
+                    required
+                    placeholder="Es. Marco Rossi oppure Kid Yugi"
+                    value={nome}
+                    onChange={(e) => {
+                      setNome(e.target.value);
+                      setFormError('');
+                    }}
+                    leftIcon={<User className="w-4 h-4" />}
+                  />
+                )}
 
-                {/* Email & Telefono */}
+                {/* Email & Telefono / Password */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <StudioInput
                     id="field-email"
@@ -1387,20 +1488,52 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     leftIcon={<Mail className="w-4 h-4" />}
                   />
 
+                  {(currentUser || checkoutAuthMode === 'register') ? (
+                    <StudioInput
+                      id="field-telefono"
+                      label="Numero di Telefono *"
+                      type="tel"
+                      required
+                      placeholder="+39 3XX XXXXXXX"
+                      value={telefono}
+                      onChange={(e) => {
+                        setTelefono(e.target.value);
+                        setFormError('');
+                      }}
+                      leftIcon={<Phone className="w-4 h-4" />}
+                    />
+                  ) : (
+                    <StudioInput
+                      id="field-checkout-password-login"
+                      label="Password Account *"
+                      type="password"
+                      required
+                      placeholder="••••••"
+                      value={checkoutPassword}
+                      onChange={(e) => {
+                        setCheckoutPassword(e.target.value);
+                        setFormError('');
+                      }}
+                      leftIcon={<Lock className="w-4 h-4" />}
+                    />
+                  )}
+                </div>
+
+                {!currentUser && checkoutAuthMode === 'register' && (
                   <StudioInput
-                    id="field-telefono"
-                    label="Numero di Telefono *"
-                    type="tel"
+                    id="field-checkout-password-register"
+                    label="Crea Password Account (min 6 caratteri) *"
+                    type="password"
                     required
-                    placeholder="+39 3XX XXXXXXX"
-                    value={telefono}
+                    placeholder="Scegli una password per il tuo account"
+                    value={checkoutPassword}
                     onChange={(e) => {
-                      setTelefono(e.target.value);
+                      setCheckoutPassword(e.target.value);
                       setFormError('');
                     }}
-                    leftIcon={<Phone className="w-4 h-4" />}
+                    leftIcon={<Lock className="w-4 h-4" />}
                   />
-                </div>
+                )}
 
                 {/* Scelta Microfono Vocale per la Sessione (Interactive Mic Locker) */}
                 <div className="space-y-2.5 text-left p-5 rounded-xl bg-[#0A0A0B] border border-white/10">
