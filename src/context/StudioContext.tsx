@@ -1808,21 +1808,6 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     const map = getSavedRegisteredUsers();
     const existing = map[cleanEmail];
-
-    if (password && password.length >= 6) {
-      try {
-        await signInWithEmailAndPassword(auth, cleanEmail, password);
-      } catch (authErr: any) {
-        if (authErr?.code === 'auth/user-not-found' && existing) {
-          try {
-            const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-            await updateProfile(cred.user, { displayName: name?.trim() || existing.name || cleanEmail.split('@')[0] });
-          } catch {}
-        } else if (authErr?.code === 'auth/wrong-password' || authErr?.code === 'auth/invalid-credential') {
-          return false;
-        }
-      }
-    }
     const regPercent = siteContent.registrationDiscountPercent ?? 5;
     const cleanUserSlug = cleanEmail.replace(/[^a-z0-9]/g, '').slice(0, 5).toUpperCase() || 'ARTIST';
     const personalWelcomeCode = existing?.welcomeDiscountCode || generateUniqueWelcomeVoucherCode(cleanEmail);
@@ -1905,21 +1890,6 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     const map = getSavedRegisteredUsers();
     const existing = map[cleanEmail];
-
-    if (password && password.length >= 6) {
-      try {
-        await signInWithEmailAndPassword(auth, cleanEmail, password);
-      } catch (authErr: any) {
-        if (authErr?.code === 'auth/user-not-found' && existing) {
-          try {
-            const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-            await updateProfile(cred.user, { displayName: name?.trim() || existing.name || cleanEmail.split('@')[0] });
-          } catch {}
-        } else if (authErr?.code === 'auth/wrong-password' || authErr?.code === 'auth/invalid-credential') {
-          return false;
-        }
-      }
-    }
     const regPercent = siteContent.registrationDiscountPercent ?? 5;
     const cleanUserSlug = cleanEmail.replace(/[^a-z0-9]/g, '').slice(0, 5).toUpperCase() || 'ARTIST';
     const personalWelcomeCode = existing?.welcomeDiscountCode || generateUniqueWelcomeVoucherCode(cleanEmail);
@@ -1935,10 +1905,13 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
         const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
         await updateProfile(cred.user, { displayName: name.trim() });
       } catch (authErr: any) {
+        console.warn('[StudioContext.register] Firebase Auth error:', authErr?.code, authErr?.message);
         if (authErr?.code === 'auth/email-already-in-use') {
           try {
             await signInWithEmailAndPassword(auth, cleanEmail, password);
-          } catch {}
+          } catch (signInErr: any) {
+            console.warn('[StudioContext.register] fallback signIn error:', signInErr?.code, signInErr?.message);
+          }
         }
       }
     }
@@ -3186,7 +3159,17 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     try {
       await setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true });
     } catch (err: any) {
-      console.error('cancelClientBooking Firestore error:', err);
+      console.error(
+        'cancelClientBooking Firestore error:',
+        JSON.stringify({
+          code: err?.code,
+          authUid: auth.currentUser?.uid || null,
+          authEmail: auth.currentUser?.email || null,
+          targetEmail: target.userEmail,
+          bookingId,
+          keysCount: Object.keys(sanitizeForFirestore(updatedBooking)).length,
+        })
+      );
       // Roll back optimistic state if Firestore rejected the update
       setBookings((prev) => prev.map((b) => (b.id === bookingId ? target : b)));
       return {
