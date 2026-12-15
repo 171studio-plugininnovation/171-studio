@@ -263,7 +263,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* Top telemetry bar (preserves LIVE REACH for E2E verification) */}
             <div className="relative z-10 w-full max-w-6xl flex items-center justify-between text-[11px] font-mono text-neutral-400">
               <span className="uppercase tracking-widest text-neutral-300">
-                171 STUDIO • MESSINA, SICILIA
+                171 STUDIO • STUDIO DI REGISTRAZIONE MESSINA
               </span>
               <div className="flex items-center gap-3">
                 <span className="hidden sm:inline">
@@ -281,11 +281,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 </Suspense>
               </div>
 
-              <p className="text-sm sm:text-xl font-heading font-semibold tracking-wide text-neutral-200 max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-relaxed">
+              <p className="text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-white max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-snug">
                 {!siteContent.heroTagline ||
                 siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
-                siteContent.heroTagline.toLowerCase().includes('acusticamente trattat')
-                  ? 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.'
+                siteContent.heroTagline.toLowerCase().includes('acusticamente trattat') ||
+                siteContent.heroTagline === 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.'
+                  ? 'Entra. Registra. Lascia il segno.'
                   : siteContent.heroTagline}
               </p>
 
@@ -303,8 +304,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               </div>
             </div>
 
-            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-600">
-              RECORDING • MIX &amp; MASTER • MESSINA
+            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-500 text-center">
+              STUDIO DI REGISTRAZIONE • MIX &amp; MASTER • MESSINA
             </span>
           </motion.section>
         ) : (
