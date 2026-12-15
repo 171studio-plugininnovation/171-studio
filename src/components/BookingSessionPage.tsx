@@ -930,7 +930,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </div>
 
             {formError && (
-              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+              <div role="alert" aria-live="assertive" className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
                 {formError}
               </div>
             )}
@@ -1453,7 +1453,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </div>
 
             {formError && (
-                  <div className="p-3.5 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
+                  <div role="alert" aria-live="assertive" className="p-3.5 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
                     <Info className="w-4 h-4 text-red-400 shrink-0" />
                     <span>{formError}</span>
                   </div>
@@ -1714,7 +1714,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </div>
 
                     {/* Slot Status indicator */}
-                    <div className="flex justify-between items-center text-xs pt-1 border-t border-neutral-800/80">
+                    <div className="flex justify-between items-center text-xs pt-1 border-t border-neutral-800/80" role="status" aria-live="polite">
                       <span className="text-neutral-400 font-mono">Stato Disponibilità:</span>
                       {isSlotBookedOrBlocked ? (
                         <span className="text-red-400 font-mono text-[11px] font-semibold flex items-center gap-1">

@@ -181,6 +181,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            role="status"
+            aria-live="polite"
             className="fixed inset-0 z-[150] bg-[#0A0A0B]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-4"
           >
             <Logo3D size="sm" spinSpeed={2.8} />
@@ -299,7 +301,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               </div>
             </div>
 
-            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-500 text-center">
+            <h1 className="sr-only">171 Studio Messina — Studio di Registrazione, Mix e Master</h1>
+            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400 text-center">
               STUDIO DI REGISTRAZIONE • MIX &amp; MASTER • MESSINA
             </span>
           </motion.section>
@@ -377,11 +380,16 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     }
                   }}
                 >
-                  {STUDIO_PHOTOS.map((photo) => (
+                  {STUDIO_PHOTOS.map((photo, idx) => (
                     <div key={photo.src} className="w-full shrink-0 aspect-[16/9] sm:aspect-[21/9] relative bg-[#0A0A0B]">
                       <img
                         src={getAssetUrl(photo.src)}
                         alt={`171 Studio Messina - ${photo.title}`}
+                        width={1280}
+                        height={720}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={idx === 0 ? 'high' : 'auto'}
                         draggable={false}
                         className="w-full h-full object-cover"
                       />

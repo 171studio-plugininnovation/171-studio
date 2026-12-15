@@ -216,6 +216,7 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
                     src={getAssetUrl(gearImageUrl)}
                     alt={item.name}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover rounded"
                   />
                 ) : isCutoutPng ? (
@@ -223,6 +224,7 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
                     src={getAssetUrl(gearImageUrl)}
                     alt={item.name}
                     loading="lazy"
+                    decoding="async"
                     className="max-h-[144px] max-w-[90%] object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.92)]"
                   />
                 ) : (
@@ -230,6 +232,7 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
                     src={getAssetUrl(gearImageUrl)}
                     alt={item.name}
                     loading="lazy"
+                    decoding="async"
                     className="max-h-[144px] max-w-[90%] object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.92)] mix-blend-lighten"
                   />
                 )}
@@ -440,6 +443,8 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
                 <img
                   src={getAssetUrl('/assets/gear-cards/logo-171-back-light.png')}
                   alt="171 Studio Logo 2D"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]"
                 />
               </div>

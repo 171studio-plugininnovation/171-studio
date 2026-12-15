@@ -91,9 +91,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         setIsPluginsMegaMenuOpen(false);
       }
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsIslandOpen(false);
+        setIsPluginsMegaMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
       if (islandTimeoutRef.current) clearTimeout(islandTimeoutRef.current);
     };
   }, []);
@@ -163,6 +172,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
+                  aria-expanded={item.id === 'plugin-innovation' ? isPluginsMegaMenuOpen : undefined}
+                  aria-haspopup={item.id === 'plugin-innovation' ? 'true' : undefined}
                   role="menuitem"
                 >
                   <span>{item.label}</span>

@@ -82,11 +82,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
           <div className="space-y-4 text-sm sm:text-base text-neutral-300 font-light leading-relaxed">
             <p>
-              Ispirandoci alla celebre <em>Big Room</em> dei <strong>Real World Studios</strong> di Peter Gabriel, a 171 Studio abbiamo deliberatamente scelto di <strong>non isolare l\'artista dietro una parete di vetro</strong>. 
+              Ispirandoci alla celebre <em>Big Room</em> dei <strong>Real World Studios</strong> di Peter Gabriel, a 171 Studio abbiamo deliberatamente scelto di <strong>non isolare l&apos;artista dietro una parete di vetro</strong>. 
               Ingegnere del suono e musicista condividono lo stesso ambiente acusticamente calibrato a Messina, azzerando qualsiasi barriera psicologica o ritardo di comunicazione.
             </p>
             <p className="text-neutral-300">
-              Ogni intonazione, dinamica vocale e sfumatura interpretativa viene discussa, provata e corretta <strong>in tempo reale, faccia a faccia</strong>. Il risultato è un\'energia di sessione autentica, una velocità esecutiva tripla e registrazioni cariche di reale emozione.
+              Ogni intonazione, dinamica vocale e sfumatura interpretativa viene discussa, provata e corretta <strong>in tempo reale, faccia a faccia</strong>. Il risultato è un&apos;energia di sessione autentica, una velocità esecutiva tripla e registrazioni cariche di reale emozione.
             </p>
           </div>
 
