@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Play, Pause, Sliders, Volume2, CheckCircle2 } from 'lucide-react';
 import { getAssetUrl } from '../utils/assetPath';
 
-export type MixStage = 'raw' | 'gainstaged' | 'mastered';
+export type MixStage = 'raw' | 'mastered';
 
 export interface MixExampleTrack {
   id: string;
@@ -13,21 +13,20 @@ export interface MixExampleTrack {
   key: string;
   files: {
     raw?: string;
-    gainstaged?: string;
     mastered?: string;
   };
 }
 
 /**
  * 3 Example Slots ready for real studio WAV/MP3 files in public/assets/mix-compare/.
- * Once you provide the files, drop them into `files: { raw, gainstaged, mastered }`.
+ * Once you provide the files, drop them into `files: { raw, mastered }`.
  */
 export const MIX_EXAMPLES: MixExampleTrack[] = [
   {
     id: 'mix-ex-1',
     genre: 'ESEMPIO 01 • RAP / TRAP VOCAL',
     title: 'Presenza Vocale & Punch 808',
-    artistNote: 'Ripresa diretta RØDE NT1-A → Gain Staging -18 dBFS → Catena Mix & Master 171 Studio',
+    artistNote: 'Ripresa diretta RØDE NT1-A → Catena Mix & Master 171 Studio',
     bpm: '142 BPM',
     key: 'F# Min',
     files: {},
@@ -45,7 +44,7 @@ export const MIX_EXAMPLES: MixExampleTrack[] = [
     id: 'mix-ex-3',
     genre: 'ESEMPIO 03 • FULL MIX & MASTER',
     title: 'Separazione Beat + Voce & Loudness',
-    artistNote: 'Stems grezzi non bilanciati → Gain Staging calibrato → Master definitivo radio-ready',
+    artistNote: 'Stems grezzi non bilanciati → Master definitivo radio-ready',
     bpm: '96 BPM',
     key: 'C# Min',
     files: {},
@@ -56,19 +55,13 @@ const STAGE_META: { id: MixStage; label: string; short: string; desc: string }[]
   {
     id: 'raw',
     label: 'Prima del Mix',
-    short: 'RAW',
+    short: 'PRIMA (RAW)',
     desc: 'Ripresa grezza senza equalizzazione, compressione o controllo dinamico.',
-  },
-  {
-    id: 'gainstaged',
-    label: 'Gainstaged',
-    short: 'GAIN STAGED',
-    desc: 'Livelli calibrati a -18 dBFS RMS, fase allineata e headroom pulito.',
   },
   {
     id: 'mastered',
     label: 'Dopo il Mix',
-    short: 'MIX & MASTER',
+    short: 'DOPO (MIX & MASTER)',
     desc: 'Voce scolpita, spazio stereo, controllo sibilanti e loudness finale.',
   },
 ];
@@ -133,13 +126,13 @@ export const MixBeforeAfterSection: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
         <div>
           <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block mb-1">
-            03 · MIX &amp; MASTER A/B/C
+            03 · MIX &amp; MASTER PRIMA / DOPO
           </span>
           <h2 className="text-3xl sm:text-4xl font-heading font-black text-white tracking-tight">
             Ascolta la Differenza: Prima &amp; Dopo
           </h2>
           <p className="text-xs sm:text-sm text-neutral-400 font-light mt-1">
-            Passa istantaneamente tra traccia grezza, Gainstaged e Mix &amp; Master definitivo su 3 esempi reali.
+            Passa istantaneamente tra Prima del Mix e Dopo il Mix su 3 esempi reali.
           </p>
         </div>
       </div>
@@ -176,7 +169,7 @@ export const MixBeforeAfterSection: React.FC = () => {
         })}
       </div>
 
-      {/* Interactive A/B/C Comparison Console */}
+      {/* Interactive Prima / Dopo Comparison Console */}
       <div className="rounded-2xl bg-[#111113] border border-white/10 p-6 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -187,7 +180,7 @@ export const MixBeforeAfterSection: React.FC = () => {
             <p className="text-xs text-neutral-400 font-light">{currentExample.artistNote}</p>
           </div>
 
-          {/* 3-State Toggle: Prima del Mix | Gainstaged | Dopo il Mix */}
+          {/* 2-State Toggle: Prima del Mix | Dopo il Mix */}
           <div className="inline-flex p-1 rounded-xl bg-[#0A0A0B] border border-white/10 gap-1 self-start">
             {STAGE_META.map((stage) => {
               const active = activeStage === stage.id;
@@ -200,8 +193,6 @@ export const MixBeforeAfterSection: React.FC = () => {
                     active
                       ? stage.id === 'mastered'
                         ? 'bg-emerald-500 text-black font-bold'
-                        : stage.id === 'gainstaged'
-                        ? 'bg-amber-500 text-black font-bold'
                         : 'bg-white text-black font-bold'
                       : 'text-neutral-400 hover:text-white'
                   }`}
@@ -239,13 +230,9 @@ export const MixBeforeAfterSection: React.FC = () => {
             <div className="w-full h-2 rounded-full bg-neutral-900 overflow-hidden border border-white/5">
               <div
                 className={`h-full transition-all duration-150 ${
-                  activeStage === 'mastered'
-                    ? 'bg-emerald-400'
-                    : activeStage === 'gainstaged'
-                    ? 'bg-amber-400'
-                    : 'bg-neutral-400'
+                  activeStage === 'mastered' ? 'bg-emerald-400' : 'bg-neutral-400'
                 }`}
-                style={{ width: `${activeFileUrl ? progress : activeStage === 'mastered' ? 88 : activeStage === 'gainstaged' ? 58 : 34}%` }}
+                style={{ width: `${activeFileUrl ? progress : activeStage === 'mastered' ? 88 : 34}%` }}
               />
             </div>
             <p className="text-[11px] text-neutral-400 font-light">{currentStageMeta.desc}</p>
