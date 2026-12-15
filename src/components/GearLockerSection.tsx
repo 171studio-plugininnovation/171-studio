@@ -186,7 +186,7 @@ export const STUDIO_GEAR_INVENTORY: StudioGearItem[] = [
   // 8. Auratone C5A (o 5C Super Sound Cube)
   {
     id: 'gear-auratone-5c',
-    name: 'Behritone C50A (Auratone Cube)',
+    name: 'Auratone C50A (5C Active Cube)',
     brand: 'Auratone',
     category: 'monitors',
     categoryLabel: 'REFERENCE MONITOR MIDRANGE MONO/STEREO',
