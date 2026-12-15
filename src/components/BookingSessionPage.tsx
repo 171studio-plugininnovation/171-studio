@@ -301,19 +301,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
           return;
         }
       }
-      const paypalTarget = siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL;
-      const paypalLink = getPayPalPaymentUrl(finalPriceToPay, '171-SESSION', paypalTarget);
       const personalizedSummary = [
-        `Ciao ${nome.trim()}, grazie per aver confermato il tuo preventivo presso 171 Studio Messina!`,
+        `Ciao ${nome.trim()}, abbiamo ricevuto la tua richiesta di preventivo su misura presso 171 Studio Messina!`,
         `• Servizio: ${currentServiceObj.title}`,
         `• Data & Orario: ${dataPreferita} dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})`,
         `• Microfono selezionato: ${selectedMicObj.name}`,
-        `• Totale Preventivo Confermato: ${finalPriceToPay} €${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}`,
         note.trim() ? `• Note artista: ${note.trim()}` : null,
         '',
-        'MODALITÀ DI PAGAMENTO DISPONIBILI:',
-        `1) PayPal anticipato: ${paypalTarget} (${paypalLink})`,
-        '2) Di persona in studio: Contanti, POS o Bonifico istantaneo all\'arrivo.',
+        'Il fonico sta preparando il tuo preventivo personalizzato: lo troverai direttamente nel tuo Account sul sito (dove potrai anche applicare eventuali codici sconto, confermare e vedere i metodi di pagamento).',
       ]
         .filter((line) => line !== null)
         .join('\n');
@@ -328,13 +323,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         date: dataPreferita,
         time: oraPreferita,
         endTime: calculatedEndTime,
-        estimatedPrice: finalPriceToPay,
-        netPrice: finalPriceToPay,
+        estimatedPrice: 0,
+        netPrice: 0,
         vatRatePercent: 0,
         vatAmount: 0,
-        originalPrice: subtotalWithMic,
-        discountCode: discountCalculation.valid ? appliedVoucherCode : undefined,
-        discountAmount: discountCalculation.valid ? discountCalculation.discountAmount : undefined,
+        originalPrice: 0,
         selectedMic: selectedMicObj.name,
         selectedMicFee,
         notes: personalizedSummary,
@@ -342,7 +335,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
       setSubmittedBooking(created);
       setIsSubmitted(true);
-      toast.success(`Preventivo #${created.orderCode} confermato! Email con modalità di pagamento inviata.`);
+      toast.success(`Richiesta #${created.orderCode} inviata! Controlla Il Mio Account sul sito.`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: unknown) {
       const e = err as Error;
@@ -611,12 +604,12 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 </div>
 
                 <span className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-                  Stima {submittedBooking?.estimatedPrice ?? finalPriceToPay} €
+                  In attesa di preventivo
                 </span>
               </div>
 
               <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                Abbiamo inviato automaticamente alla tua email (<strong className="text-white">{email}</strong>) e allo studio il riepilogo personalizzato con tutte le opzioni selezionate. Ti risponderemo a breve per confermare disponibilità e dettagli della sessione.
+                Appena lo studio inserisce il prezzo del tuo preventivo personalizzato, lo vedrai direttamente nella sezione <strong className="text-white">Il Mio Account</strong> sul sito (dove potrai applicare eventuali codici sconto, confermare e vedere i metodi di pagamento) e riceverai una notifica automatica su <strong className="text-white">{email}</strong>.
               </p>
             </div>
 
@@ -681,8 +674,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 </h2>
               </div>
               <div className="text-left sm:text-right">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block">Totale Preventivo</span>
-                <span className="text-3xl font-heading font-black text-amber-400">{finalPriceToPay} €</span>
+                <span className="text-[10px] font-mono uppercase text-neutral-400 block">Stato</span>
+                <span className="text-base font-heading font-black text-amber-400">Su misura nel tuo Account</span>
               </div>
             </div>
 
@@ -1485,159 +1478,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       )}
                     </div>
 
-                    {/* Voucher / Discount Code Application Box */}
-                    <div className="pt-3 border-t border-neutral-800 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
-                          <Tag className="w-3.5 h-3.5" />
-                          <span>Codice Sconto / Voucher Studio</span>
-                        </span>
-                        {siteContent.registrationDiscountEnabled !== false && (
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            -{siteContent.registrationDiscountPercent || 5}% Registrazione
-                          </span>
-                        )}
-                      </div>
-
-                      {/* 5% Registration Promo Banner */}
-                      {siteContent.registrationDiscountEnabled !== false && (
-                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono text-neutral-200 flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <Gift className="w-4 h-4 text-amber-400 shrink-0" />
-                            <span>
-                              {currentUser ? (
-                                <>
-                                  Sconto Benvenuto <strong className="text-amber-300">-{siteContent.registrationDiscountPercent || 5}%</strong> ({siteContent.registrationDiscountCode || 'BENVENUTO5'})
-                                </>
-                              ) : (
-                                <>
-                                  Registrati gratis per avere subito il <strong className="text-amber-300">-{siteContent.registrationDiscountPercent || 5}% di sconto</strong> ({siteContent.registrationDiscountCode || 'BENVENUTO5'})!
-                                </>
-                              )}
-                            </span>
-                          </div>
-                          {currentUser ? (
-                            currentUser.welcomeDiscountUsed ? (
-                              <span className="px-2 py-0.5 rounded-lg bg-neutral-800/80 text-neutral-400 text-[10px] font-mono">
-                                ✓ Sconto benvenuto già riscattato
-                              </span>
-                            ) : appliedVoucherCode !== (currentUser.welcomeDiscountCode || siteContent.registrationDiscountCode || 'BENVENUTO5') ? (
-                              <button
-                                type="button"
-                                onClick={() => handleApplyVoucher(currentUser.welcomeDiscountCode || siteContent.registrationDiscountCode || 'BENVENUTO5')}
-                                className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[10px] uppercase shrink-0 cursor-pointer"
-                              >
-                                Applica -{siteContent.registrationDiscountPercent || 5}%
-                              </button>
-                            ) : null
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => openAuthModal('Sessione & Sconto 5%')}
-                              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[10px] uppercase shrink-0 cursor-pointer"
-                            >
-                              Registrati (-5%)
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Voucher Input Row */}
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={voucherInput}
-                          onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
-                          placeholder="Es. BENVENUTO5 o VOUCHER..."
-                          className="flex-1 px-3 py-2 rounded-xl bg-[#111113] border border-white/10 focus:border-amber-400 text-xs font-mono text-white uppercase outline-none"
-                        />
-                        {appliedVoucherCode ? (
-                          <button
-                            type="button"
-                            onClick={handleRemoveVoucher}
-                            className="px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 text-xs font-mono font-bold flex items-center gap-1 cursor-pointer"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                            <span>Rimuovi</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleApplyVoucher()}
-                            className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-mono text-xs font-extrabold uppercase cursor-pointer"
-                          >
-                            Applica
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Quick active vouchers: public ones + personalized ones for current user only */}
-                      {(() => {
-                        const effectiveEmail = (email || currentUser?.email || '').trim().toLowerCase();
-                        const visibleVouchers = (siteContent.vouchers || []).filter((v) => {
-                          if (!v.active || v.isRegistrationVoucher || v.isRegistrationWelcome) return false;
-                          // If assigned to a specific email, only show if it matches effectiveEmail
-                          if (v.assignedToEmail) {
-                            if (!effectiveEmail || v.assignedToEmail.toLowerCase() !== effectiveEmail) return false;
-                          }
-                          // If single use per account, don't show if already redeemed
-                          if (v.singleUsePerAccount && effectiveEmail && (v.usedByEmails || []).some(e => e.toLowerCase() === effectiveEmail)) {
-                            return false;
-                          }
-                          return true;
-                        });
-
-                        if (visibleVouchers.length === 0) return null;
-
-                        return (
-                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                            <span className="text-[10px] font-mono text-neutral-500">Voucher attivi:</span>
-                            {visibleVouchers.map((v) => {
-                              const isPct = v.discountType === 'percentage' || v.discountType === 'percent';
-                              const isPersonal = Boolean(v.assignedToEmail);
-                              return (
-                                <button
-                                  key={v.id}
-                                  type="button"
-                                  onClick={() => handleApplyVoucher(v.code)}
-                                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition-colors cursor-pointer flex items-center gap-1 ${
-                                    appliedVoucherCode === v.code
-                                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold'
-                                      : isPersonal
-                                      ? 'bg-purple-950/60 text-purple-300 border-purple-500/40 hover:border-purple-400'
-                                      : 'bg-neutral-950 text-amber-300 border-neutral-800 hover:border-amber-500/40'
-                                  }`}
-                                >
-                                  <span>{v.code} ({isPct ? `-${v.discountValue}%` : `-${v.discountValue}€`})</span>
-                                  {isPersonal && (
-                                    <span className="text-[8px] uppercase tracking-wider px-1 rounded bg-purple-500/30 text-purple-200 font-bold">
-                                      Personale
-                                    </span>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        );
-                      })()}
-
-                      {voucherMessage && (
-                        <div className={`p-2 rounded-xl text-[11px] font-mono flex items-center gap-1.5 ${
-                          voucherMessage.isError
-                            ? 'bg-red-950/60 border border-red-500/30 text-red-300'
-                            : 'bg-emerald-950/60 border border-emerald-500/30 text-emerald-300'
-                        }`}>
-                          {voucherMessage.isError ? (
-                            <Info className="w-3.5 h-3.5 text-red-400 shrink-0" />
-                          ) : (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          )}
-                          <span>{voucherMessage.text}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Quote status (no upfront prices shown on selection page) */}
+                    {/* Quote status (no upfront prices or discount codes shown before Master sets quote) */}
                     <div className="pt-2 border-t border-neutral-800 space-y-2 text-xs font-mono">
                       <div className="flex justify-between text-neutral-400">
                         <span>Servizio selezionato:</span>

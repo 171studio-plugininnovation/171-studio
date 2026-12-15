@@ -51,7 +51,13 @@ export const ClientAccountPage: React.FC<ClientAccountPageProps> = ({ onNavigate
     downloadBookingCalendarIcs,
     openGoogleCalendarWeb,
     updateUserProfileName,
+    updateBookingQuote,
+    validateAndCalculateDiscount,
+    sendConfirmationEmailViaGmail,
   } = useStudio();
+
+  const [quoteVoucherMap, setQuoteVoucherMap] = useState<Record<string, string>>({});
+  const [quoteFeedbackMap, setQuoteFeedbackMap] = useState<Record<string, { text: string; isError?: boolean }>>({});
 
   const userCumulativeStats = getUserCumulativeDonations(currentUser?.email);
 
@@ -2280,7 +2286,12 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
                         {b.date} • {b.time}
                       </td>
                       <td className="p-3.5 text-neutral-300 whitespace-nowrap">
-                        {b.hours}h • <strong className="text-emerald-400">{b.estimatedPrice}€</strong>
+                        {b.hours}h •{' '}
+                        {b.estimatedPrice > 0 ? (
+                          <strong className="text-emerald-400">{b.estimatedPrice}€</strong>
+                        ) : (
+                          <span className="text-amber-400 text-[11px] font-mono">In attesa preventivo</span>
+                        )}
                       </td>
                       <td className="p-3.5 whitespace-nowrap">
                         <span
@@ -2341,6 +2352,149 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
                 </tbody>
               </table>
             </div>
+
+            {/* PREVENTIVI PRONTI NEL TUO ACCOUNT: CODICE SCONTO + CONFERMA + PAGAMENTO */}
+            {userBookings.some((b) => b.estimatedPrice > 0 && b.paymentStatus !== 'saldato') && (
+              <div className="mt-6 space-y-3">
+                <h3 className="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">
+                  Preventivi Pronti — Applica Codice Sconto &amp; Conferma sul Sito
+                </h3>
+                {userBookings
+                  .filter((b) => b.estimatedPrice > 0 && b.paymentStatus !== 'saldato')
+                  .map((b) => {
+                    const codeInput = (quoteVoucherMap[b.id] || '').trim().toUpperCase();
+                    const feedback = quoteFeedbackMap[b.id];
+                    const baseAmt = b.originalPrice && b.originalPrice > 0 ? b.originalPrice : b.estimatedPrice;
+                    const paypalUrl =
+                      b.paypalPaymentUrl ||
+                      getPayPalPaymentUrl(
+                        b.estimatedPrice,
+                        b.orderCode || b.id,
+                        siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL
+                      );
+
+                    return (
+                      <div
+                        key={`quote-action-${b.id}`}
+                        className="p-4 rounded-2xl bg-neutral-950/90 border border-amber-500/35 space-y-3"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <span className="text-xs font-mono text-amber-400 font-bold">
+                              #{b.orderCode} • {b.serviceTitle}
+                            </span>
+                            <p className="text-[11px] text-neutral-400 font-mono">
+                              {b.date} alle {b.time} ({b.hours}h)
+                            </p>
+                          </div>
+                          <div className="text-left sm:text-right font-mono">
+                            <span className="text-[10px] text-neutral-400 block uppercase">Preventivo Studio</span>
+                            <strong className="text-xl text-emerald-400 font-black">{b.estimatedPrice} €</strong>
+                            {b.discountCode && (
+                              <span className="text-[10px] text-emerald-300 block">
+                                Sconto {b.discountCode} applicato (-{b.discountAmount}€)
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Discount Code Input unlocked ONLY after Master sets the quote price */}
+                        {b.status !== 'confermata' && (
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-neutral-800/80">
+                            <input
+                              type="text"
+                              value={quoteVoucherMap[b.id] || ''}
+                              onChange={(e) =>
+                                setQuoteVoucherMap((prev) => ({
+                                  ...prev,
+                                  [b.id]: e.target.value.toUpperCase(),
+                                }))
+                              }
+                              placeholder="Codice Sconto (es. BENVENUTO5)"
+                              className="flex-1 px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 focus:border-amber-400 text-xs font-mono text-white uppercase outline-none"
+                            />
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!codeInput) return;
+                                const res = validateAndCalculateDiscount(
+                                  codeInput,
+                                  b.serviceId,
+                                  baseAmt,
+                                  currentUser?.email
+                                );
+                                if (!res.valid) {
+                                  setQuoteFeedbackMap((prev) => ({
+                                    ...prev,
+                                    [b.id]: { text: res.message || 'Codice non valido', isError: true },
+                                  }));
+                                  return;
+                                }
+                                await updateBookingQuote(b.id, res.finalPrice, {
+                                  discountCode: codeInput,
+                                  discountAmount: res.discountAmount,
+                                  originalPrice: baseAmt,
+                                });
+                                setQuoteFeedbackMap((prev) => ({
+                                  ...prev,
+                                  [b.id]: {
+                                    text: `Sconto ${codeInput} applicato! Nuovo totale: ${res.finalPrice}€`,
+                                  },
+                                }));
+                              }}
+                              className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-amber-300 text-xs font-mono font-bold uppercase cursor-pointer"
+                            >
+                              Applica Sconto
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await updateBookingQuote(b.id, b.estimatedPrice, { status: 'confermata' });
+                                await sendConfirmationEmailViaGmail(b.id);
+                                setQuoteFeedbackMap((prev) => ({
+                                  ...prev,
+                                  [b.id]: {
+                                    text: `Preventivo confermato! Email inviata con le modalità di pagamento.`,
+                                  },
+                                }));
+                              }}
+                              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-mono font-black uppercase cursor-pointer"
+                            >
+                              Conferma Preventivo
+                            </button>
+                          </div>
+                        )}
+
+                        {b.status === 'confermata' && (
+                          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
+                            <div className="text-emerald-300">
+                              <strong>✓ Preventivo Confermato</strong> — Email con modalità di pagamento inviata. Puoi saldare con PayPal oppure di persona in studio.
+                            </div>
+                            <a
+                              href={paypalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase shrink-0 text-center"
+                            >
+                              Paga {b.estimatedPrice}€ con PayPal
+                            </a>
+                          </div>
+                        )}
+
+                        {feedback && (
+                          <p
+                            className={`text-[11px] font-mono ${
+                              feedback.isError ? 'text-red-400' : 'text-emerald-400'
+                            }`}
+                          >
+                            {feedback.text}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
           </div>
         </div>
       )}

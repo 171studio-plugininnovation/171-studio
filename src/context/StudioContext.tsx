@@ -81,6 +81,16 @@ interface StudioContextType {
   }) => Promise<BookingRecord>;
   updateBookingStatus: (id: string, status: BookingRecord['status'], cancellationReason?: string) => Promise<void>;
   updateBookingPayment: (id: string, paymentStatus: BookingRecord['paymentStatus']) => void;
+  updateBookingQuote: (
+    id: string,
+    quotedPrice: number,
+    options?: {
+      status?: BookingRecord['status'];
+      discountCode?: string;
+      discountAmount?: number;
+      originalPrice?: number;
+    }
+  ) => Promise<void>;
   sendConfirmationEmail: (id: string) => Promise<boolean>;
   emailLogs: EmailLog[];
   lastSentEmail: EmailLog | null;
@@ -3406,6 +3416,42 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     } catch {}
   };
 
+  const updateBookingQuote = async (
+    id: string,
+    quotedPrice: number,
+    options?: {
+      status?: BookingRecord['status'];
+      discountCode?: string;
+      discountAmount?: number;
+      originalPrice?: number;
+    }
+  ) => {
+    const effectivePaypal = siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL;
+    const cleanPrice = Math.max(0, Math.round(quotedPrice * 100) / 100);
+    const target = bookings.find((b) => b.id === id);
+    const orderCode = target?.orderCode || id;
+    const newPaypalUrl = getPayPalPaymentUrl(cleanPrice, orderCode, effectivePaypal);
+
+    const patch: Partial<BookingRecord> = {
+      estimatedPrice: cleanPrice,
+      netPrice: cleanPrice,
+      paypalPaymentUrl: newPaypalUrl,
+      ...(options?.status ? { status: options.status } : {}),
+      ...(options?.discountCode !== undefined ? { discountCode: options.discountCode } : {}),
+      ...(options?.discountAmount !== undefined ? { discountAmount: options.discountAmount } : {}),
+      ...(options?.originalPrice !== undefined ? { originalPrice: options.originalPrice } : {}),
+    };
+
+    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
+    logActivity('CMS_EDIT', `Preventivo #${orderCode} aggiornato a ${cleanPrice}€`);
+
+    try {
+      await setDoc(doc(db, 'bookings', id), patch, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
+    }
+  };
+
   const sendConfirmationEmailViaGmail = async (
     bookingId: string
   ): Promise<{ success: boolean; messageId?: string; error?: string }> => {
@@ -4458,6 +4504,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
         createBooking,
         updateBookingStatus,
         updateBookingPayment,
+        updateBookingQuote,
         sendConfirmationEmail,
         emailLogs,
         lastSentEmail,

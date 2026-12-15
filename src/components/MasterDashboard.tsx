@@ -59,7 +59,7 @@ interface MasterDashboardProps {
 export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => {
   const { 
     siteContent, updateSiteContent, addPlugin, updatePlugin, deletePlugin,
-    bookings, updateBookingStatus, updateBookingPayment, sendConfirmationEmail,
+    bookings, updateBookingStatus, updateBookingPayment, updateBookingQuote, sendConfirmationEmail,
     activities, currentUser, emailLogs, isMaster,
     isGoogleCalendarConnected, isGmailConnected, connectGoogleCalendar, connectGmailAndCalendar,
     syncBookingToCalendar, sendConfirmationEmailViaGmail, sendReceiptEmailViaGmail,
@@ -250,6 +250,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
   const [directPaymentMethod, setDirectPaymentMethod] = useState<'contanti' | 'pos_carta' | 'bonifico' | 'paypal' | 'altro'>('contanti');
   const [directPaymentStatus, setDirectPaymentStatus] = useState<'saldato' | 'pagamento_in_studio' | 'in_attesa'>('saldato');
   const [directStatus, setDirectStatus] = useState<'confermata' | 'completata'>('completata');
+  const [quotePriceDrafts, setQuotePriceDrafts] = useState<Record<string, string>>({});
   const [directNotes, setDirectNotes] = useState('');
   const [customTagInput, setCustomTagInput] = useState('');
 
@@ -613,9 +614,16 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
   });
 
   const handleConfirmFromDesk = async (b: BookingRecord) => {
-    await updateBookingStatus(b.id, 'confermata');
-    openGmailWebCompose(b.id, 'confirmation');
-    setDeskActionNotice(`✅ Sessione #${b.orderCode} (${b.userName}) CONFERMATA! Aperta finestra Gmail Web con destinatario (${b.userEmail}), link PayPal (${b.estimatedPrice}€) e firma Igor Rozanov pre-compilati.`);
+    const rawDraft = quotePriceDrafts[b.id];
+    const parsedPrice = rawDraft !== undefined && rawDraft !== '' ? Number(rawDraft) : b.estimatedPrice;
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      setDeskActionNotice(`⚠️ Inserisci prima il prezzo del preventivo (€) per #${b.orderCode} prima di inviarlo al cliente.`);
+      setTimeout(() => setDeskActionNotice(null), 6000);
+      return;
+    }
+    await updateBookingQuote(b.id, parsedPrice, { originalPrice: parsedPrice });
+    await sendConfirmationEmailViaGmail(b.id);
+    setDeskActionNotice(`✅ Preventivo di ${parsedPrice}€ per #${b.orderCode} (${b.userName}) inviato nel suo Account sul sito e via email!`);
     setTimeout(() => setDeskActionNotice(null), 8000);
   };
 
@@ -3870,10 +3878,25 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                           <p><span className="text-neutral-500">Telefono:</span> <span className="text-neutral-200">{b.userPhone || 'Non specificato'}</span></p>
                         </div>
 
-                        <div className="pt-2 border-t border-neutral-900 flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="text-neutral-500">Tariffa Calcolata:</span>{' '}
-                            <strong className="text-emerald-400 font-bold text-base">{b.estimatedPrice} €</strong>
+                        <div className="pt-2 border-t border-neutral-900 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <span className="text-neutral-400">Prezzo Preventivo (€):</span>
+                            <input
+                              type="number"
+                              min="1"
+                              step="1"
+                              value={quotePriceDrafts[b.id] ?? (b.estimatedPrice > 0 ? String(b.estimatedPrice) : '')}
+                              onChange={(e) =>
+                                setQuotePriceDrafts((prev) => ({ ...prev, [b.id]: e.target.value }))
+                              }
+                              placeholder="Es. 60"
+                              className="w-24 px-2.5 py-1 rounded-lg bg-neutral-950 border border-amber-500/40 focus:border-amber-400 text-emerald-400 font-bold text-sm font-mono outline-none"
+                            />
+                            {b.estimatedPrice > 0 && (
+                              <span className="text-[11px] text-emerald-400 font-mono">
+                                (Inviato: {b.estimatedPrice}€)
+                              </span>
+                            )}
                           </div>
                           <span className="text-[11px] text-amber-400 font-mono">
                             Destinatario PayPal: {siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL}
@@ -3898,7 +3921,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                           title="Conferma la prenotazione, invia l'email con codice ordine e link PayPal, sincronizza su Google Calendar e sposta nello Storico"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                          <span>Conferma Disponibilità & Invia Email</span>
+                          <span>Invia Preventivo al Cliente</span>
                         </button>
 
                         <button
