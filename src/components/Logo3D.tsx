@@ -106,37 +106,41 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.45;
+    renderer.toneMappingExposure = 1.6;
     container.appendChild(renderer.domElement);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
 
-    // Warm gold key & rim lights + cool specular highlight for reflective black metal
-    const ambient = new THREE.AmbientLight(0x1f1a12, 1.1);
+    // Rich warm yellow/gold studio lighting for strong golden reflections on black metal
+    const ambient = new THREE.AmbientLight(0x3a2b0a, 1.5);
     scene.add(ambient);
 
-    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.8);
-    goldKeyLight.position.set(3.5, 4.2, 5.2);
+    const goldKeyLight = new THREE.DirectionalLight(0xffe066, 7.5);
+    goldKeyLight.position.set(3.2, 4.0, 5.4);
     scene.add(goldKeyLight);
 
-    const goldRimLight = new THREE.PointLight(0xf59e0b, 22, 16);
-    goldRimLight.position.set(-3.4, 1.5, 3.2);
-    scene.add(goldRimLight);
+    const goldSweepLight = new THREE.PointLight(0xffcf33, 38, 18);
+    goldSweepLight.position.set(-3.0, 1.6, 3.8);
+    scene.add(goldSweepLight);
 
-    const rimSpecularLight = new THREE.PointLight(0xffffff, 10, 14);
-    rimSpecularLight.position.set(2.8, -2.2, 3.5);
-    scene.add(rimSpecularLight);
+    const goldSideRimLight = new THREE.PointLight(0xfbbf24, 30, 16);
+    goldSideRimLight.position.set(3.4, -1.6, 3.0);
+    scene.add(goldSideRimLight);
 
-    // Glossy reflective BLACK metal material (matching 756ef125/d3e3d371)
+    const goldTopRimLight = new THREE.DirectionalLight(0xfde047, 4.5);
+    goldTopRimLight.position.set(-2.5, 4.5, 2.5);
+    scene.add(goldTopRimLight);
+
+    // Glossy reflective BLACK metal material catching rich yellow-gold reflections
     const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x0b0b0e),
+      color: new THREE.Color(0x0d0d11),
       metalness: 0.98,
-      roughness: 0.14,
+      roughness: 0.16,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 2.3,
+      clearcoatRoughness: 0.05,
+      envMapIntensity: 2.4,
       reflectivity: 1.0,
     });
 
@@ -270,8 +274,12 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         rootGroup.rotation.y = t * spinSpeed;
       }
 
-      goldRimLight.position.x = Math.sin(t * 0.9) * 3.4 + pointerOffsetRef.current.x * 1.2;
-      goldRimLight.position.z = Math.cos(t * 0.9) * 2.8;
+      goldSweepLight.position.x = Math.sin(t * 0.9) * 3.4 + pointerOffsetRef.current.x * 1.8;
+      goldSweepLight.position.y = Math.cos(t * 0.7) * 1.4 - pointerOffsetRef.current.y * 1.1;
+      goldSweepLight.position.z = 3.6;
+
+      goldSideRimLight.position.x = Math.cos(t * 0.65) * 3.2 - pointerOffsetRef.current.x * 1.2;
+      goldSideRimLight.position.z = 3.0;
 
       renderer.render(scene, camera);
     };
