@@ -10,12 +10,14 @@ interface NavbarProps {
   onNavigate: (page: PageId, pluginId?: string | null) => void;
   onOpenMasterDashboard?: () => void;
   selectedPluginId?: string | null;
+  autoPlaySpotify?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ 
   currentPage, 
   onNavigate,
-  onOpenMasterDashboard 
+  onOpenMasterDashboard,
+  autoPlaySpotify = false,
 }) => {
   const { currentUser, isMaster, logout, openAuthModal, siteContent, visitorCount, liveOnlineCount } = useStudio();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -234,7 +236,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
 
             <div className="hidden lg:block">
-              <AudioVisualizer interactive={true} instanceId="desktop-navbar" />
+              <AudioVisualizer interactive={true} instanceId="desktop-navbar" autoPlay={autoPlaySpotify} />
             </div>
 
             <button

@@ -35,9 +35,11 @@ const RouteFallback = () => (
 
 function MainApp() {
   const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [hasEnteredSite, setHasEnteredSite] = useState(false);
   const [selectedPluginId, setSelectedPluginId] = useState<string | null>(null);
   const [isMasterDashboardOpen, setIsMasterDashboardOpen] = useState(false);
   const { isMaster } = useStudio();
+  const showShellChrome = currentPage !== 'home' || hasEnteredSite;
 
   // Dynamic SEO document.title per active view
   useEffect(() => {
@@ -133,7 +135,13 @@ function MainApp() {
 
     switch (currentPage) {
       case 'home':
-        return <HeroHome onNavigate={navigateTo} />;
+        return (
+          <HeroHome
+            onNavigate={navigateTo}
+            hasEntered={hasEnteredSite}
+            onEnterSite={() => setHasEnteredSite(true)}
+          />
+        );
       case 'the-god-cypher':
         return <TheGodCypherPage onNavigate={navigateTo} />;
       case 'prenota-sessione':
@@ -170,23 +178,26 @@ function MainApp() {
       {/* Persistent Background Layer using user's image */}
       <BackgroundLayer currentPage={currentPage} />
 
-      {/* Main Top Header & Navigation */}
-      <Navbar 
-        currentPage={currentPage} 
-        onNavigate={navigateTo}
-        onOpenMasterDashboard={openMasterDashboard}
-        selectedPluginId={selectedPluginId}
-      />
+      {/* Main Top Header & Navigation (hidden on initial landing gate) */}
+      {showShellChrome && (
+        <Navbar 
+          currentPage={currentPage} 
+          onNavigate={navigateTo}
+          onOpenMasterDashboard={openMasterDashboard}
+          selectedPluginId={selectedPluginId}
+          autoPlaySpotify={hasEnteredSite && currentPage === 'home'}
+        />
+      )}
 
       {/* Dynamic Page Views or Master Dashboard with On-Demand Lazy Loading */}
-      <main className="flex-1 flex flex-col pb-12">
+      <main className={`flex-1 flex flex-col ${showShellChrome ? 'pb-12' : ''}`}>
         <Suspense fallback={<RouteFallback />}>
           {renderActivePage()}
         </Suspense>
       </main>
 
-      {/* Footer */}
-      {!isMasterDashboardOpen && (
+      {/* Footer (hidden on initial landing gate) */}
+      {showShellChrome && !isMasterDashboardOpen && (
         <Footer currentPage={currentPage} onNavigate={navigateTo} />
       )}
 

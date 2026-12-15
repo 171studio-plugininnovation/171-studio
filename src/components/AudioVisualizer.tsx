@@ -8,6 +8,7 @@ import { useStudio } from '../context/StudioContext';
 interface AudioVisualizerProps {
   interactive?: boolean;
   instanceId?: string;
+  autoPlay?: boolean;
 }
 
 declare global {
@@ -20,7 +21,8 @@ declare global {
 
 export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ 
   interactive = true,
-  instanceId = 'navbar'
+  instanceId = 'navbar',
+  autoPlay = false,
 }) => {
   const { siteContent, isMaster } = useStudio();
   
@@ -34,7 +36,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
   const [meterBars, setMeterBars] = useState<number[]>([12, 10, 14, 8, 11, 13, 9, 12, 10, 14, 8, 11, 13, 9, 10, 12]);
 
   const embedControllerRef = useRef<any>(null);
-  const pendingPlayRef = useRef<boolean>(false);
+  const pendingPlayRef = useRef<boolean>(autoPlay);
 
   const rawSpotifyId = siteContent.spotifyPlaylistId || '2nLiKk1RIeFhbMabi9iQ34';
 
@@ -98,10 +100,12 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
             }
           });
 
-          // If user clicked Play before Spotify was loaded, trigger it now
+          // If user clicked Play before Spotify was loaded (or autoPlay is enabled), trigger it now
           if (pendingPlayRef.current) {
             try {
               EmbedController.play();
+              isPlayingRef.current = true;
+              setIsPlaying(true);
             } catch (err) {
               console.warn('Spotify play queue execution error:', err);
             }
@@ -143,6 +147,28 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
       isMounted = false;
     };
   }, [spotifyUri, instanceId]);
+
+  // Browser autoplay policy fallback: if autoPlay is requested, also resume on first user interaction
+  useEffect(() => {
+    if (!autoPlay) return;
+    const handleFirstGesture = () => {
+      if (embedControllerRef.current && !isPlayingRef.current) {
+        try {
+          embedControllerRef.current.play();
+          isPlayingRef.current = true;
+          setIsPlaying(true);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, [autoPlay]);
 
   // Dynamic Studio VU Meter Animation: only runs interval while actively playing (0 idle CPU/re-renders)
   useEffect(() => {

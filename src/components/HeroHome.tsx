@@ -16,11 +16,14 @@ import {
 import { PageId } from '../types';
 import { useStudio } from '../context/StudioContext';
 import { StudioLogoLockup } from './StudioLogoLockup';
+import { AudioVisualizer } from './AudioVisualizer';
 import { getAssetUrl } from '../utils/assetPath';
 import { MixBeforeAfterSection } from './MixBeforeAfterSection';
 
 interface HeroHomeProps {
   onNavigate: (page: PageId, pluginId?: string | null) => void;
+  hasEntered?: boolean;
+  onEnterSite?: () => void;
 }
 
 const STUDIO_PHOTOS = [
@@ -61,7 +64,11 @@ const STUDIO_PHOTOS = [
   },
 ];
 
-export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
+export const HeroHome: React.FC<HeroHomeProps> = ({
+  onNavigate,
+  hasEntered: controlledHasEntered,
+  onEnterSite,
+}) => {
   const {
     siteContent,
     updateSiteContent,
@@ -71,7 +78,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
   } = useStudio();
 
   // Only show the landing gate initially; clicking "Entra nel Sito" plays the cinematic portal transition
-  const [hasEntered, setHasEntered] = useState(false);
+  const [internalHasEntered, setInternalHasEntered] = useState(false);
+  const hasEntered = controlledHasEntered ?? internalHasEntered;
   const [isEntering, setIsEntering] = useState(false);
   const [isBookingTransition, setIsBookingTransition] = useState(false);
 
@@ -82,7 +90,11 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
   const handleEnterSite = () => {
     setIsEntering(true);
     window.setTimeout(() => {
-      setHasEntered(true);
+      if (onEnterSite) {
+        onEnterSite();
+      } else {
+        setInternalHasEntered(true);
+      }
       setIsEntering(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 650);
@@ -170,7 +182,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
             animate={isEntering ? { opacity: 0, scale: 1.18, filter: 'blur(8px)' } : { opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.15 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative min-h-[100svh] w-full flex flex-col items-center justify-between pt-24 pb-10 px-4 sm:px-8 overflow-hidden"
+            className="relative min-h-[100svh] w-full flex flex-col items-center justify-between pt-8 pb-8 px-4 sm:px-8 overflow-hidden"
             aria-label="Ingresso 171 Studio"
           >
             {/* Subtle ambient studio grid (no duplicate photos) */}
@@ -237,9 +249,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
               </button>
             </div>
 
-            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-600">
-              RECORDING • MIX &amp; MASTER • MESSINA
-            </span>
+            <div className="relative z-10 flex flex-col items-center gap-3">
+              <AudioVisualizer interactive={true} instanceId="landing-spotify" autoPlay={true} />
+              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-600">
+                RECORDING • MIX &amp; MASTER • MESSINA
+              </span>
+            </div>
           </motion.section>
         ) : (
           /* ================================================================= */
