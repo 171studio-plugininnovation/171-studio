@@ -39,8 +39,10 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
     12, 10, 14, 8, 11, 13, 9, 12, 10, 14, 8, 11, 13, 9, 10, 12,
   ]);
 
+  const didTriggerAutoPlayRef = React.useRef(false);
   useEffect(() => {
-    if (autoPlay) {
+    if (autoPlay && !didTriggerAutoPlayRef.current) {
+      didTriggerAutoPlayRef.current = true;
       ensurePlaying();
     }
   }, [autoPlay, ensurePlaying]);

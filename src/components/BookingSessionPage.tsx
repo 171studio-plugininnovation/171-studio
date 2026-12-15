@@ -84,6 +84,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
   };
   
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [quoteGenerated, setQuoteGenerated] = useState(false);
   const [submittedBooking, setSubmittedBooking] = useState<BookingRecord | null>(null);
   const [copiedPayment, setCopiedPayment] = useState(false);
   const [showEmailPreview, setShowEmailPreview] = useState(false);
@@ -249,19 +250,13 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     e.preventDefault();
     setFormError('');
 
-    if (!currentUser) {
-      setFormError('Per inviare la richiesta di preventivo gratuita devi prima registrarti o accedere al sito.');
-      openAuthModal('Richiesta Preventivo 171 Studio');
-      return;
-    }
-
     if (!nome.trim() || !email.trim() || !telefono.trim() || !dataPreferita || !oraPreferita) {
       setFormError('Compila tutti i campi obbligatori contrassegnati con * (Nome, Email, Telefono) e seleziona data e orario.');
       return;
     }
 
     if (isDisposableOrSpamEmail(email.trim())) {
-      setFormError('L\'indirizzo email inserito appartiene a un dominio temporaneo o non è valido. Per favore inserisci una tua email reale (es. Gmail, Outlook, iCloud) per garantire la ricezione della ricevuta e della conferma di sessione.');
+      setFormError('L\'indirizzo email inserito appartiene a un dominio temporaneo o non è valido. Per favore inserisci una tua email reale (es. Gmail, Outlook, iCloud) per garantire la ricezione del preventivo.');
       return;
     }
 
@@ -270,18 +265,37 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
       return;
     }
 
+    setQuoteGenerated(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleConfirmQuote = async () => {
+    setFormError('');
+
+    if (!currentUser) {
+      setFormError('Per confermare il preventivo devi prima creare il tuo account o accedere al sito.');
+      openAuthModal('Conferma Preventivo 171 Studio');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
+      const paypalTarget = siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL;
+      const paypalLink = getPayPalPaymentUrl(finalPriceToPay, '171-SESSION', paypalTarget);
       const personalizedSummary = [
-        `Ciao ${nome.trim()}, ecco il riepilogo personalizzato della tua richiesta di preventivo gratuita presso 171 Studio:`,
+        `Ciao ${nome.trim()}, grazie per aver confermato il tuo preventivo presso 171 Studio Messina!`,
         `• Servizio: ${currentServiceObj.title}`,
         `• Data & Orario: ${dataPreferita} dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})`,
         `• Microfono selezionato: ${selectedMicObj.name}`,
-        `• Stima indicativa: ${finalPriceToPay} €${discountCalculation.valid ? ` (con codice ${appliedVoucherCode})` : ''}`,
+        `• Totale Preventivo Confermato: ${finalPriceToPay} €${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}`,
         note.trim() ? `• Note artista: ${note.trim()}` : null,
+        '',
+        'MODALITÀ DI PAGAMENTO DISPONIBILI:',
+        `1) PayPal anticipato: ${paypalTarget} (${paypalLink})`,
+        '2) Di persona in studio: Contanti, POS o Bonifico istantaneo all\'arrivo.',
       ]
-        .filter(Boolean)
+        .filter((line) => line !== null)
         .join('\n');
 
       const created = await createBooking({
@@ -308,11 +322,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
       setSubmittedBooking(created);
       setIsSubmitted(true);
-      toast.success(`Richiesta di preventivo #${created.orderCode} inviata via email!`);
+      toast.success(`Preventivo #${created.orderCode} confermato! Email con modalità di pagamento inviata.`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: unknown) {
       const e = err as Error;
-      setFormError(e.message || 'Si è verificato un errore durante l\'invio della prenotazione.');
+      setFormError(e.message || 'Si è verificato un errore durante la conferma del preventivo.');
     } finally {
       setIsSubmitting(false);
     }
@@ -601,7 +615,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <div className="text-amber-400 font-bold mb-2 pb-2 border-b border-white/10">
                     Oggetto: [171 STUDIO] Preventivo Gratuito #{submittedBooking?.orderCode} — {currentServiceObj.title}
                   </div>
-                  {`Ciao ${nome},\n\nGrazie per averci contattato! Ecco il riepilogo personalizzato della tua richiesta di preventivo gratuita presso 171 Studio Messina:\n\nCODICE RICHIESTA: #${submittedBooking?.orderCode}\nSERVIZIO SCELTO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nMICROFONO: ${selectedMicObj.name}\nSTIMA INDICATIVA: ${submittedBooking?.estimatedPrice || estimate.total} €${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}${note.trim() ? `\nNOTE ARTISTA: ${note.trim()}` : ''}\n\nLa richiesta è gratuita e senza impegno: il nostro team verificherà lo slot scelto e ti confermerà tutti i dettagli direttamente via email o WhatsApp.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia`}
+                  {`Ciao ${nome},\n\nGrazie per aver confermato la tua richiesta presso 171 Studio Messina!\n\nCODICE RICHIESTA: #${submittedBooking?.orderCode}\nSERVIZIO SCELTO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nMICROFONO: ${selectedMicObj.name}\nPREVENTIVO CONFERMATO: ${submittedBooking?.estimatedPrice || estimate.total} €${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}${note.trim() ? `\nNOTE ARTISTA: ${note.trim()}` : ''}\n\nMODALITÀ DI PAGAMENTO:\n• PayPal: ${siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL}\n• Di persona in studio: Contanti, POS o Bonifico istantaneo all'arrivo.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia`}
                 </div>
               )}
             </div>
@@ -609,7 +623,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={resetForm}
+                onClick={() => {
+                  setQuoteGenerated(false);
+                  resetForm();
+                }}
                 className="px-5 py-2.5 rounded-xl bg-[#0A0A0B] hover:bg-white/[0.04] border border-white/10 text-xs font-semibold uppercase tracking-wider text-neutral-200 flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -629,6 +646,102 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               >
                 Torna alla Frontpage
               </button>
+            </div>
+          </div>
+        ) : quoteGenerated ? (
+          /* Step 2: Automatic Personalized Quote Preview + Account-Required "Conferma" */
+          <div className="p-8 sm:p-10 rounded-2xl bg-[#111113] border border-amber-500/35 max-w-3xl mx-auto shadow-2xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div>
+                <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 block mb-1">
+                  PREVENTIVO AUTOMATICO PERSONALIZZATO
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-heading font-black text-white">
+                  Il Tuo Preventivo 171 Studio
+                </h2>
+              </div>
+              <div className="text-left sm:text-right">
+                <span className="text-[10px] font-mono uppercase text-neutral-400 block">Totale Preventivo</span>
+                <span className="text-3xl font-heading font-black text-amber-400">{finalPriceToPay} €</span>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-2.5 text-xs font-mono">
+              <div className="flex justify-between">
+                <span className="text-neutral-400">Artista:</span>
+                <span className="text-white font-semibold">{nome} ({email})</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-400">Servizio:</span>
+                <span className="text-white font-semibold">{currentServiceObj.title}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-400">Data &amp; Orario:</span>
+                <span className="text-white font-semibold">
+                  {dataPreferita} • {oraPreferita} - {calculatedEndTime} ({formatDurationLabel(effectiveHours)})
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-neutral-400">Microfono:</span>
+                <span className="text-emerald-400 font-semibold">{selectedMicObj.name}</span>
+              </div>
+              {discountCalculation.valid && discountCalculation.discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-400">
+                  <span>Sconto ({appliedVoucherCode}):</span>
+                  <span className="font-bold">-{discountCalculation.discountAmount} €</span>
+                </div>
+              )}
+              {note.trim() && (
+                <div className="pt-2 border-t border-white/10 text-neutral-300 italic">
+                  Note: {note.trim()}
+                </div>
+              )}
+            </div>
+
+            {!currentUser && (
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-neutral-200">
+                  <strong className="text-amber-400 block">Account richiesto per confermare</strong>
+                  <span className="text-neutral-400">
+                    Crea il tuo account gratuito o accedi per confermare il preventivo e ricevere l&apos;email con le modalità di pagamento.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('Conferma Preventivo 171 Studio')}
+                  className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-heading font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
+                >
+                  Accedi / Registrati
+                </button>
+              </div>
+            )}
+
+            {formError && (
+              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+                {formError}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setQuoteGenerated(false)}
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#0A0A0B] hover:bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-neutral-300 cursor-pointer transition-colors"
+              >
+                ← Modifica Scelte
+              </button>
+
+              <StudioButton
+                type="button"
+                variant="primary"
+                size="lg"
+                isLoading={isSubmitting}
+                onClick={handleConfirmQuote}
+                className="w-full sm:w-auto"
+              >
+                <span>{currentUser ? 'Conferma' : 'Accedi / Registrati per Confermare'}</span>
+                <CheckCircle2 className="w-4 h-4 ml-1" />
+              </StudioButton>
             </div>
           </div>
         ) : (
@@ -758,7 +871,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                                   )}
                                 </div>
                                 <span className="text-[11px] font-mono text-amber-400 font-bold block mb-1">
-                                  {srv.priceNote}
+                                  Preventivo su misura
                                 </span>
                                 <p className="text-[11px] text-neutral-400 leading-relaxed font-light">
                                   {srv.description}
@@ -786,7 +899,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           Barra a Selezione Ore & Minuti
                         </span>
                         <span className="text-[11px] text-neutral-400 font-light">
-                          Tariffa oraria {siteContent.hourlyRecordingPrice ?? 20}€/h (minimo 1 ora, regolabile a scatti di 30 minuti)
+                          Minimo 1 ora, regolabile a scatti di 30 minuti
                         </span>
                       </div>
                     </div>
@@ -795,7 +908,6 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs self-start sm:self-auto">
                       <Clock className="w-3.5 h-3.5 text-amber-400" />
                       <span>Durata: <strong className="text-white font-bold">{formatDurationLabel(hours)}</strong> ({Math.round(hours * 60)} min)</span>
-                      <span className="text-amber-400 font-bold">• {estimate.total} €</span>
                     </div>
                   </div>
 
@@ -1092,15 +1204,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       <Mic2 className="w-4 h-4" />
                       <span>Scegli il Tipo di Microfono per la Sessione</span>
                     </label>
-                    {selectedMicFee > 0 ? (
-                      <span className="inline-flex items-center text-[10px] font-mono text-amber-300 font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
-                        CAMBIO MICROFONO: +{selectedMicFee}€ A SESSIONE
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
-                        STANDARD DI SALA INCLUSO (0€)
-                      </span>
-                    )}
+                    <span className="inline-flex items-center text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                      MICROFONO INCLUSO NELLA SESSIONE
+                    </span>
                   </div>
                   
                   <div className="p-3 rounded-lg bg-[#111113] border border-white/10 text-[11px] text-neutral-300 font-light space-y-1">
@@ -1140,8 +1246,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           </p>
                           <div className="pt-2 border-t border-neutral-900 flex items-center justify-between gap-2 text-[9.5px]">
                             <div className="flex flex-col">
-                              <span className="text-neutral-500">Valore Hardware: <strong className="text-neutral-300">{mic.retailValue}</strong></span>
-                              <span className="text-[9px] text-amber-400/80">{mic.isStandard ? 'Incluso nella tariffa' : `+${mic.fee}€ a sessione`}</span>
+                              <span className="text-neutral-500">Capsula Studio: <strong className="text-neutral-300">Inclusa</strong></span>
+                              <span className="text-[9px] text-amber-400/80">Incluso nella richiesta</span>
                             </div>
 
                             <button
@@ -1188,18 +1294,15 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   />
                 </div>
 
-                {/* Mobile Preview Summary (Visible only on < lg screens) */}
+                {/* Mobile Preview Summary (Visible only on < lg screens, no prices shown before quote generation) */}
                 <div className="lg:hidden p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-between gap-3 text-xs font-mono">
                   <div>
                     <span className="text-[10px] text-neutral-400 block uppercase">
-                      Stima Indicativa Preventivo
+                      Preventivo Personalizzato
                     </span>
-                    <span className="text-base font-heading font-black text-amber-400">
-                      {finalPriceToPay.toFixed(2)} €
+                    <span className="text-sm font-heading font-black text-amber-400">
+                      Calcolato al prossimo passo
                     </span>
-                    {discountCalculation.valid && (
-                      <span className="text-[10px] text-emerald-400 block">Sconto applicato!</span>
-                    )}
                   </div>
                   <div className="text-right text-[11px] text-neutral-300">
                     <span className="block font-semibold text-white">{currentServiceObj.title}</span>
@@ -1207,26 +1310,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   </div>
                 </div>
 
-                {/* Mandatory Registration Gate Notice when logged out */}
-                {!currentUser && (
-                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="text-xs text-neutral-200">
-                      <strong className="text-amber-400 block">Registrazione obbligatoria per il preventivo</strong>
-                      <span className="text-neutral-400">
-                        Accedi o registrati gratuitamente al sito per inviare la tua richiesta personalizzata.
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('Richiesta Preventivo 171 Studio')}
-                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-heading font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
-                    >
-                      Accedi / Registrati
-                    </button>
-                  </div>
-                )}
-
-                {/* Submit Button */}
+                {/* Submit Button: generates automatic personalized quote on-site */}
                 <StudioButton
                   type="submit"
                   variant="primary"
@@ -1234,11 +1318,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   isLoading={isSubmitting}
                   className="w-full mt-2"
                 >
-                  <span>
-                    {currentUser
-                      ? 'Invia Richiesta di Preventivo Gratuita'
-                      : 'Registrati / Accedi per Inviare il Preventivo'}
-                  </span>
+                  <span>Genera Preventivo Automatico</span>
                   <Send className="w-4 h-4 ml-1" />
                 </StudioButton>
 
@@ -1459,52 +1539,29 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       )}
                     </div>
 
-                    {/* Price calculation */}
+                    {/* Quote status (no upfront prices shown on selection page) */}
                     <div className="pt-2 border-t border-neutral-800 space-y-2 text-xs font-mono">
                       <div className="flex justify-between text-neutral-400">
-                        <span>Servizio ({currentServiceObj.title}):</span>
-                        <span className="text-white font-bold">{estimate.total} €</span>
+                        <span>Servizio selezionato:</span>
+                        <span className="text-white font-bold">{currentServiceObj.title}</span>
                       </div>
                       <div className="flex justify-between text-neutral-400">
-                        <span>Microfono ({selectedMicObj.name}):</span>
-                        <span className={selectedMicFee > 0 ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>
-                          {selectedMicFee > 0 ? `+${selectedMicFee} € (Boutique)` : 'Incluso a 0 € (Standard)'}
-                        </span>
+                        <span>Microfono:</span>
+                        <span className="text-emerald-400 font-bold">{selectedMicObj.name}</span>
                       </div>
-                      {discountCalculation.valid && discountCalculation.discountAmount > 0 && (
+                      {discountCalculation.valid && (
                         <div className="flex justify-between text-emerald-400">
-                          <span>Sconto Coupon ({appliedVoucherCode}):</span>
-                          <span className="font-bold">-{discountCalculation.discountAmount} €</span>
+                          <span>Codice Promo ({appliedVoucherCode}):</span>
+                          <span className="font-bold">Attivo</span>
                         </div>
                       )}
                       <div className="pt-2 border-t border-neutral-800/80 flex justify-between items-baseline">
                         <span className="text-xs uppercase text-neutral-300 font-bold">
-                          Stima Indicativa:
+                          Preventivo:
                         </span>
-                        <div className="text-right">
-                          {discountCalculation.valid && discountCalculation.discountAmount > 0 ? (
-                            <div>
-                              <span className="text-xs text-neutral-500 line-through mr-2">
-                                {subtotalWithMic} €
-                              </span>
-                              <span className="text-2xl font-black text-emerald-400 font-heading">
-                                {finalPriceToPay} €
-                              </span>
-                              <p className="text-[10px] text-emerald-400 font-mono font-bold">
-                                Risparmi {discountCalculation.discountAmount} € con {appliedVoucherCode}
-                              </p>
-                            </div>
-                          ) : (
-                            <div>
-                              <span className="text-2xl font-black text-amber-400 font-heading">
-                                {finalPriceToPay} €
-                              </span>
-                              <p className="text-[10px] text-neutral-400 font-mono">
-                                {estimate.explanation}{selectedMicFee > 0 ? ` + ${selectedMicFee}€ microfono ${selectedMicObj.name}` : ' (Microfono standard incluso)'}
-                              </p>
-                            </div>
-                          )}
-                        </div>
+                        <span className="text-sm font-heading font-bold text-amber-400">
+                          Automatico su misura
+                        </span>
                       </div>
                     </div>
 
@@ -1517,81 +1574,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </p>
                     <p className="flex items-center gap-1.5 text-neutral-300">
                       <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>Testo personalizzato inviato automaticamente alla tua email.</span>
+                      <span>Confermi sul sito con il tuo account e ricevi l&apos;email con i metodi di pagamento.</span>
                     </p>
                   </div>
-                </div>
-
-                {/* Complete Studio Transparent Price List */}
-                <div className="p-6 rounded-2xl bg-[#111113] border border-white/10">
-                  <span className="text-[10px] font-mono tracking-widest uppercase text-amber-400 block mb-1">
-                    LISTINO TRASPARENTE 171 STUDIO
-                  </span>
-                  <h4 className="font-heading font-bold text-base text-white mb-3">
-                    Tutti i Prezzi & Pacchetti
-                  </h4>
-                  <ul className="text-xs font-mono space-y-2 text-neutral-300">
-                    <li className="flex justify-between border-b border-white/10 pb-1.5">
-                      <span>Registrazione Vocale / Strumentale:</span>
-                      <strong className="text-amber-400">{siteContent.hourlyRecordingPrice ?? 20}€ / ora</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-neutral-400 text-[11px]">
-                      <span>Setup di Studio (Apollo Twin X Duo, Palmer, Kali LP-6 2nd Wave, Auratone 5C, PG-1):</span>
-                      <strong className="text-white">Fisso & Permanente (Incluso)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-emerald-400">
-                      <span>Microfono Standard di Sala (RØDE NT1-A):</span>
-                      <strong className="text-emerald-400">Incluso a 0€</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-blue-300">
-                      <span>Lewitt RAY (AURA Sensor • Vienna):</span>
-                      <strong className="text-emerald-400">Incluso a 0€</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-amber-300">
-                      <span>Pack 4 Ore Messina (Mezza Giornata):</span>
-                      <strong className="text-amber-400">90€ (22,50€/h)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-emerald-400">
-                      <span>Day-Slot 8 Ore Messina (Intera Giornata):</span>
-                      <strong className="text-emerald-400">150€ (18,75€/h)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5 text-indigo-300">
-                      <span>Pack Weekend 16 Ore (2 Giorni Intensivi):</span>
-                      <strong className="text-indigo-400">300€ (18,75€/h)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Mix &amp; Master in Studio (1h REC inclusa):</span>
-                      <strong className="text-amber-400">{siteContent.mixMasterPrice ?? 60}€ (+{siteContent.hourlyRecordingPrice ?? 20}€/h extra)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Solo Master Online:</span>
-                      <strong className="text-amber-400">{siteContent.soloMasterPrice ?? 30}€ fisso</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Solo Mix Online:</span>
-                      <strong className="text-amber-400">{siteContent.soloMixOnlinePrice ?? 45}€ fisso</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Brano Completo (Non Esclusivo, 1h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoNonEsclusivoPrice ?? 150}€ (+20€/h)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Brano Completo (Esclusivo Totale, 2h REC):</span>
-                      <strong className="text-amber-400">{siteContent.branoCompletoEsclusivoPrice ?? 250}€ (+25€/h)</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Produzione Beat / Base (Senza Esclusiva):</span>
-                      <strong className="text-amber-400">{siteContent.produzioneNonEsclusivaPrice ?? 50}€</strong>
-                    </li>
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
-                      <span>Produzione Beat / Base (Esclusiva Totale):</span>
-                      <strong className="text-amber-400">{siteContent.produzioneEsclusivaPrice ?? siteContent.beatProductionPrice ?? 250}€</strong>
-                    </li>
-                    <li className="flex justify-between pt-1 text-[11px] text-amber-400/90 font-sans">
-                      <span>🎓 Studenti UniMe / Giovani Artisti Messina:</span>
-                      <strong>Codice UNIME10 (-10%)</strong>
-                    </li>
-                  </ul>
                 </div>
 
               </div>

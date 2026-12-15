@@ -558,7 +558,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 Ora che hai sentito la differenza, sei pronto a prenotare la tua sessione?
               </h2>
               <p className="text-sm text-neutral-400 font-light max-w-xl mx-auto">
-                Registrazione da 20€/h, Mix &amp; Master da 60€ (con 1h REC inclusa), microfoni RØDE NT1-A e Lewitt RAY inclusi a 0€.
+                Registrazione vocale, Mix &amp; Master con 1h REC inclusa, microfoni RØDE NT1-A e Lewitt RAY inclusi e preventivo su misura gratuito.
               </p>
 
               <div className="pt-2 flex justify-center">

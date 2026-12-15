@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useStudio } from './StudioContext';
 
 declare global {
@@ -35,6 +35,7 @@ export const SpotifyPlayerProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const isPlayingRef = useRef(false);
   const userPausedRef = useRef(false);
+  const hasAutoStartedRef = useRef(false);
   const pendingPlayRef = useRef(true); // auto-start on landing unless user pauses
   const embedControllerRef = useRef<any>(null);
 
@@ -165,8 +166,9 @@ export const SpotifyPlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  const ensurePlaying = () => {
-    userPausedRef.current = false;
+  const ensurePlaying = useCallback(() => {
+    if (userPausedRef.current || hasAutoStartedRef.current) return;
+    hasAutoStartedRef.current = true;
     if (embedControllerRef.current) {
       if (!isPlayingRef.current) {
         try {
@@ -180,9 +182,9 @@ export const SpotifyPlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     } else {
       pendingPlayRef.current = true;
     }
-  };
+  }, []);
 
-  const togglePlay = () => {
+  const togglePlay = useCallback(() => {
     const nextState = !isPlayingRef.current;
     isPlayingRef.current = nextState;
     userPausedRef.current = !nextState;
@@ -209,7 +211,7 @@ export const SpotifyPlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     } else {
       pendingPlayRef.current = nextState;
     }
-  };
+  }, []);
 
   return (
     <SpotifyPlayerContext.Provider
