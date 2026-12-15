@@ -279,8 +279,9 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 {!siteContent.heroTagline ||
                 siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
                 siteContent.heroTagline.toLowerCase().includes('acusticamente trattat') ||
-                siteContent.heroTagline === 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.'
-                  ? 'Entra. Registra. Lascia il segno.'
+                siteContent.heroTagline === 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.' ||
+                siteContent.heroTagline === 'Entra. Registra. Lascia il segno.'
+                  ? "A MESSINA NON C'È NENTI."
                   : siteContent.heroTagline}
               </p>
 
