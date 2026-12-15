@@ -28,6 +28,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
   const {
     currentUser,
     openAuthModal,
+    login,
+    register,
+    loginWithGoogle,
     createBooking,
     bookings,
     siteContent,
@@ -85,6 +88,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
   
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [quoteGenerated, setQuoteGenerated] = useState(false);
+  const [checkoutAuthMode, setCheckoutAuthMode] = useState<'register' | 'login'>('register');
+  const [checkoutPassword, setCheckoutPassword] = useState('');
   const [submittedBooking, setSubmittedBooking] = useState<BookingRecord | null>(null);
   const [copiedPayment, setCopiedPayment] = useState(false);
   const [showEmailPreview, setShowEmailPreview] = useState(false);
@@ -271,16 +276,31 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
   const handleConfirmQuote = async () => {
     setFormError('');
-
-    if (!currentUser) {
-      setFormError('Per confermare il preventivo devi prima creare il tuo account o accedere al sito.');
-      openAuthModal('Conferma Preventivo 171 Studio');
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
+      // Inline e-commerce checkout auth: new clients register right here; logged-in clients proceed immediately
+      if (!currentUser) {
+        if (!checkoutPassword || checkoutPassword.length < 6) {
+          setFormError('Inserisci una password di almeno 6 caratteri per creare il tuo account o accedere.');
+          setIsSubmitting(false);
+          return;
+        }
+        const authOk =
+          checkoutAuthMode === 'register'
+            ? await register(email.trim(), nome.trim(), checkoutPassword)
+            : await login(email.trim(), nome.trim(), checkoutPassword);
+
+        if (!authOk) {
+          setFormError(
+            checkoutAuthMode === 'register'
+              ? 'Impossibile completare la registrazione. Se hai già un account, seleziona "Ho già un Account".'
+              : 'Credenziali non valide. Controlla email e password oppure crea un nuovo account.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
+      }
       const paypalTarget = siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL;
       const paypalLink = getPayPalPaymentUrl(finalPriceToPay, '171-SESSION', paypalTarget);
       const personalizedSummary = [
@@ -698,21 +718,93 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               )}
             </div>
 
-            {!currentUser && (
-              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {currentUser ? (
+              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
                 <div className="text-xs text-neutral-200">
-                  <strong className="text-amber-400 block">Account richiesto per confermare</strong>
-                  <span className="text-neutral-400">
-                    Crea il tuo account gratuito o accedi per confermare il preventivo e ricevere l&apos;email con le modalità di pagamento.
+                  <strong className="text-emerald-400 block">Account attivo e pronto per la conferma</strong>
+                  <span className="text-neutral-300 font-mono">
+                    {currentUser.name} • {currentUser.email}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('Conferma Preventivo 171 Studio')}
-                  className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-heading font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
-                >
-                  Accedi / Registrati
-                </button>
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+              </div>
+            ) : (
+              <div className="p-5 rounded-xl bg-[#0A0A0B] border border-amber-500/35 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+                  <div>
+                    <strong className="text-sm text-amber-400 font-heading block">
+                      {checkoutAuthMode === 'register'
+                        ? 'Nuovo Cliente? Crea il tuo Account al Checkout'
+                        : 'Accedi al tuo Account per Confermare'}
+                    </strong>
+                    <span className="text-[11px] text-neutral-400">
+                      Usa la tua email ({email}) e scegli una password per confermare e ricevere i metodi di pagamento.
+                    </span>
+                  </div>
+                  <div className="inline-flex p-1 rounded-lg bg-[#111113] border border-white/10 text-[11px] font-mono shrink-0 self-start">
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutAuthMode('register')}
+                      className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                        checkoutAuthMode === 'register'
+                          ? 'bg-amber-500 text-black font-bold'
+                          : 'text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      Nuovo Cliente
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCheckoutAuthMode('login')}
+                      className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                        checkoutAuthMode === 'login'
+                          ? 'bg-amber-500 text-black font-bold'
+                          : 'text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      Ho già un Account
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-neutral-400 mb-1">
+                      Email Account
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#111113] border border-white/10 text-xs text-white font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-neutral-400 mb-1">
+                      {checkoutAuthMode === 'register' ? 'Crea Password (min 6 caratteri)' : 'Password Account'}
+                    </label>
+                    <input
+                      type="password"
+                      value={checkoutPassword}
+                      onChange={(e) => setCheckoutPassword(e.target.value)}
+                      placeholder="••••••"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111113] border border-amber-500/40 focus:border-amber-400 text-xs text-white font-mono outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await loginWithGoogle();
+                      if (ok) toast.success('Accesso Google completato! Ora premi Conferma.');
+                    }}
+                    className="text-[11px] font-mono text-neutral-300 hover:text-amber-400 underline cursor-pointer"
+                  >
+                    Oppure accedi subito con Google →
+                  </button>
+                </div>
               </div>
             )}
 
@@ -739,7 +831,13 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 onClick={handleConfirmQuote}
                 className="w-full sm:w-auto"
               >
-                <span>{currentUser ? 'Conferma' : 'Accedi / Registrati per Confermare'}</span>
+                <span>
+                  {currentUser
+                    ? 'Conferma'
+                    : checkoutAuthMode === 'register'
+                    ? 'Crea Account & Conferma'
+                    : 'Accedi & Conferma'}
+                </span>
                 <CheckCircle2 className="w-4 h-4 ml-1" />
               </StudioButton>
             </div>
