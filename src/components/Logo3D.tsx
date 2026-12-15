@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import logo171Paths from '../data/logo171Paths.json';
 
 interface Logo3DProps {
@@ -109,9 +108,37 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     renderer.toneMappingExposure = 1.6;
     container.appendChild(renderer.domElement);
 
+    // Build pure black-and-gold studio environment (zero white light panels)
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x030304);
+
+    const addGoldPanel = (x: number, y: number, z: number, w: number, h: number, colorHex: number, intensity: number) => {
+      const panelGeo = new THREE.PlaneGeometry(w, h);
+      const panelMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(colorHex).multiplyScalar(intensity),
+        side: THREE.DoubleSide,
+      });
+      const panel = new THREE.Mesh(panelGeo, panelMat);
+      panel.position.set(x, y, z);
+      panel.lookAt(0, 0, 0);
+      envScene.add(panel);
+    };
+
+    addGoldPanel(4, 3, 4, 5, 3, 0xffd23f, 3.2);
+    addGoldPanel(-4, 2, 4, 4, 4, 0xf59e0b, 2.8);
+    addGoldPanel(0, -4, 3, 6, 2.5, 0xfbbf24, 2.2);
+    addGoldPanel(0, 5, -2, 6, 3, 0xfde047, 2.4);
+
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    const envTexture = pmremGenerator.fromScene(envScene, 0.04).texture;
     scene.environment = envTexture;
+
+    envScene.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        (obj as THREE.Mesh).geometry.dispose();
+        ((obj as THREE.Mesh).material as THREE.Material).dispose();
+      }
+    });
 
     // Rich warm yellow/gold studio lighting for strong golden reflections on black metal
     const ambient = new THREE.AmbientLight(0x3a2b0a, 1.5);
