@@ -386,73 +386,74 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
         </div>
 
         {/* ============================================================ */}
-        {/* BACK FACE: 171CARDS 2D LOGO + SPINNING 33-RPM VINYL BEHIND   */}
+        {/* BACK FACE: POKÉMON STYLE "AUDIOPACK" + FULL-BLEED VINYL + 2D 171 LOGO */}
         {/* ============================================================ */}
         <div
-          className="absolute inset-0 rounded-[18px] p-[7px] bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-700 overflow-hidden"
+          className="absolute inset-0 rounded-[18px] p-[8px] bg-gradient-to-br from-[#1e3a8a] via-[#172554] to-[#0f172a] overflow-hidden"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
           }}
         >
-          <div className="relative w-full h-full rounded-[13px] bg-[#060608] overflow-hidden flex flex-col items-center justify-between p-4">
-            {/* Spinning 33-RPM Vinyl Disc Behind (Frontpage Style) */}
+          <div className="relative w-full h-full rounded-[12px] bg-[#050507] overflow-hidden flex flex-col items-center justify-between py-4 px-3 border border-amber-400/40">
+            {/* Full-Bleed Spinning 33-RPM Vinyl Disc (covers all 4 corners like Home Page) */}
             <div
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[310px] h-[310px] rounded-full pointer-events-none opacity-85"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full pointer-events-none"
               style={{
                 backgroundImage: `
-                  radial-gradient(circle, rgba(245,158,11,0.35) 0%, rgba(245,158,11,0.12) 17%, transparent 18%),
-                  repeating-radial-gradient(circle, #0d0d10 0px, #0d0d10 2px, #1b1b22 3px, #09090c 4px)
+                  repeating-radial-gradient(circle, #0b0b0e 0px, #0b0b0e 2px, #1c1c24 3px, #070709 4px)
                 `,
-                boxShadow: 'inset 0 0 30px rgba(0,0,0,0.95), 0 0 28px rgba(245,158,11,0.22)',
                 animation: 'spin 18s linear infinite',
               }}
             >
-              {/* Vinyl Light Reflection Cones */}
+              {/* Vinyl Specular Light Cones */}
               <div
-                className="absolute inset-0 rounded-full opacity-35"
+                className="absolute inset-0 rounded-full opacity-40"
                 style={{
                   background:
-                    'conic-gradient(from 30deg, transparent 0deg, rgba(255,220,130,0.45) 35deg, transparent 70deg, transparent 180deg, rgba(255,220,130,0.4) 215deg, transparent 250deg)',
+                    'conic-gradient(from 25deg, transparent 0deg, rgba(255,215,120,0.42) 32deg, transparent 68deg, transparent 180deg, rgba(255,215,120,0.35) 212deg, transparent 248deg)',
                 }}
               />
             </div>
 
-            {/* Inner Gold Frame */}
-            <div className="absolute inset-2.5 rounded-xl border border-amber-400/35 pointer-events-none" />
+            {/* Subtle Inner Frame */}
+            <div className="absolute inset-2 rounded-lg border border-amber-400/25 pointer-events-none" />
 
-            {/* Top Back Micro-Header */}
-            <div className="relative z-10 w-full flex items-center justify-between text-[9px] font-mono text-amber-300/80 uppercase tracking-widest">
-              <span>171 STUDIO</span>
-              <Disc className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
-            </div>
-
-            {/* Center: Large Flat 2D 171 Logo + 171CARDS */}
-            <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto">
-              <div className="w-36 h-36 rounded-full bg-black/70 border border-amber-400/50 flex items-center justify-center p-4 shadow-[0_0_30px_rgba(245,158,11,0.35)]">
-                <img
-                  src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
-                  alt="171CARDS Logo 2D"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="mt-3 px-3.5 py-1 rounded-full bg-black/85 border border-amber-400/60 shadow-[0_0_16px_rgba(245,158,11,0.3)]">
-                <span className="font-heading font-black text-sm tracking-[0.28em] text-amber-400">
-                  171CARDS
-                </span>
-              </div>
-              <span className="mt-1.5 text-[9px] font-mono uppercase tracking-widest text-neutral-300">
-                {item.name}
+            {/* Top: AUDIOPACK (Pokémon Card Back Style) */}
+            <div className="relative z-10 w-full text-center select-none">
+              <span
+                className="font-heading font-black text-[28px] tracking-[0.08em] text-amber-400 inline-block leading-none"
+                style={{
+                  WebkitTextStroke: '2px #1d4ed8',
+                  textShadow: '0 4px 12px rgba(0,0,0,0.95), 0 0 18px rgba(245,158,11,0.55)',
+                }}
+              >
+                AUDIOPACK
               </span>
             </div>
 
-            {/* Bottom Back Flip Prompt */}
-            <div className="relative z-10 w-full flex items-center justify-between text-[9px] font-mono text-neutral-300 border-t border-amber-400/20 pt-2">
-              <span className="text-amber-300 font-bold">OVR {ovrScore}</span>
-              <span className="flex items-center gap-1">
-                <RotateCw className="w-2.5 h-2.5 text-amber-400" />
-                <span>Fronte ↻</span>
+            {/* Center: 33-RPM Gold/Ivory Vinyl Label with Flat 2D Uploaded 171 Logo */}
+            <div className="relative z-10 flex items-center justify-center my-auto">
+              <div className="w-40 h-40 rounded-full bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 border-[3px] border-amber-500 flex items-center justify-center p-4 shadow-[0_0_32px_rgba(245,158,11,0.45),inset_0_0_16px_rgba(0,0,0,0.25)]">
+                <img
+                  src={getAssetUrl('/assets/gear-cards/logo-171-back.png')}
+                  alt="171 Studio Logo 2D"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            </div>
+
+            {/* Bottom: Upside-Down AUDIOPACK (Exact Pokémon Card Back Symmetry) */}
+            <div className="relative z-10 w-full text-center select-none rotate-180">
+              <span
+                className="font-heading font-black text-[28px] tracking-[0.08em] text-amber-400 inline-block leading-none"
+                style={{
+                  WebkitTextStroke: '2px #1d4ed8',
+                  textShadow: '0 4px 12px rgba(0,0,0,0.95), 0 0 18px rgba(245,158,11,0.55)',
+                }}
+              >
+                AUDIOPACK
               </span>
             </div>
           </div>
