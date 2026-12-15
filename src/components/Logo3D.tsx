@@ -143,81 +143,96 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // 1. Extruded 171 emblem in glossy reflective black metal
-    const emblemScale = 1.02;
-    const emblemOffsetY = 0.22;
-    const targetWorldDepth = 0.21;
+    const buildLogoAssembly = () => {
+      const assembly = new THREE.Group();
 
-    const emblemGroup = new THREE.Group();
-    const emblemDepth = targetWorldDepth / emblemScale;
-    const emblemExtrudeSettings: THREE.ExtrudeGeometryOptions = {
-      depth: emblemDepth,
-      bevelEnabled: true,
-      bevelSegments: 4,
-      steps: 1,
-      bevelSize: 0.018,
-      bevelThickness: 0.022,
+      // 1. Extruded 171 emblem in glossy reflective black metal
+      const emblemScale = 1.02;
+      const emblemOffsetY = 0.22;
+      const targetWorldDepth = 0.21;
+
+      const emblemGroup = new THREE.Group();
+      const emblemDepth = targetWorldDepth / emblemScale;
+      const emblemExtrudeSettings: THREE.ExtrudeGeometryOptions = {
+        depth: emblemDepth,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.018,
+        bevelThickness: 0.022,
+      };
+
+      (logo171Paths as Pt[][]).forEach((pts) => {
+        if (pts.length < 3) return;
+        const shape = new THREE.Shape();
+        shape.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          shape.lineTo(pts[i][0], pts[i][1]);
+        }
+        shape.closePath();
+
+        const geo = new THREE.ExtrudeGeometry(shape, emblemExtrudeSettings);
+        geo.translate(0, 0, -emblemDepth / 2);
+        const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
+        emblemGroup.add(mesh);
+      });
+
+      emblemGroup.position.set(0, emblemOffsetY, 0);
+      emblemGroup.scale.setScalar(emblemScale);
+      assembly.add(emblemGroup);
+
+      // 2. "STUDIO" in matching reflective black metal & exact same depth, cleanly separated
+      const studioScale = 0.27;
+      const studioOffsetX = 0.13;
+      const studioOffsetY = -0.82;
+      const studioDepth = targetWorldDepth / studioScale;
+
+      const studioGroup = new THREE.Group();
+      const letters = [
+        { ch: 'S', w: 0.95 },
+        { ch: 'T', w: 0.96 },
+        { ch: 'U', w: 0.94 },
+        { ch: 'D', w: 0.94 },
+        { ch: 'I', w: 0.40 },
+        { ch: 'O', w: 0.96 },
+      ];
+      const letterGap = 0.22;
+      const totalW = letters.reduce((acc, l) => acc + l.w, 0) + letterGap * (letters.length - 1);
+      let cursorX = -totalW / 2;
+
+      const textExtrudeSettings: THREE.ExtrudeGeometryOptions = {
+        depth: studioDepth,
+        bevelEnabled: true,
+        bevelSegments: 3,
+        steps: 1,
+        bevelSize: 0.018 / studioScale,
+        bevelThickness: 0.022 / studioScale,
+      };
+
+      letters.forEach(({ ch, w }) => {
+        const shape = createLetterShape(ch);
+        const geo = new THREE.ExtrudeGeometry(shape, textExtrudeSettings);
+        geo.translate(cursorX, 0, -studioDepth / 2);
+        const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
+        studioGroup.add(mesh);
+        cursorX += w + letterGap;
+      });
+
+      studioGroup.scale.setScalar(studioScale);
+      studioGroup.position.set(studioOffsetX, studioOffsetY, 0);
+      assembly.add(studioGroup);
+
+      return assembly;
     };
 
-    (logo171Paths as Pt[][]).forEach((pts) => {
-      if (pts.length < 3) return;
-      const shape = new THREE.Shape();
-      shape.moveTo(pts[0][0], pts[0][1]);
-      for (let i = 1; i < pts.length; i++) {
-        shape.lineTo(pts[i][0], pts[i][1]);
-      }
-      shape.closePath();
-
-      const geo = new THREE.ExtrudeGeometry(shape, emblemExtrudeSettings);
-      geo.translate(0, 0, -emblemDepth / 2);
-      const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
-      emblemGroup.add(mesh);
-    });
-
-    emblemGroup.position.set(0, emblemOffsetY, 0);
-    emblemGroup.scale.setScalar(emblemScale);
-    rootGroup.add(emblemGroup);
-
-    // 2. "STUDIO" in matching reflective black metal & exact same depth, cleanly separated
-    const studioScale = 0.27;
-    const studioOffsetX = 0.13;
-    const studioOffsetY = -0.82;
-    const studioDepth = targetWorldDepth / studioScale;
-
-    const studioGroup = new THREE.Group();
-    const letters = [
-      { ch: 'S', w: 0.95 },
-      { ch: 'T', w: 0.96 },
-      { ch: 'U', w: 0.94 },
-      { ch: 'D', w: 0.94 },
-      { ch: 'I', w: 0.40 },
-      { ch: 'O', w: 0.96 },
-    ];
-    const letterGap = 0.22;
-    const totalW = letters.reduce((acc, l) => acc + l.w, 0) + letterGap * (letters.length - 1);
-    let cursorX = -totalW / 2;
-
-    const textExtrudeSettings: THREE.ExtrudeGeometryOptions = {
-      depth: studioDepth,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      steps: 1,
-      bevelSize: 0.018 / studioScale,
-      bevelThickness: 0.022 / studioScale,
-    };
-
-    letters.forEach(({ ch, w }) => {
-      const shape = createLetterShape(ch);
-      const geo = new THREE.ExtrudeGeometry(shape, textExtrudeSettings);
-      geo.translate(cursorX, 0, -studioDepth / 2);
-      const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
-      studioGroup.add(mesh);
-      cursorX += w + letterGap;
-    });
-
-    studioGroup.scale.setScalar(studioScale);
-    studioGroup.position.set(studioOffsetX, studioOffsetY, 0);
-    rootGroup.add(studioGroup);
+    // Double-sided upright 3D assemblies: front (-90°..+90°) and back (+90°..+270°)
+    // so 171 STUDIO is ALWAYS upright and never mirrored backwards during 360° Y spin.
+    const frontAssembly = buildLogoAssembly();
+    const backAssembly = buildLogoAssembly();
+    backAssembly.rotation.y = Math.PI;
+    backAssembly.visible = false;
+    rootGroup.add(frontAssembly);
+    rootGroup.add(backAssembly);
 
     const handleResize = () => {
       if (!container) return;
@@ -237,7 +252,11 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      rootGroup.rotation.y = t * spinSpeed + pointerOffsetRef.current.x * 0.45;
+      const ry = t * spinSpeed + pointerOffsetRef.current.x * 0.45;
+      rootGroup.rotation.y = ry;
+      const showFront = Math.cos(ry) >= 0;
+      frontAssembly.visible = showFront;
+      backAssembly.visible = !showFront;
       rootGroup.position.y = Math.sin(t * 1.4) * 0.035;
       rootGroup.rotation.x = THREE.MathUtils.lerp(
         rootGroup.rotation.x,
