@@ -249,6 +249,12 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     e.preventDefault();
     setFormError('');
 
+    if (!currentUser) {
+      setFormError('Per inviare la richiesta di preventivo gratuita devi prima registrarti o accedere al sito.');
+      openAuthModal('Richiesta Preventivo 171 Studio');
+      return;
+    }
+
     if (!nome.trim() || !email.trim() || !telefono.trim() || !dataPreferita || !oraPreferita) {
       setFormError('Compila tutti i campi obbligatori contrassegnati con * (Nome, Email, Telefono) e seleziona data e orario.');
       return;
@@ -267,6 +273,17 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     setIsSubmitting(true);
 
     try {
+      const personalizedSummary = [
+        `Ciao ${nome.trim()}, ecco il riepilogo personalizzato della tua richiesta di preventivo gratuita presso 171 Studio:`,
+        `• Servizio: ${currentServiceObj.title}`,
+        `• Data & Orario: ${dataPreferita} dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})`,
+        `• Microfono selezionato: ${selectedMicObj.name}`,
+        `• Stima indicativa: ${finalPriceToPay} €${discountCalculation.valid ? ` (con codice ${appliedVoucherCode})` : ''}`,
+        note.trim() ? `• Note artista: ${note.trim()}` : null,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
       const created = await createBooking({
         userName: nome.trim(),
         userEmail: email.trim(),
@@ -278,20 +295,20 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         time: oraPreferita,
         endTime: calculatedEndTime,
         estimatedPrice: finalPriceToPay,
-        netPrice: vatBreakdown.netAmount,
-        vatRatePercent: vatBreakdown.vatRatePercent,
-        vatAmount: vatBreakdown.vatAmount,
+        netPrice: finalPriceToPay,
+        vatRatePercent: 0,
+        vatAmount: 0,
         originalPrice: subtotalWithMic,
         discountCode: discountCalculation.valid ? appliedVoucherCode : undefined,
         discountAmount: discountCalculation.valid ? discountCalculation.discountAmount : undefined,
         selectedMic: selectedMicObj.name,
         selectedMicFee,
-        notes: note.trim(),
+        notes: personalizedSummary,
       });
 
       setSubmittedBooking(created);
       setIsSubmitted(true);
-      toast.success(`Prenotazione #${created.orderCode} inviata con successo!`);
+      toast.success(`Richiesta di preventivo #${created.orderCode} inviata via email!`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: unknown) {
       const e = err as Error;
@@ -542,82 +559,30 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               )}
             </div>
 
-            {/* PAYPAL PAYMENT SECTION */}
-            <div className="w-full p-6 rounded-2xl bg-[#0A0A0B] border border-amber-400/40 text-left mb-8">
+            {/* FREE QUOTE CONFIRMATION SECTION */}
+            <div className="w-full p-6 rounded-2xl bg-[#0A0A0B] border border-emerald-500/35 text-left mb-8">
               <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                    <CreditCard className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                    <Mail className="w-4 h-4" />
                   </div>
                   <div>
                     <h3 className="font-heading font-bold text-base text-white">
-                      Saldo Anticipato con PayPal
+                      Richiesta di Preventivo Gratuita Inviata
                     </h3>
                     <p className="text-[11px] font-mono text-neutral-400">
-                      Possibilità di pagare la cifra stabilita prima di arrivare in studio
+                      Nessun pagamento richiesto online — Riepilogo personalizzato inviato via email
                     </p>
                   </div>
                 </div>
 
-                <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                  {submittedBooking?.estimatedPrice ?? finalPriceToPay} €
+                <span className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
+                  Stima {submittedBooking?.estimatedPrice ?? finalPriceToPay} €
                 </span>
               </div>
 
-              <p className="text-xs text-neutral-300 leading-relaxed font-light mb-4">
-                Come da indicazioni di 171 Studio, puoi procedere comodamente al saldo della cifra stabilita (<strong className="text-emerald-400 font-semibold">{submittedBooking?.estimatedPrice ?? finalPriceToPay} €</strong>) direttamente online tramite PayPal sul conto dello studio:
-              </p>
-
-              <div className="p-3.5 rounded-xl bg-neutral-950 border border-neutral-800 mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono">
-                <div>
-                  <span className="text-neutral-500 block text-[10px] uppercase">Conto PayPal Destinatario:</span>
-                  <span className="text-white font-bold text-sm">{siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL}</span>
-                </div>
-                <div className="text-neutral-400 text-[11px]">
-                  Causale: <span className="text-amber-300 font-bold">{submittedBooking?.orderCode}</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={
-                    submittedBooking?.paypalPaymentUrl ||
-                    getPayPalPaymentUrl(
-                      submittedBooking?.estimatedPrice ?? finalPriceToPay,
-                      submittedBooking?.orderCode || '171-SESSION',
-                      siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL
-                    )
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider font-mono flex items-center gap-2 transition-colors"
-                >
-                  <CreditCard className="w-4 h-4" />
-                  <span>Paga {submittedBooking?.estimatedPrice ?? finalPriceToPay} € con PayPal</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopyPaymentLink(submittedBooking?.paypalPaymentUrl || '')}
-                  className="px-4 py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-xs font-mono flex items-center gap-1.5 transition-all border border-neutral-700 cursor-pointer"
-                >
-                  {copiedPayment ? (
-                    <>
-                      <Check className="w-4 h-4 text-emerald-400" />
-                      <span className="text-emerald-400">Link Copiato!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4 text-neutral-400" />
-                      <span>Copia Link Pagamento</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <p className="text-[11px] text-neutral-400 font-mono mt-3 pt-3 border-t border-neutral-800/80">
-                • <em>Preferisci saldare di persona?</em> Nessun problema: puoi pagare comodamente all'arrivo in studio (contanti, POS o bonifico istantaneo).
+              <p className="text-xs text-neutral-300 leading-relaxed font-light">
+                Abbiamo inviato automaticamente alla tua email (<strong className="text-white">{email}</strong>) e allo studio il riepilogo personalizzato con tutte le opzioni selezionate. Ti risponderemo a breve per confermare disponibilità e dettagli della sessione.
               </p>
             </div>
 
@@ -628,15 +593,15 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 onClick={() => setShowEmailPreview(!showEmailPreview)}
                 className="text-xs font-mono text-neutral-400 hover:text-amber-400 flex items-center gap-1 transition-colors select-none cursor-pointer"
               >
-                <span>{showEmailPreview ? 'Nascondi' : 'Mostra'} copia del testo dell'email inviata alla tua casella</span>
+                <span>{showEmailPreview ? 'Nascondi' : 'Mostra'} copia del testo dell'email personalizzata inviata</span>
               </button>
 
               {showEmailPreview && (
                 <div className="mt-3 p-4 rounded-xl bg-[#0A0A0B] border border-white/10 text-neutral-300 text-xs font-mono whitespace-pre-wrap leading-relaxed animate-in fade-in duration-200">
                   <div className="text-amber-400 font-bold mb-2 pb-2 border-b border-white/10">
-                    Oggetto: [171 STUDIO] Richiesta Ricevuta - Codice Ordine #{submittedBooking?.orderCode}
+                    Oggetto: [171 STUDIO] Preventivo Gratuito #{submittedBooking?.orderCode} — {currentServiceObj.title}
                   </div>
-                  {`Gentile ${nome},\n\nGrazie della tua prenotazione! Il nostro staff sta verificando la disponibilità dello studio per la sessione richiesta.\n\nCODICE ORDINE: #${submittedBooking?.orderCode}\nSERVIZIO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nIMPORTO STIMATO: ${submittedBooking?.estimatedPrice || estimate.total} €\n\nUna volta che il Master confermerà la disponibilità dello studio dal pannello di controllo, riceverai un'ulteriore email ufficiale con la conferma definitiva dell'ordine, la firma di Igor Rozanov e il link per il saldo anticipato prima dell'arrivo in studio con PayPal.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia\nMittente Ufficiale: 171studiomessina@gmail.com`}
+                  {`Ciao ${nome},\n\nGrazie per averci contattato! Ecco il riepilogo personalizzato della tua richiesta di preventivo gratuita presso 171 Studio Messina:\n\nCODICE RICHIESTA: #${submittedBooking?.orderCode}\nSERVIZIO SCELTO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nMICROFONO: ${selectedMicObj.name}\nSTIMA INDICATIVA: ${submittedBooking?.estimatedPrice || estimate.total} €${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}${note.trim() ? `\nNOTE ARTISTA: ${note.trim()}` : ''}\n\nLa richiesta è gratuita e senza impegno: il nostro team verificherà lo slot scelto e ti confermerà tutti i dettagli direttamente via email o WhatsApp.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia`}
                 </div>
               )}
             </div>
@@ -1227,16 +1192,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 <div className="lg:hidden p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-between gap-3 text-xs font-mono">
                   <div>
                     <span className="text-[10px] text-neutral-400 block uppercase">
-                      Totale {vatBreakdown.vatEnabled ? `(IVA ${vatBreakdown.vatRatePercent}% incl.)` : '(Esente IVA)'}
+                      Stima Indicativa Preventivo
                     </span>
                     <span className="text-base font-heading font-black text-amber-400">
                       {finalPriceToPay.toFixed(2)} €
                     </span>
-                    {vatBreakdown.vatEnabled && (
-                      <span className="text-[10px] text-neutral-400 block">
-                        Imponibile {vatBreakdown.netAmount.toFixed(2)} € + IVA {vatBreakdown.vatAmount.toFixed(2)} €
-                      </span>
-                    )}
                     {discountCalculation.valid && (
                       <span className="text-[10px] text-emerald-400 block">Sconto applicato!</span>
                     )}
@@ -1247,6 +1207,25 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   </div>
                 </div>
 
+                {/* Mandatory Registration Gate Notice when logged out */}
+                {!currentUser && (
+                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-xs text-neutral-200">
+                      <strong className="text-amber-400 block">Registrazione obbligatoria per il preventivo</strong>
+                      <span className="text-neutral-400">
+                        Accedi o registrati gratuitamente al sito per inviare la tua richiesta personalizzata.
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal('Richiesta Preventivo 171 Studio')}
+                      className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-heading font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer transition-colors"
+                    >
+                      Accedi / Registrati
+                    </button>
+                  </div>
+                )}
+
                 {/* Submit Button */}
                 <StudioButton
                   type="submit"
@@ -1255,7 +1234,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   isLoading={isSubmitting}
                   className="w-full mt-2"
                 >
-                  <span>Conferma & Invia Richiesta di Prenotazione</span>
+                  <span>
+                    {currentUser
+                      ? 'Invia Richiesta di Preventivo Gratuita'
+                      : 'Registrati / Accedi per Inviare il Preventivo'}
+                  </span>
                   <Send className="w-4 h-4 ml-1" />
                 </StudioButton>
 
@@ -1494,26 +1477,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           <span className="font-bold">-{discountCalculation.discountAmount} €</span>
                         </div>
                       )}
-                      {vatBreakdown.vatEnabled ? (
-                        <>
-                          <div className="flex justify-between text-neutral-400 pt-1 border-t border-neutral-800/50">
-                            <span>Imponibile Netto:</span>
-                            <span className="text-neutral-200 font-semibold">{vatBreakdown.netAmount.toFixed(2)} €</span>
-                          </div>
-                          <div className="flex justify-between text-amber-300/90">
-                            <span>IVA ({vatBreakdown.vatRatePercent}%):</span>
-                            <span className="font-bold">+{vatBreakdown.vatAmount.toFixed(2)} €</span>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="flex justify-between text-neutral-400 pt-1 border-t border-neutral-800/50">
-                          <span>Regime Fiscale:</span>
-                          <span className="text-emerald-300">Esente IVA (0%)</span>
-                        </div>
-                      )}
                       <div className="pt-2 border-t border-neutral-800/80 flex justify-between items-baseline">
                         <span className="text-xs uppercase text-neutral-300 font-bold">
-                          {vatBreakdown.vatEnabled ? 'Totale (IVA Inclusa):' : 'Totale Stimato:'}
+                          Stima Indicativa:
                         </span>
                         <div className="text-right">
                           {discountCalculation.valid && discountCalculation.discountAmount > 0 ? (
@@ -1547,11 +1513,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <div className="text-[11px] text-neutral-400 space-y-1.5 font-light">
                     <p className="flex items-center gap-1.5 text-neutral-300">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <span>Nessun pagamento anticipato obbligatorio per inviare la richiesta.</span>
+                      <span>Richiesta di preventivo 100% gratuita e senza impegno.</span>
                     </p>
                     <p className="flex items-center gap-1.5 text-neutral-300">
-                      <DollarSign className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>{siteContent.bookingPaymentNotice || "Possibilità di saldo con PayPal oppure di persona all'arrivo in studio."}</span>
+                      <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>Testo personalizzato inviato automaticamente alla tua email.</span>
                     </p>
                   </div>
                 </div>
