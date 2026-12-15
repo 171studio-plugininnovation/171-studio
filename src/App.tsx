@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PageId } from './types';
 import { isValidPageId } from './utils/navigation';
 import { BackgroundLayer } from './components/BackgroundLayer';
@@ -25,11 +26,17 @@ const ClientAccountPage = lazy(() => import('./components/ClientAccountPage').th
 const TheGodCypherPage = lazy(() => import('./components/TheGodCypherPage').then(m => ({ default: m.TheGodCypherPage })));
 const MasterDashboard = lazy(() => import('./components/MasterDashboard').then(m => ({ default: m.MasterDashboard })));
 
+const Logo3D = lazy(() => import('./components/Logo3D').then(m => ({ default: m.Logo3D })));
+
 const RouteFallback = () => (
-  <div className="flex-1 flex items-center justify-center min-h-[50vh] p-8">
-    <div className="flex flex-col items-center gap-3 px-6 py-4 rounded-2xl bg-neutral-950/90 border border-amber-500/30 shadow-2xl backdrop-blur-md">
-      <span className="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
-      <span className="text-[11px] font-mono uppercase tracking-widest text-amber-300">Caricamento modulo 171 Studio...</span>
+  <div className="flex-1 flex items-center justify-center min-h-[55vh] p-8">
+    <div className="flex flex-col items-center gap-3">
+      <Suspense fallback={<div className="w-36 h-36" />}>
+        <Logo3D size="sm" spinSpeed={2.6} />
+      </Suspense>
+      <span className="text-[11px] font-mono uppercase tracking-[0.28em] text-amber-400">
+        Caricamento 171 Studio...
+      </span>
     </div>
   </div>
 );
@@ -190,11 +197,28 @@ function MainApp() {
         />
       )}
 
-      {/* Dynamic Page Views or Master Dashboard with On-Demand Lazy Loading */}
+      {/* Dynamic Page Views or Master Dashboard with Motion Transitions & On-Demand Lazy Loading */}
       <main className={`flex-1 flex flex-col ${showShellChrome ? 'pb-12' : ''}`}>
-        <Suspense fallback={<RouteFallback />}>
-          {renderActivePage()}
-        </Suspense>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={
+              isMasterDashboardOpen
+                ? 'master-dashboard'
+                : currentPage === 'plugin-innovation' && selectedPluginId
+                ? `plugin-${selectedPluginId}`
+                : currentPage
+            }
+            initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+            className="flex-1 flex flex-col"
+          >
+            <Suspense fallback={<RouteFallback />}>
+              {renderActivePage()}
+            </Suspense>
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Footer (hidden on initial landing gate) */}
