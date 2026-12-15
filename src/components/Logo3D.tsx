@@ -18,7 +18,7 @@ function applyPlanarUVs(
   offsetX: number,
   offsetY: number,
   scale: number,
-  worldSpan = 2.9
+  worldSpan = 2.6
 ) {
   const pos = geometry.attributes.position;
   const uv = geometry.attributes.uv;
@@ -105,30 +105,18 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const pointerOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const isPlayingRef = useRef<boolean>(
-    Boolean((window as unknown as { __spotifyIsPlaying?: boolean }).__spotifyIsPlaying)
-  );
-
-  useEffect(() => {
-    const onSpotifyState = (e: Event) => {
-      const custom = e as CustomEvent<{ isPlaying?: boolean }>;
-      isPlayingRef.current = Boolean(custom.detail?.isPlaying);
-    };
-    window.addEventListener('171-spotify-state', onSpotifyState);
-    return () => window.removeEventListener('171-spotify-state', onSpotifyState);
-  }, []);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || (size === 'lg' ? 440 : 144);
-    const height = container.clientHeight || (size === 'lg' ? 440 : 144);
+    const width = container.clientWidth || (size === 'lg' ? 430 : 144);
+    const height = container.clientHeight || (size === 'lg' ? 430 : 144);
 
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.0, size === 'lg' ? 5.75 : 4.9);
+    camera.position.set(0, 0.08, 4.9);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -145,24 +133,29 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
 
-    // Warm gold key & rim lights + cool specular highlight for reflective black metal
-    const ambient = new THREE.AmbientLight(0x1f1a12, 1.1);
+    // Warm gold & studio rim lights
+    const ambient = new THREE.AmbientLight(0x3a2a10, 1.4);
     scene.add(ambient);
 
-    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.8);
-    goldKeyLight.position.set(3.5, 4.2, 5.2);
+    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.5);
+    goldKeyLight.position.set(3.5, 4.2, 4.8);
     scene.add(goldKeyLight);
 
-    const goldRimLight = new THREE.PointLight(0xf59e0b, 22, 16);
-    goldRimLight.position.set(-3.4, 1.5, 3.2);
+    const goldRimLight = new THREE.PointLight(0xf59e0b, 18, 15);
+    goldRimLight.position.set(-3.2, 1.4, 2.8);
     scene.add(goldRimLight);
 
-    const rimSpecularLight = new THREE.PointLight(0xffffff, 10, 14);
-    rimSpecularLight.position.set(2.8, -2.2, 3.5);
-    scene.add(rimSpecularLight);
+    const warmFillLight = new THREE.PointLight(0xfde68a, 11, 13);
+    warmFillLight.position.set(2.8, -2.2, -2.5);
+    scene.add(warmFillLight);
 
-    // Load 33 RPM vinyl groove maps
+    // Load brushed-metal + vinyl micro-groove PBR textures
     const loader = new THREE.TextureLoader();
+    const albedoMap = loader.load(getAssetUrl('/assets/aistudio/vinyl_metal_albedo.png'));
+    albedoMap.colorSpace = THREE.SRGBColorSpace;
+    albedoMap.wrapS = THREE.RepeatWrapping;
+    albedoMap.wrapT = THREE.RepeatWrapping;
+
     const bumpMap = loader.load(getAssetUrl('/assets/aistudio/vinyl_metal_bump.png'));
     bumpMap.wrapS = THREE.RepeatWrapping;
     bumpMap.wrapT = THREE.RepeatWrapping;
@@ -171,150 +164,28 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     roughnessMap.wrapS = THREE.RepeatWrapping;
     roughnessMap.wrapT = THREE.RepeatWrapping;
 
-    // Glossy reflective BLACK metal material for 171 + STUDIO in front
-    const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x0b0b0e),
-      metalness: 0.98,
-      roughness: 0.14,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 2.3,
-      reflectivity: 1.0,
-    });
-
-    // Flat 33 RPM black vinyl record material
-    const blackVinylMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x08080a),
-      metalness: 0.35,
-      roughness: 0.36,
+    // Unified brushed vinyl-metal PBR material for BOTH 171 and STUDIO
+    const unifiedMetalMaterial = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xffffff),
+      map: albedoMap,
+      metalness: 0.90,
+      roughness: 0.42,
       roughnessMap,
       bumpMap,
-      bumpScale: 0.045,
+      bumpScale: 0.032,
       clearcoat: 0.85,
       clearcoatRoughness: 0.14,
-      envMapIntensity: 1.5,
-    });
-
-    // Gold neon rim material around the 33 RPM disc
-    const neonRimMaterial = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xfbbf24),
-      emissive: new THREE.Color(0xf59e0b),
-      emissiveIntensity: 1.7,
-      metalness: 0.85,
-      roughness: 0.18,
-    });
-
-    const steelArmMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x9ca3af),
-      metalness: 0.96,
-      roughness: 0.16,
-      clearcoat: 0.8,
-      envMapIntensity: 1.9,
+      envMapIntensity: 1.85,
+      reflectivity: 1.0,
     });
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // =========================================================================
-    // 1. FLAT 33 RPM VINYL RECORD BEHIND THE LOGO (spins like a record!)
-    // =========================================================================
-    const vinylGroup = new THREE.Group();
-    vinylGroup.position.set(0, 0, -0.26);
-
-    if (size === 'lg') {
-      const discGeo = new THREE.CylinderGeometry(1.48, 1.48, 0.045, 96);
-      discGeo.rotateX(Math.PI / 2);
-      applyPlanarUVs(discGeo, 0, 0, 1, 2.98);
-      const discMesh = new THREE.Mesh(discGeo, blackVinylMaterial);
-      vinylGroup.add(discMesh);
-
-      // Subtle inner label ring on the vinyl (visual cue for 33 RPM spin)
-      const labelGeo = new THREE.RingGeometry(0.10, 0.42, 64);
-      const labelMat = new THREE.MeshStandardMaterial({
-        color: 0x16161a,
-        metalness: 0.6,
-        roughness: 0.35,
-      });
-      const labelMesh = new THREE.Mesh(labelGeo, labelMat);
-      labelMesh.position.z = 0.025;
-      vinylGroup.add(labelMesh);
-
-      // Small gold strobe notch on label so 33 RPM rotation is clearly visible
-      const notchGeo = new THREE.BoxGeometry(0.10, 0.025, 0.015);
-      const notchMesh = new THREE.Mesh(notchGeo, neonRimMaterial);
-      notchMesh.position.set(0.28, 0, 0.028);
-      vinylGroup.add(notchMesh);
-
-      // Neon gold outer contour ring
-      const neonRingGeo = new THREE.TorusGeometry(1.49, 0.018, 16, 96);
-      const neonRingMesh = new THREE.Mesh(neonRingGeo, neonRimMaterial);
-      vinylGroup.add(neonRingMesh);
-
-      rootGroup.add(vinylGroup);
-
-      // =======================================================================
-      // 2. 33 RPM TURNTABLE TONEARM ("braccio da 33 giri")
-      // =======================================================================
-      const tonearmPivot = new THREE.Group();
-      tonearmPivot.position.set(1.52, 1.18, -0.14);
-
-      // Gimbal base & counterweight
-      const baseMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.14, 0.16, 0.12, 32).rotateX(Math.PI / 2),
-        reflectiveBlackMetal
-      );
-      tonearmPivot.add(baseMesh);
-
-      const armGroup = new THREE.Group();
-      // Counterweight behind pivot
-      const weightMesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.065, 0.065, 0.14, 24),
-        neonRimMaterial
-      );
-      weightMesh.position.set(0, 0.18, 0.06);
-      armGroup.add(weightMesh);
-
-      // Main straight arm shaft reaching down toward vinyl grooves
-      const shaftGeo = new THREE.CylinderGeometry(0.022, 0.022, 1.38, 16);
-      const shaftMesh = new THREE.Mesh(shaftGeo, steelArmMaterial);
-      shaftMesh.position.set(0, -0.58, 0.06);
-      armGroup.add(shaftMesh);
-
-      // Angled headshell + stylus cartridge
-      const headshellMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.22, 0.055),
-        reflectiveBlackMetal
-      );
-      headshellMesh.position.set(-0.04, -1.32, 0.045);
-      headshellMesh.rotation.z = -0.35;
-      armGroup.add(headshellMesh);
-
-      const stylusMesh = new THREE.Mesh(
-        new THREE.ConeGeometry(0.02, 0.06, 12).rotateX(-Math.PI / 2),
-        neonRimMaterial
-      );
-      stylusMesh.position.set(-0.06, -1.38, 0.0);
-      armGroup.add(stylusMesh);
-
-      // Initial parked pose (lifted, resting cleanly beside the disc)
-      armGroup.rotation.z = 0.08;
-      armGroup.rotation.x = 0.18;
-      tonearmPivot.add(armGroup);
-      rootGroup.add(tonearmPivot);
-
-      // Store armGroup on userData for animation loop
-      rootGroup.userData.armGroup = armGroup;
-    }
-
-    // =========================================================================
-    // 3. REFLECTIVE BLACK-METAL "171 STUDIO" 3D LOGO IN FRONT
-    // =========================================================================
-    const logoFrontGroup = new THREE.Group();
-    logoFrontGroup.position.set(0, 0, 0.18);
-
-    const emblemScale = 0.88;
-    const emblemOffsetY = 0.20;
-    const targetWorldDepth = 0.19;
+    // 1. Extruded 171 emblem (sleek proportions, unified brushed-vinyl metal)
+    const emblemScale = 1.08;
+    const emblemOffsetY = 0.22;
+    const targetWorldDepth = 0.21;
 
     const emblemGroup = new THREE.Group();
     const emblemDepth = targetWorldDepth / emblemScale;
@@ -323,8 +194,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       bevelEnabled: true,
       bevelSegments: 4,
       steps: 1,
-      bevelSize: 0.016,
-      bevelThickness: 0.02,
+      bevelSize: 0.018,
+      bevelThickness: 0.022,
     };
 
     (logo171Paths as Pt[][]).forEach((pts) => {
@@ -338,18 +209,19 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
       const geo = new THREE.ExtrudeGeometry(shape, emblemExtrudeSettings);
       geo.translate(0, 0, -emblemDepth / 2);
-      const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
+      applyPlanarUVs(geo, 0, emblemOffsetY, emblemScale);
+      const mesh = new THREE.Mesh(geo, unifiedMetalMaterial);
       emblemGroup.add(mesh);
     });
 
     emblemGroup.position.set(0, emblemOffsetY, 0);
     emblemGroup.scale.setScalar(emblemScale);
-    logoFrontGroup.add(emblemGroup);
+    rootGroup.add(emblemGroup);
 
-    // "STUDIO" in matching reflective black metal & exact same depth
-    const studioScale = 0.235;
-    const studioOffsetX = 0.11;
-    const studioOffsetY = -0.68;
+    // 2. Extruded "STUDIO" with identical world depth, cleanly separated from the "1" leg
+    const studioScale = 0.28;
+    const studioOffsetX = 0.14;
+    const studioOffsetY = -0.84;
     const studioDepth = targetWorldDepth / studioScale;
 
     const studioGroup = new THREE.Group();
@@ -370,24 +242,23 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       bevelEnabled: true,
       bevelSegments: 3,
       steps: 1,
-      bevelSize: 0.016 / studioScale,
-      bevelThickness: 0.02 / studioScale,
+      bevelSize: 0.018 / studioScale,
+      bevelThickness: 0.022 / studioScale,
     };
 
     letters.forEach(({ ch, w }) => {
       const shape = createLetterShape(ch);
       const geo = new THREE.ExtrudeGeometry(shape, textExtrudeSettings);
       geo.translate(cursorX, 0, -studioDepth / 2);
-      const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
+      applyPlanarUVs(geo, studioOffsetX, studioOffsetY, studioScale);
+      const mesh = new THREE.Mesh(geo, unifiedMetalMaterial);
       studioGroup.add(mesh);
       cursorX += w + letterGap;
     });
 
     studioGroup.scale.setScalar(studioScale);
     studioGroup.position.set(studioOffsetX, studioOffsetY, 0);
-    logoFrontGroup.add(studioGroup);
-
-    rootGroup.add(logoFrontGroup);
+    rootGroup.add(studioGroup);
 
     const handleResize = () => {
       if (!container) return;
@@ -402,44 +273,18 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
     let rafId = 0;
     const clock = new THREE.Clock();
-    let currentDiscSpeed = 0;
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
-      const playing = isPlayingRef.current;
+      const t = clock.getElapsedTime();
 
-      if (size === 'lg') {
-        // Spin the flat 33 RPM vinyl record when Spotify is playing
-        const targetDiscSpeed = playing ? 2.1 : 0.0;
-        currentDiscSpeed = THREE.MathUtils.lerp(currentDiscSpeed, targetDiscSpeed, 0.06);
-        vinylGroup.rotation.z -= dt * currentDiscSpeed;
-
-        // Animate tonearm: swing inward (-Z) & drop onto vinyl when playing, lift & park (+Z) when paused
-        const armGroup = rootGroup.userData.armGroup as THREE.Group | undefined;
-        if (armGroup) {
-          const targetSwingZ = playing ? -0.34 : 0.08;
-          const targetDropX = playing ? -0.02 : 0.18;
-          armGroup.rotation.z = THREE.MathUtils.lerp(armGroup.rotation.z, targetSwingZ, 0.06);
-          armGroup.rotation.x = THREE.MathUtils.lerp(armGroup.rotation.x, targetDropX, 0.06);
-        }
-
-        // Subtle 3D tilt following mouse + gentle vertical breathing on front logo
-        rootGroup.rotation.y = THREE.MathUtils.lerp(
-          rootGroup.rotation.y,
-          pointerOffsetRef.current.x * 0.35 + Math.sin(t * 0.7) * 0.08,
-          0.06
-        );
-        rootGroup.rotation.x = THREE.MathUtils.lerp(
-          rootGroup.rotation.x,
-          pointerOffsetRef.current.y * 0.2,
-          0.06
-        );
-      } else {
-        // Compact spinner mode (booking loading overlay)
-        rootGroup.rotation.y = t * spinSpeed;
-      }
+      rootGroup.rotation.y = t * spinSpeed + pointerOffsetRef.current.x * 0.45;
+      rootGroup.position.y = Math.sin(t * 1.4) * 0.035;
+      rootGroup.rotation.x = THREE.MathUtils.lerp(
+        rootGroup.rotation.x,
+        pointerOffsetRef.current.y * 0.18,
+        0.08
+      );
 
       goldRimLight.position.x = Math.sin(t * 0.9) * 3.4;
       goldRimLight.position.z = Math.cos(t * 0.9) * 2.8;
@@ -456,12 +301,10 @@ export const Logo3D: React.FC<Logo3DProps> = ({
           (obj as THREE.Mesh).geometry.dispose();
         }
       });
+      albedoMap.dispose();
       bumpMap.dispose();
       roughnessMap.dispose();
-      reflectiveBlackMetal.dispose();
-      blackVinylMaterial.dispose();
-      neonRimMaterial.dispose();
-      steelArmMaterial.dispose();
+      unifiedMetalMaterial.dispose();
       envTexture.dispose();
       pmremGenerator.dispose();
       renderer.dispose();
@@ -473,7 +316,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
   const sizeClass =
     size === 'lg'
-      ? 'w-72 h-72 sm:w-[400px] sm:h-[400px] md:w-[440px] md:h-[440px]'
+      ? 'w-72 h-72 sm:w-[390px] sm:h-[390px] md:w-[430px] md:h-[430px]'
       : 'w-36 h-36';
 
   return (
