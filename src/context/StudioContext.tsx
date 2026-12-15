@@ -15,7 +15,16 @@ import {
   handleFirestoreError, OperationType,
   getCachedAccessToken, setCachedAccessToken
 } from '../lib/firebase';
-import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+  User as FirebaseUser,
+} from 'firebase/auth';
 import { doc, setDoc, onSnapshot, deleteDoc, collection, query, orderBy, getDocs, getDoc, increment } from 'firebase/firestore';
 import { 
   generateOrderCode, getPayPalPaymentUrl, triggerPluginZipFileDownload,
@@ -91,7 +100,7 @@ interface StudioContextType {
       discountAmount?: number;
       originalPrice?: number;
     }
-  ) => Promise<void>;
+  ) => Promise<BookingRecord | undefined>;
   sendConfirmationEmail: (id: string) => Promise<boolean>;
   emailLogs: EmailLog[];
   lastSentEmail: EmailLog | null;
@@ -104,7 +113,7 @@ interface StudioContextType {
   connectGoogleCalendar: () => Promise<boolean>;
   connectGmailAndCalendar: () => Promise<boolean>;
   syncBookingToCalendar: (bookingId: string) => Promise<{ success: boolean; url?: string; message?: string }>;
-  sendConfirmationEmailViaGmail: (bookingId: string) => Promise<{ success: boolean; messageId?: string; error?: string }>;
+  sendConfirmationEmailViaGmail: (bookingId: string, bookingOverride?: BookingRecord) => Promise<{ success: boolean; messageId?: string; error?: string }>;
   sendReceiptEmailViaGmail: (bookingId: string) => Promise<{ success: boolean; messageId?: string; error?: string }>;
   openGmailWebCompose: (bookingId: string, type: 'receipt' | 'confirmation') => boolean;
   openMailtoCompose: (bookingId: string, type: 'receipt' | 'confirmation') => boolean;
@@ -1450,15 +1459,13 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     try {
       unsubBookings = onSnapshot(collection(db, 'bookings'), (snap) => {
-        if (!snap.empty) {
-          const remote: BookingRecord[] = snap.docs.map((d) => d.data() as BookingRecord);
-          setBookings((prev) => {
-            const remoteIds = new Set(remote.map((b) => b.id));
-            const localOnly = prev.filter((b) => !remoteIds.has(b.id));
-            const combined = [...remote, ...localOnly];
-            return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-          });
-        }
+        const remote: BookingRecord[] = snap.docs.map((d) => d.data() as BookingRecord);
+        setBookings((prev) => {
+          const remoteIds = new Set(remote.map((b) => b.id));
+          const localOnly = prev.filter((b) => !remoteIds.has(b.id) && b.id.startsWith('local-'));
+          const combined = [...remote, ...localOnly];
+          return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        });
       }, () => {});
     } catch {}
 
@@ -1801,6 +1808,21 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     const map = getSavedRegisteredUsers();
     const existing = map[cleanEmail];
+
+    if (password && password.length >= 6) {
+      try {
+        await signInWithEmailAndPassword(auth, cleanEmail, password);
+      } catch (authErr: any) {
+        if (authErr?.code === 'auth/user-not-found' && existing) {
+          try {
+            const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+            await updateProfile(cred.user, { displayName: name?.trim() || existing.name || cleanEmail.split('@')[0] });
+          } catch {}
+        } else if (authErr?.code === 'auth/wrong-password' || authErr?.code === 'auth/invalid-credential') {
+          return false;
+        }
+      }
+    }
     const regPercent = siteContent.registrationDiscountPercent ?? 5;
     const cleanUserSlug = cleanEmail.replace(/[^a-z0-9]/g, '').slice(0, 5).toUpperCase() || 'ARTIST';
     const personalWelcomeCode = existing?.welcomeDiscountCode || generateUniqueWelcomeVoucherCode(cleanEmail);
@@ -1883,6 +1905,21 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     const map = getSavedRegisteredUsers();
     const existing = map[cleanEmail];
+
+    if (password && password.length >= 6) {
+      try {
+        await signInWithEmailAndPassword(auth, cleanEmail, password);
+      } catch (authErr: any) {
+        if (authErr?.code === 'auth/user-not-found' && existing) {
+          try {
+            const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+            await updateProfile(cred.user, { displayName: name?.trim() || existing.name || cleanEmail.split('@')[0] });
+          } catch {}
+        } else if (authErr?.code === 'auth/wrong-password' || authErr?.code === 'auth/invalid-credential') {
+          return false;
+        }
+      }
+    }
     const regPercent = siteContent.registrationDiscountPercent ?? 5;
     const cleanUserSlug = cleanEmail.replace(/[^a-z0-9]/g, '').slice(0, 5).toUpperCase() || 'ARTIST';
     const personalWelcomeCode = existing?.welcomeDiscountCode || generateUniqueWelcomeVoucherCode(cleanEmail);
@@ -1891,6 +1928,19 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     const validation = validateEmailQuality(cleanEmail);
     if (!validation.isValid && !isMasterEmail) {
       throw new Error(validation.error || 'Indirizzo email non valido o temporaneo.');
+    }
+
+    if (password && password.length >= 6) {
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+        await updateProfile(cred.user, { displayName: name.trim() });
+      } catch (authErr: any) {
+        if (authErr?.code === 'auth/email-already-in-use') {
+          try {
+            await signInWithEmailAndPassword(auth, cleanEmail, password);
+          } catch {}
+        }
+      }
     }
 
     const user: UserAccount = {
@@ -2949,16 +2999,33 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
       `Link Google Drive per la sessione #${target.orderCode} aggiornato dal Master: ${effectiveUrl}`
     );
 
-    // Also register in clientFiles list for visibility in "I Miei File"
-    addDriveDelivery({
-      userEmail: target.userEmail,
-      userName: target.userName,
-      bookingOrderCode: target.orderCode,
-      fileName: updatedBooking.driveDeliveryTitle || `${target.serviceTitle} - Master WAV.zip`,
-      driveUrl: effectiveUrl,
-      fileType: 'mix_master',
-      notes: updatedBooking.driveDeliveryNotes,
-    });
+    // Update existing Drive delivery for this booking if present, otherwise create once
+    const existingDelivery = clientFiles.find(
+      (f) => f.isDriveDelivery && f.bookingOrderCode && f.bookingOrderCode === target.orderCode
+    );
+    if (existingDelivery) {
+      const updatedDelivery: ClientFileItem = {
+        ...existingDelivery,
+        fileName: updatedBooking.driveDeliveryTitle || existingDelivery.fileName,
+        driveUrl: effectiveUrl,
+        downloadUrl: effectiveUrl,
+        notes: updatedBooking.driveDeliveryNotes || existingDelivery.notes,
+      };
+      setClientFiles((prev) => prev.map((f) => (f.id === existingDelivery.id ? updatedDelivery : f)));
+      try {
+        setDoc(doc(db, 'client_deliveries', existingDelivery.id), sanitizeForFirestore(updatedDelivery), { merge: true }).catch(() => {});
+      } catch {}
+    } else {
+      addDriveDelivery({
+        userEmail: target.userEmail,
+        userName: target.userName,
+        bookingOrderCode: target.orderCode,
+        fileName: updatedBooking.driveDeliveryTitle || `${target.serviceTitle} - Master WAV.zip`,
+        driveUrl: effectiveUrl,
+        fileType: 'mix_master',
+        notes: updatedBooking.driveDeliveryNotes,
+      });
+    }
 
     try {
       setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true }).catch(() => {});
@@ -3117,8 +3184,19 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     );
 
     try {
-      setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true }).catch(() => {});
-    } catch {}
+      await setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true });
+    } catch (err: any) {
+      console.error('cancelClientBooking Firestore error:', err);
+      // Roll back optimistic state if Firestore rejected the update
+      setBookings((prev) => prev.map((b) => (b.id === bookingId ? target : b)));
+      return {
+        success: false,
+        message:
+          err?.code === 'permission-denied'
+            ? 'Permesso negato dal database per la cancellazione. Accedi nuovamente o contatta lo studio.'
+            : 'Errore di salvataggio durante la cancellazione. Riprova tra poco.',
+      };
+    }
 
     return {
       success: true,
@@ -3498,6 +3576,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
       ...(options?.originalPrice !== undefined ? { originalPrice: options.originalPrice } : {}),
     };
 
+    const updatedBooking = target ? { ...target, ...patch } : undefined;
     setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, ...patch } : b)));
     logActivity('CMS_EDIT', `Preventivo #${orderCode} aggiornato a ${cleanPrice}€`);
 
@@ -3506,12 +3585,14 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
     }
+    return updatedBooking;
   };
 
   const sendConfirmationEmailViaGmail = async (
-    bookingId: string
+    bookingId: string,
+    bookingOverride?: BookingRecord
   ): Promise<{ success: boolean; messageId?: string; error?: string }> => {
-    const target = bookings.find((b) => b.id === bookingId);
+    const target = bookingOverride || bookings.find((b) => b.id === bookingId);
     if (!target) return { success: false, error: 'Prenotazione non trovata' };
 
     const token = getCachedAccessToken();

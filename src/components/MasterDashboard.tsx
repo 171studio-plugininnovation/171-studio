@@ -294,21 +294,27 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     ...(siteContent.emailTemplates || {}),
   }));
 
-  // Keep local CMS & email template drafts in sync when Firestore loads/updates siteContent
+  const hasInitializedCmsFormRef = React.useRef(false);
+
+  // Initialize local CMS & email template drafts once when Firestore loads siteContent
   React.useEffect(() => {
-    setFormData((prev) => ({
-      ...prev,
-      ...siteContent,
-      frontpageSpecs: siteContent.frontpageSpecs || prev.frontpageSpecs || DEFAULT_FRONTPAGE_SPECS,
-      aboutValues: siteContent.aboutValues || prev.aboutValues || DEFAULT_PAGE_VALUES,
-      pluginBenefits: siteContent.pluginBenefits || prev.pluginBenefits || DEFAULT_PLUGIN_BENEFITS,
-      albumPlayer: siteContent.albumPlayer || prev.albumPlayer || DEFAULT_ALBUM_CONFIG,
-    }));
-    if (siteContent.emailTemplates) {
-      setEmailTemplatesForm({
-        ...DEFAULT_EMAIL_TEMPLATES,
-        ...siteContent.emailTemplates,
-      });
+    if (hasInitializedCmsFormRef.current) return;
+    if (siteContent.studioName) {
+      hasInitializedCmsFormRef.current = true;
+      setFormData((prev) => ({
+        ...prev,
+        ...siteContent,
+        frontpageSpecs: siteContent.frontpageSpecs || prev.frontpageSpecs || DEFAULT_FRONTPAGE_SPECS,
+        aboutValues: siteContent.aboutValues || prev.aboutValues || DEFAULT_PAGE_VALUES,
+        pluginBenefits: siteContent.pluginBenefits || prev.pluginBenefits || DEFAULT_PLUGIN_BENEFITS,
+        albumPlayer: siteContent.albumPlayer || prev.albumPlayer || DEFAULT_ALBUM_CONFIG,
+      }));
+      if (siteContent.emailTemplates) {
+        setEmailTemplatesForm({
+          ...DEFAULT_EMAIL_TEMPLATES,
+          ...siteContent.emailTemplates,
+        });
+      }
     }
   }, [siteContent]);
 
@@ -667,8 +673,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
       setTimeout(() => setDeskActionNotice(null), 6000);
       return;
     }
-    await updateBookingQuote(b.id, parsedPrice, { originalPrice: parsedPrice });
-    await sendConfirmationEmailViaGmail(b.id);
+    const updatedBooking = await updateBookingQuote(b.id, parsedPrice, { originalPrice: parsedPrice });
+    await sendConfirmationEmailViaGmail(b.id, updatedBooking);
     setDeskActionNotice(`✅ Preventivo di ${parsedPrice}€ per #${b.orderCode} (${b.userName}) inviato nel suo Account sul sito e via email!`);
     setTimeout(() => setDeskActionNotice(null), 8000);
   };
@@ -4293,21 +4299,21 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                   return;
                 }
 
-                addDriveDelivery({
-                  userEmail: driveFormRecipientEmail.trim().toLowerCase(),
-                  userName: driveFormRecipientName.trim() || driveFormRecipientEmail.split('@')[0],
-                  bookingOrderCode: driveFormOrderCode.trim() || undefined,
-                  fileName: driveFormFileName.trim(),
-                  driveUrl: driveFormUrl.trim(),
-                  fileType: driveFormFileType,
-                  notes: driveFormNotes.trim() || undefined,
-                });
-
-                if (driveFormOrderCode.trim()) {
-                  const matchBooking = bookings.find(b => b.orderCode === driveFormOrderCode.trim());
-                  if (matchBooking) {
-                    updateBookingDriveDelivery(matchBooking.id, driveFormUrl.trim(), driveFormFileName.trim(), driveFormNotes.trim());
-                  }
+                const matchBooking = driveFormOrderCode.trim()
+                  ? bookings.find(b => b.orderCode === driveFormOrderCode.trim())
+                  : undefined;
+                if (matchBooking) {
+                  updateBookingDriveDelivery(matchBooking.id, driveFormUrl.trim(), driveFormFileName.trim(), driveFormNotes.trim());
+                } else {
+                  addDriveDelivery({
+                    userEmail: driveFormRecipientEmail.trim().toLowerCase(),
+                    userName: driveFormRecipientName.trim() || driveFormRecipientEmail.split('@')[0],
+                    bookingOrderCode: driveFormOrderCode.trim() || undefined,
+                    fileName: driveFormFileName.trim(),
+                    driveUrl: driveFormUrl.trim(),
+                    fileType: driveFormFileType,
+                    notes: driveFormNotes.trim() || undefined,
+                  });
                 }
 
                 setDeskActionNotice(`Consegna file via Google Drive registrata con successo per ${driveFormRecipientEmail.trim()}! Il cliente può ora scaricarla dal portale.`);

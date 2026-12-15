@@ -2185,8 +2185,8 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end pt-3 lg:pt-0 border-t lg:border-t-0 border-neutral-800">
-                        {/* PayPal Payment Link */}
-                        {booking.paymentStatus !== 'saldato' && (
+                        {/* PayPal Payment Link (only shown once Master has set a quote > 0€) */}
+                        {booking.estimatedPrice > 0 && booking.paymentStatus !== 'saldato' && (
                           <a
                             href={paypalUrl}
                             target="_blank"
@@ -2354,13 +2354,13 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
             </div>
 
             {/* PREVENTIVI PRONTI NEL TUO ACCOUNT: CODICE SCONTO + CONFERMA + PAGAMENTO */}
-            {userBookings.some((b) => b.estimatedPrice > 0 && b.paymentStatus !== 'saldato') && (
+            {userBookings.some((b) => b.estimatedPrice > 0 && b.paymentStatus !== 'saldato' && b.status !== 'annullata' && b.status !== 'completata') && (
               <div className="mt-6 space-y-3">
                 <h3 className="text-xs font-mono uppercase tracking-widest text-amber-400 font-bold">
                   Preventivi Pronti — Applica Codice Sconto &amp; Conferma sul Sito
                 </h3>
                 {userBookings
-                  .filter((b) => b.estimatedPrice > 0 && b.paymentStatus !== 'saldato')
+                  .filter((b) => b.estimatedPrice > 0 && b.paymentStatus !== 'saldato' && b.status !== 'annullata' && b.status !== 'completata')
                   .map((b) => {
                     const codeInput = (quoteVoucherMap[b.id] || '').trim().toUpperCase();
                     const feedback = quoteFeedbackMap[b.id];
@@ -2449,8 +2449,8 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
                             <button
                               type="button"
                               onClick={async () => {
-                                await updateBookingQuote(b.id, b.estimatedPrice, { status: 'confermata' });
-                                await sendConfirmationEmailViaGmail(b.id);
+                                const updated = await updateBookingQuote(b.id, b.estimatedPrice, { status: 'confermata' });
+                                await sendConfirmationEmailViaGmail(b.id, updated);
                                 setQuoteFeedbackMap((prev) => ({
                                   ...prev,
                                   [b.id]: {
