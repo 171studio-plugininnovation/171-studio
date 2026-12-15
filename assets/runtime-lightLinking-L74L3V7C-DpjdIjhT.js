@@ -1,0 +1,1 @@
+import{N as e,r as t}from"./runtime-chunk-RG3VCIKV-LKqYnlKe.js";import{c as n,d as r,r as i,s as a,t as o}from"./runtime-chunk-LCUP6UQZ-Bon1Jijc.js";t({setLightData:(e,t)=>i(e,a(t)),lightLinkKeyOf:o,lightLinkRevision:r,warnClassicLightLinkingOnce:n}),e(`light-linking`);
