@@ -281,8 +281,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 </Suspense>
               </div>
 
-              <p className="text-base sm:text-xl font-light text-neutral-300 max-w-lg mb-8 leading-relaxed">
-                {siteContent.heroTagline}
+              <p className="text-base sm:text-xl font-heading font-semibold tracking-wide text-neutral-200 max-w-lg mb-8 leading-relaxed">
+                {!siteContent.heroTagline ||
+                siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
+                siteContent.heroTagline.toLowerCase().includes('acusticamente trattat')
+                  ? 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.'
+                  : siteContent.heroTagline}
               </p>
 
               <button

@@ -387,8 +387,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
       ...formData,
       studioName: '171 STUDIO',
       studioBadge: 'RECORDING & MASTERING SUITE',
-      heroTagline: 'Lo studio di registrazione e mastering acusticamente trattato a Messina, con tecnologia di ripresa a feedback diretto.',
-      frontpageHeroSubtitle: 'Ambiente di ripresa a feedback continuo, catena 192kHz e suite proprietaria 171 Plugin Innovation.',
+      heroTagline: 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.',
+      frontpageHeroSubtitle: 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.',
       frontpageSpecs: [...DEFAULT_FRONTPAGE_SPECS],
       frontpageNavChiSiamoDesc: 'Scopri la filosofia acustica, la registrazione a stretto contatto con feedback diretto e lo spazio di 171 Studio.',
       frontpageNavPrenotaDesc: 'Pianifica la tua sessione in studio: registrazione vocale, missaggio, mastering e produzioni su misura.',
@@ -1741,7 +1741,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                     {formData.studioName || '171 STUDIO'}
                   </h2>
                   <p className="text-sm font-light text-neutral-300 max-w-xl mx-auto leading-relaxed">
-                    {formData.heroTagline || 'Lo studio di registrazione e mastering acusticamente trattato a Messina, con tecnologia di ripresa a feedback diretto.'}
+                    {formData.heroTagline || 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.'}
                   </p>
                   {formData.frontpageHeroSubtitle && (
                     <p className="text-xs text-neutral-400 font-mono max-w-md mx-auto">

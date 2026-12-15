@@ -623,7 +623,7 @@ const DEFAULT_PLUGINS: PluginItem[] = [
 const DEFAULT_CONTENT: SiteContent = {
   studioName: '171 STUDIO',
   studioBadge: 'BOUTIQUE PROJECT STUDIO • MESSINA',
-  heroTagline: 'Acustica trattata di precisione, registrazione con feedback diretto e sviluppo di 171PluginInnovation.',
+  heroTagline: 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.',
   aboutTitle: 'Chi Siamo',
   aboutIntro: '171 Studio è uno spazio di produzione, registrazione e audio engineering a Messina, nato dalla passione per la purezza del suono e la ricerca costante dell\'identità sonora di ogni artista.',
   aboutPhilosophyTitle: 'La Nostra Filosofia: Il Suono Come Dialogo',
@@ -654,7 +654,7 @@ const DEFAULT_CONTENT: SiteContent = {
   registrationDiscountCode: 'BENVENUTO5',
 
   // 1. Frontpage / Home
-  frontpageHeroSubtitle: 'Acustica trattata di precisione, registrazione con feedback diretto e sviluppo di 171PluginInnovation.',
+  frontpageHeroSubtitle: 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.',
   frontpageSpecs: DEFAULT_FRONTPAGE_SPECS,
   frontpageNavChiSiamoDesc: 'Scopri la filosofia acustica, la registrazione a stretto contatto con feedback diretto e lo spazio di 171 Studio.',
   frontpageNavPrenotaDesc: 'Pianifica la tua sessione in studio: registrazione vocale, missaggio, mastering e produzioni su misura.',
