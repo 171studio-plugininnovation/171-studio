@@ -386,75 +386,76 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
         </div>
 
         {/* ============================================================ */}
-        {/* BACK FACE: POKÉMON STYLE "AUDIOPACK" + FULL-BLEED VINYL + 2D 171 LOGO */}
+        {/* BACK FACE: 171 STYLE "AUDIOPACK" + FULL-BLEED SPINNING VINYL + 2D 171 LOGO */}
         {/* ============================================================ */}
         <div
-          className="absolute inset-0 rounded-[18px] p-[8px] bg-gradient-to-br from-[#1e3a8a] via-[#172554] to-[#0f172a] overflow-hidden"
+          className="absolute inset-0 rounded-[18px] p-[8px] bg-gradient-to-br from-neutral-700 via-neutral-900 to-black overflow-hidden"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
           }}
         >
-          <div className="relative w-full h-full rounded-[12px] bg-[#050507] overflow-hidden flex flex-col items-center justify-between py-4 px-3 border border-amber-400/40">
+          <div className="relative w-full h-full rounded-[12px] bg-[#050507] overflow-hidden flex flex-col items-center justify-between py-4 px-3 border border-white/15">
             {/* Full-Bleed Spinning 33-RPM Vinyl Disc (covers all 4 corners like Home Page) */}
             <div
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full pointer-events-none"
               style={{
                 backgroundImage: `
-                  repeating-radial-gradient(circle, #0b0b0e 0px, #0b0b0e 2px, #1c1c24 3px, #070709 4px)
+                  radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 19%, transparent 20%),
+                  repeating-radial-gradient(circle, #0a0a0d 0px, #0a0a0d 2px, #1a1a22 3px, #060608 4px)
                 `,
                 animation: 'spin 18s linear infinite',
               }}
             >
               {/* Vinyl Specular Light Cones */}
               <div
-                className="absolute inset-0 rounded-full opacity-40"
+                className="absolute inset-0 rounded-full opacity-35"
                 style={{
                   background:
-                    'conic-gradient(from 25deg, transparent 0deg, rgba(255,215,120,0.42) 32deg, transparent 68deg, transparent 180deg, rgba(255,215,120,0.35) 212deg, transparent 248deg)',
+                    'conic-gradient(from 25deg, transparent 0deg, rgba(255,255,255,0.38) 32deg, transparent 68deg, transparent 180deg, rgba(255,255,255,0.32) 212deg, transparent 248deg)',
                 }}
               />
             </div>
 
-            {/* Subtle Inner Frame */}
-            <div className="absolute inset-2 rounded-lg border border-amber-400/25 pointer-events-none" />
+            {/* Subtle Inner Hairline Frame */}
+            <div className="absolute inset-2 rounded-lg border border-white/15 pointer-events-none" />
 
-            {/* Top: AUDIOPACK (Pokémon Card Back Style) */}
-            <div className="relative z-10 w-full text-center select-none">
+            {/* Top: AUDIOPACK in 171 Studio Angular Urban Style */}
+            <div className="relative z-10 w-full text-center select-none pt-0.5">
               <span
-                className="font-heading font-black text-[28px] tracking-[0.08em] text-amber-400 inline-block leading-none"
+                className="font-heading font-black text-[25px] tracking-[0.18em] text-neutral-100 uppercase inline-block leading-none -skew-x-12 drop-shadow-[0_4px_10px_rgba(0,0,0,0.95)]"
                 style={{
-                  WebkitTextStroke: '2px #1d4ed8',
-                  textShadow: '0 4px 12px rgba(0,0,0,0.95), 0 0 18px rgba(245,158,11,0.55)',
+                  textShadow: '0 2px 0 #171717, 0 4px 14px rgba(0,0,0,0.95)',
                 }}
               >
                 AUDIOPACK
               </span>
+              <div className="mx-auto mt-1 w-24 h-[2px] bg-gradient-to-r from-transparent via-red-500 to-transparent" />
             </div>
 
-            {/* Center: 33-RPM Gold/Ivory Vinyl Label with Flat 2D Uploaded 171 Logo */}
+            {/* Center: Dark Spinning Vinyl Center + Flat 2D 171 Logo */}
             <div className="relative z-10 flex items-center justify-center my-auto">
-              <div className="w-40 h-40 rounded-full bg-gradient-to-br from-amber-100 via-amber-200 to-amber-400 border-[3px] border-amber-500 flex items-center justify-center p-4 shadow-[0_0_32px_rgba(245,158,11,0.45),inset_0_0_16px_rgba(0,0,0,0.25)]">
+              <div className="w-40 h-40 rounded-full border border-white/15 bg-black/35 backdrop-blur-[1px] flex items-center justify-center p-4 shadow-[0_0_28px_rgba(0,0,0,0.9)]">
                 <img
-                  src={getAssetUrl('/assets/gear-cards/logo-171-back.png')}
+                  src={getAssetUrl('/assets/gear-cards/logo-171-back-light.png')}
                   alt="171 Studio Logo 2D"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]"
                 />
               </div>
             </div>
 
-            {/* Bottom: Upside-Down AUDIOPACK (Exact Pokémon Card Back Symmetry) */}
-            <div className="relative z-10 w-full text-center select-none rotate-180">
+            {/* Bottom: Upside-Down AUDIOPACK in 171 Studio Angular Urban Style */}
+            <div className="relative z-10 w-full text-center select-none rotate-180 pb-0.5">
               <span
-                className="font-heading font-black text-[28px] tracking-[0.08em] text-amber-400 inline-block leading-none"
+                className="font-heading font-black text-[25px] tracking-[0.18em] text-neutral-100 uppercase inline-block leading-none -skew-x-12 drop-shadow-[0_4px_10px_rgba(0,0,0,0.95)]"
                 style={{
-                  WebkitTextStroke: '2px #1d4ed8',
-                  textShadow: '0 4px 12px rgba(0,0,0,0.95), 0 0 18px rgba(245,158,11,0.55)',
+                  textShadow: '0 2px 0 #171717, 0 4px 14px rgba(0,0,0,0.95)',
                 }}
               >
                 AUDIOPACK
               </span>
+              <div className="mx-auto mt-1 w-24 h-[2px] bg-gradient-to-r from-transparent via-red-500 to-transparent" />
             </div>
           </div>
         </div>
