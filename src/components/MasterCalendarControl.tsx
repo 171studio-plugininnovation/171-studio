@@ -107,7 +107,7 @@ export const MasterCalendarControl: React.FC = () => {
 
   // Sort blocked commitments by date ascending
   const sortedBlocks = useMemo(() => {
-    return [...blockedCommitments].sort((a, b) => a.date.localeCompare(b.date));
+    return blockedCommitments.toSorted((a, b) => a.date.localeCompare(b.date));
   }, [blockedCommitments]);
 
   return (

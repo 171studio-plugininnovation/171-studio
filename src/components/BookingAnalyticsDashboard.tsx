@@ -79,7 +79,7 @@ export const BookingAnalyticsDashboard: React.FC<BookingAnalyticsDashboardProps>
   // Peak slot detection
   const topSlot = useMemo(() => {
     if (peakHoursData.length === 0) return null;
-    return [...peakHoursData].sort((a, b) => b.sessioni - a.sessioni)[0];
+    return peakHoursData.toSorted((a, b) => b.sessioni - a.sessioni)[0];
   }, [peakHoursData]);
 
   // 2. Monthly Trend & Session Frequency (Month-by-Month)
@@ -94,7 +94,7 @@ export const BookingAnalyticsDashboard: React.FC<BookingAnalyticsDashboardProps>
 
   // Peak day detection
   const topDay = useMemo(() => {
-    return [...dayOfWeekData].sort((a, b) => b.sessioni - a.sessioni)[0];
+    return dayOfWeekData.toSorted((a, b) => b.sessioni - a.sessioni)[0];
   }, [dayOfWeekData]);
 
   // 4. Service Type Distribution

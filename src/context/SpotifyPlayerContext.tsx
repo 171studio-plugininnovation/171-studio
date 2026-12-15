@@ -71,7 +71,7 @@ export const SpotifyPlayerProvider: React.FC<{ children: React.ReactNode }> = ({
       const container = document.getElementById('spotify-embed-slot-global-root');
       if (!container || !isMounted) return;
 
-      container.innerHTML = '';
+      container.replaceChildren();
 
       try {
         IFrameAPI.createController(

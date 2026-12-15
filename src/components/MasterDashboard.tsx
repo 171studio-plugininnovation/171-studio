@@ -8351,7 +8351,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                       value={customTagInput}
                       onChange={(e) => setCustomTagInput(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
+                        if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                           e.preventDefault();
                           if (customTagInput.trim()) {
                             handleAddDirectTag(customTagInput);
