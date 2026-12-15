@@ -166,7 +166,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     siteContent.fiscalRegime,
   ]);
 
-  const finalPriceToPay = vatBreakdown.totalWithVat;
+  const finalPriceToPay = netPriceAfterDiscount;
 
   const handleApplyVoucher = (codeToApply?: string) => {
     const targetCode = (codeToApply ?? voucherInput).trim().toUpperCase();
