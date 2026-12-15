@@ -20,6 +20,8 @@
     "@radix-ui/react-tabs": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@rolldown/binding-win32-x64-msvc": "^1.2.15",
+    "@splinetool/react-spline": "^4.2.0",
+    "@splinetool/runtime": "^2.0.249",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-table": "^8.21.2",
     "@types/canvas-confetti": "^1.9.0",

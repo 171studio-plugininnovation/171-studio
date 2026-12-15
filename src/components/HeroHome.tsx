@@ -17,6 +17,7 @@ import { PageId } from '../types';
 import { useStudio } from '../context/StudioContext';
 import { StudioLogoLockup } from './StudioLogoLockup';
 import { AudioVisualizer } from './AudioVisualizer';
+import { SplineScene } from './SplineScene';
 import { getAssetUrl } from '../utils/assetPath';
 import { MixBeforeAfterSection } from './MixBeforeAfterSection';
 
@@ -129,6 +130,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
   const spotifyId = cleanSpotifyId(siteContent.spotifyPlaylistId);
   const youtubeId = cleanYoutubeId(siteContent.youtubePlaylistId);
+  const splineLandingUrl = (siteContent as { splineLandingUrl?: string }).splineLandingUrl || '';
 
   return (
     <div className="relative z-10 w-full bg-[#0A0A0B] text-[#F5F5F7]">
@@ -185,6 +187,14 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             className="relative min-h-[100svh] w-full flex flex-col items-center justify-between pt-8 pb-8 px-4 sm:px-8 overflow-hidden"
             aria-label="Ingresso 171 Studio"
           >
+            {/* Interactive 3D Spline background (when .splinecode URL is configured) */}
+            {splineLandingUrl && (
+              <SplineScene
+                sceneUrl={splineLandingUrl}
+                className="absolute inset-0 w-full h-full z-0"
+              />
+            )}
+
             {/* Subtle ambient studio grid (no duplicate photos) */}
             <div
               className="absolute inset-0 pointer-events-none opacity-25"
@@ -403,7 +413,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               </div>
 
               {showConfig && isMaster && (
-                <div className="p-4 rounded-xl bg-[#111113] border border-amber-500/30 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-4 rounded-xl bg-[#111113] border border-amber-500/30 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
                     value={siteContent.spotifyPlaylistId || ''}
@@ -416,6 +426,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     value={siteContent.youtubePlaylistId || ''}
                     onChange={(e) => updateSiteContent({ youtubePlaylistId: e.target.value.trim() })}
                     placeholder="ID Playlist YouTube"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0A0A0B] border border-white/10 text-xs text-white font-mono"
+                  />
+                  <input
+                    type="text"
+                    value={splineLandingUrl}
+                    onChange={(e) => updateSiteContent({ splineLandingUrl: e.target.value.trim() } as Record<string, unknown>)}
+                    placeholder="URL Scena Spline (.splinecode)"
                     className="w-full px-3 py-2 rounded-lg bg-[#0A0A0B] border border-white/10 text-xs text-white font-mono"
                   />
                 </div>
