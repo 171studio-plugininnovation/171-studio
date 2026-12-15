@@ -11,6 +11,63 @@ interface Logo3DProps {
 
 type Pt = [number, number];
 
+/**
+ * Computes an inward-offset polygon for recessed internal neon tubing,
+ * automatically handling both CW and CCW contour winding.
+ */
+function insetPolygon(pts: Pt[], inset: number): Pt[] {
+  if (pts.length < 3) return pts;
+  let area2 = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[(i + 1) % pts.length];
+    area2 += x1 * y2 - x2 * y1;
+  }
+  const sign = area2 >= 0 ? 1 : -1;
+
+  return pts.map((p, i) => {
+    const prev = pts[(i - 1 + pts.length) % pts.length];
+    const next = pts[(i + 1) % pts.length];
+
+    const dx1 = p[0] - prev[0];
+    const dy1 = p[1] - prev[1];
+    const len1 = Math.hypot(dx1, dy1) || 1;
+    const n1x = (-dy1 / len1) * sign;
+    const n1y = (dx1 / len1) * sign;
+
+    const dx2 = next[0] - p[0];
+    const dy2 = next[1] - p[1];
+    const len2 = Math.hypot(dx2, dy2) || 1;
+    const n2x = (-dy2 / len2) * sign;
+    const n2y = (dx2 / len2) * sign;
+
+    let nx = n1x + n2x;
+    let ny = n1y + n2y;
+    const nLen = Math.hypot(nx, ny) || 1;
+    nx /= nLen;
+    ny /= nLen;
+
+    return [p[0] + nx * inset, p[1] + ny * inset];
+  });
+}
+
+function createNeonTubeFromPolygon(
+  pts: Pt[],
+  zPos: number,
+  tubeRadius: number,
+  inset: number
+): THREE.TubeGeometry | null {
+  const insetPts = insetPolygon(pts, inset);
+  if (insetPts.length < 3) return null;
+  const path = new THREE.CurvePath<THREE.Vector3>();
+  for (let i = 0; i < insetPts.length; i++) {
+    const a = insetPts[i];
+    const b = insetPts[(i + 1) % insetPts.length];
+    path.add(new THREE.LineCurve3(new THREE.Vector3(a[0], a[1], zPos), new THREE.Vector3(b[0], b[1], zPos)));
+  }
+  return new THREE.TubeGeometry(path, insetPts.length * 2, tubeRadius, 6, true);
+}
+
 function createLetterShape(letter: string): THREE.Shape {
   const s = new THREE.Shape();
   const poly = (pts: Pt[]) => {
@@ -172,13 +229,27 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       reflectivity: 1.0,
     });
 
+    // Internal yellow neon material
+    const innerYellowNeon = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0xffe970),
+      emissive: new THREE.Color(0xffcc00),
+      emissiveIntensity: 3.0,
+      roughness: 0.15,
+      metalness: 0.1,
+    });
+
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
+
+    // Subtle internal neon light casting warm yellow onto nearby black metal bevels
+    const internalNeonGlow = new THREE.PointLight(0xffcf24, 9, 5);
+    internalNeonGlow.position.set(0, -0.1, 0.55);
+    rootGroup.add(internalNeonGlow);
 
     const buildLogoAssembly = () => {
       const assembly = new THREE.Group();
 
-      // 1. Extruded 171 emblem in glossy reflective black metal
+      // 1. Extruded 171 emblem in glossy reflective black metal + internal yellow neon
       const emblemScale = 1.02;
       const emblemOffsetY = 0.22;
       const targetWorldDepth = 0.21;
@@ -207,13 +278,19 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         geo.translate(0, 0, -emblemDepth / 2);
         const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
         emblemGroup.add(mesh);
+
+        // Internal yellow neon line recessed just inside the front face
+        const neonGeo = createNeonTubeFromPolygon(pts, emblemDepth / 2 + 0.022, 0.011, 0.042);
+        if (neonGeo) {
+          emblemGroup.add(new THREE.Mesh(neonGeo, innerYellowNeon));
+        }
       });
 
       emblemGroup.position.set(0, emblemOffsetY, 0);
       emblemGroup.scale.setScalar(emblemScale);
       assembly.add(emblemGroup);
 
-      // 2. "STUDIO" in matching reflective black metal & exact same depth, cleanly separated
+      // 2. "STUDIO" in matching reflective black metal + internal yellow neon
       const studioScale = 0.27;
       const studioOffsetX = 0.13;
       const studioOffsetY = -0.82;
@@ -247,6 +324,19 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         geo.translate(cursorX, 0, -studioDepth / 2);
         const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
         studioGroup.add(mesh);
+
+        // Internal yellow neon inside each STUDIO letter
+        const pts2D = shape.getPoints().map((v) => [v.x + cursorX, v.y] as Pt);
+        const neonGeo = createNeonTubeFromPolygon(
+          pts2D,
+          studioDepth / 2 + 0.022 / studioScale,
+          0.01 / studioScale,
+          0.065
+        );
+        if (neonGeo) {
+          studioGroup.add(new THREE.Mesh(neonGeo, innerYellowNeon));
+        }
+
         cursorX += w + letterGap;
       });
 
@@ -325,6 +415,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         }
       });
       reflectiveBlackMetal.dispose();
+      innerYellowNeon.dispose();
       envTexture.dispose();
       pmremGenerator.dispose();
       renderer.dispose();
