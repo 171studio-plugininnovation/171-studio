@@ -89,7 +89,7 @@ interface StudioContextType {
     userEmail?: string;
     userName?: string;
   }) => Promise<BookingRecord>;
-  updateBookingStatus: (id: string, status: BookingRecord['status'], cancellationReason?: string) => Promise<void>;
+  updateBookingStatus: (id: string, status: BookingRecord['status'], cancellationReason?: string) => Promise<{ success: boolean; error?: string }>;
   updateBookingPayment: (id: string, paymentStatus: BookingRecord['paymentStatus']) => void;
   updateBookingQuote: (
     id: string,
@@ -3386,9 +3386,9 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     id: string, 
     status: BookingRecord['status'], 
     cancellationReason?: string
-  ) => {
+  ): Promise<{ success: boolean; error?: string }> => {
     const targetBooking = bookings.find((b) => b.id === id);
-    if (!targetBooking) return;
+    if (!targetBooking) return { success: false, error: 'Prenotazione non trovata.' };
 
     const willSendConfirmation = status === 'confermata';
     const nowIso = new Date().toISOString();
@@ -3441,10 +3441,16 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     );
 
     try {
-      setDoc(doc(db, 'bookings', id), sanitizeForFirestore(updatedBooking), { merge: true }).catch((err) => {
-        handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
-      });
-    } catch {}
+      await setDoc(doc(db, 'bookings', id), sanitizeForFirestore(updatedBooking), { merge: true });
+    } catch (err: any) {
+      console.error('updateBookingStatus Firestore error:', err);
+      setBookings((prev) => prev.map((b) => (b.id === id ? targetBooking : b)));
+      const msg =
+        err?.code === 'permission-denied'
+          ? 'Permesso negato da Firestore: per modificare o annullare sessioni dal Pannello Master accedi con Google (171studiomessina@gmail.com).'
+          : 'Errore di salvataggio su Firestore. Riprova.';
+      return { success: false, error: msg };
+    }
 
     // Automatically send confirmation email upon approval
     if (willSendConfirmation) {
@@ -3461,6 +3467,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
         console.error('Error sending confirmation email:', e);
       }
     }
+    return { success: true };
   };
 
   /**

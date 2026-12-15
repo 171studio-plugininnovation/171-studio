@@ -742,7 +742,12 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     const target = bookingToCancel;
     const reason = cancelReasonDraft.trim() || "Annullata dallo Studio";
     setBookingToCancel(null);
-    await updateBookingStatus(target.id, 'annullata', reason);
+    const res = await updateBookingStatus(target.id, 'annullata', reason);
+    if (!res.success) {
+      setDeskActionNotice(`⚠️ ${res.error || 'Impossibile annullare la sessione su Firestore.'}`);
+      setTimeout(() => setDeskActionNotice(null), 8000);
+      return;
+    }
     setDeskActionNotice(`Sessione #${target.orderCode} (${target.userName}) ANNULLATA e spostata nello Storico.`);
     setTimeout(() => setDeskActionNotice(null), 5000);
   };
