@@ -133,8 +133,9 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
             <motion.img
               src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
               alt="171 Studio Loading"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
+              animate={{ rotateY: 360 }}
+              transition={{ duration: 1.05, repeat: Infinity, ease: 'linear' }}
+              style={{ transformPerspective: 900 }}
               className="w-24 h-24 object-contain"
             />
             <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400">
@@ -184,10 +185,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
             <div className="relative z-10 flex flex-col items-center text-center max-w-2xl my-auto py-8">
               <motion.div
                 animate={{
-                  y: [0, -10, 0],
-                  rotateY: [-6, 6, -6],
+                  y: [0, -8, 0],
+                  rotateY: 360,
                 }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                transition={{
+                  y: { duration: 4, repeat: Infinity, ease: 'easeInOut' },
+                  rotateY: { duration: 8, repeat: Infinity, ease: 'linear' },
+                }}
                 style={{ transformPerspective: 900 }}
                 className="mb-6"
               >
@@ -448,7 +452,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
               </div>
             </section>
 
-            {/* 03 · MIX PRIMA & DOPO (3 EXAMPLES: PRIMA / GAINSTAGED / DOPO) */}
+            {/* 03 · MIX PRIMA & DOPO (3 EXAMPLES: PRIMA / DOPO) */}
             <MixBeforeAfterSection />
 
             {/* 04 · CONVERSION CTA WITH SPINNING LOGO TO BOOKING */}
