@@ -3003,7 +3003,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                     value={formData.paypalEmail}
                     onChange={(e) => setFormData({ ...formData, paypalEmail: e.target.value.trim() })}
                     className="flex-1 px-4 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white font-mono focus:border-amber-400 outline-none"
-                    placeholder="vkrealhakiesake@gmail.com"
+                    placeholder="171studiomessina@gmail.com"
                   />
                   <a
                     href={getPayPalPaymentUrl(50, '171-TEST', formData.paypalEmail || STUDIO_PAYPAL_EMAIL)}
@@ -5353,7 +5353,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                           <span>{order.paymentStatus === 'saldato' ? 'Saldato via PayPal' : 'In attesa saldo PayPal'}</span>
                         </div>
                         <div className="text-neutral-400 truncate">
-                          Destinatario: <strong className="text-amber-400">{order.paypalEmail || 'vkrealhakiesake@gmail.com'}</strong>
+                          Destinatario: <strong className="text-amber-400">{order.paypalEmail || '171studiomessina@gmail.com'}</strong>
                         </div>
                         {order.paypalTransactionId && (
                           <div className="text-neutral-300 font-mono select-all truncate">
@@ -5381,13 +5381,13 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                           type="button"
                           onClick={() => {
                             const enteredTx = window.prompt(
-                              `Conferma ricezione pagamento su vkrealhakiesake@gmail.com per Ordine #${order.orderCode} (€${order.totalAmount.toFixed(2)}).\n\nInserisci l'ID Transazione / Codice Ricevuta PayPal:`,
+                              `Conferma ricezione pagamento su 171studiomessina@gmail.com per Ordine #${order.orderCode} (€${order.totalAmount.toFixed(2)}).\n\nInserisci l'ID Transazione / Codice Ricevuta PayPal:`,
                               order.paypalTransactionId || ''
                             );
                             if (enteredTx === null) return;
                             try {
                               confirmAlbumOrderPayPalPayment(order.id, enteredTx.trim() || undefined);
-                              setOrderActionNotice(`Pagamento PayPal registrato per #${order.orderCode} (€${order.totalAmount.toFixed(2)} a vkrealhakiesake@gmail.com).`);
+                              setOrderActionNotice(`Pagamento PayPal registrato per #${order.orderCode} (€${order.totalAmount.toFixed(2)} a 171studiomessina@gmail.com).`);
                               setTimeout(() => setOrderActionNotice(null), 4000);
                             } catch (err: any) {
                               alert(err?.message || 'Errore durante la registrazione del pagamento.');

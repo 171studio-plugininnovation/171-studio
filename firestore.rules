@@ -301,14 +301,16 @@ service cloud.firestore {
 
     // User accounts collection: multi-device profile sync with strict anti-escalation
     match /users/{userId} {
-      allow read: if true;
+      allow read: if isMaster() || (isSignedIn() && request.auth.uid == userId) || isTokenEmailOwner(resource.data.email);
       allow create: if isValidUser(request.resource.data) && (
-        isMaster() ||
-        !('role' in request.resource.data) ||
-        request.resource.data.role != 'master'
+        isMaster() || (
+          isTokenEmailOwner(request.resource.data.email) &&
+          (!('role' in request.resource.data) || request.resource.data.role != 'master')
+        )
       );
       allow update: if isValidUser(request.resource.data) && (
         isMaster() || (
+          isTokenEmailOwner(resource.data.email) &&
           request.resource.data.role == resource.data.role &&
           request.resource.data.email == resource.data.email
         )
@@ -356,14 +358,14 @@ service cloud.firestore {
 
     // Client deliveries & stems
     match /client_deliveries/{deliveryId} {
-      allow read: if true;
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create, update: if isMaster() && isValidClientDelivery(request.resource.data);
       allow delete: if isMaster();
     }
 
     // Dedicated voucher redemptions audit
     match /voucher_redemptions/{redemptionId} {
-      allow read: if isMaster() || isSignedIn();
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create: if isValidVoucherRedemption(request.resource.data);
       allow update: if false;
       allow delete: if isMaster();
@@ -371,7 +373,7 @@ service cloud.firestore {
 
     // Plugin bug reports
     match /plugin_bug_reports/{reportId} {
-      allow read: if true;
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create: if isValidPluginBugReport(request.resource.data);
       allow update: if isMaster() && isValidPluginBugReport(request.resource.data);
       allow delete: if isMaster();

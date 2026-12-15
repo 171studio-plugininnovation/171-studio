@@ -28,7 +28,7 @@ export function generateOrderCode(bookingId?: string): string {
 }
 
 /**
- * Generates the direct PayPal payment URL for vkrealhakiesake@gmail.com
+ * Generates the direct PayPal payment URL for 171studiomessina@gmail.com
  * pre-filled with the exact final session amount, order code, and optional tax (IVA).
  */
 export function getPayPalPaymentUrl(
@@ -68,7 +68,7 @@ export function getPayPalDonationUrl(
 /**
  * Alternative direct PayPal.Me link (easy mobile checkout)
  */
-export function getPayPalMeUrl(amount?: number, paypalUser: string = 'vkrealhakiesake'): string {
+export function getPayPalMeUrl(amount?: number, paypalUser: string = '171studiomessina'): string {
   if (amount && amount > 0) {
     const formattedAmount = Number.isInteger(amount) ? amount.toString() : amount.toFixed(2);
     return `https://paypal.me/${paypalUser}/${formattedAmount}EUR`;
@@ -631,7 +631,7 @@ export function buildBookingConfirmedEmailHtml(
       </a>
 
       <p style="margin: 14px 0 0; font-size: 12px; color: #93c5fd;">
-        Link diretto PayPal: <a href="${paypalUrl}" style="color: #60a5fa; text-decoration: underline;">Clicca qui</a> • Link rapido PayPal.Me: <a href="${paypalMeUrl}" style="color: #60a5fa; text-decoration: underline;">paypal.me/vkrealhakiesake</a>
+        Link diretto PayPal: <a href="${paypalUrl}" style="color: #60a5fa; text-decoration: underline;">Clicca qui</a> • Link rapido PayPal.Me: <a href="${paypalMeUrl}" style="color: #60a5fa; text-decoration: underline;">paypal.me/171studiomessina</a>
       </p>
     </div>
 
@@ -1237,7 +1237,7 @@ ${order.shippingMethod === 'pickup'
   : `La spedizione verrà effettuata all'indirizzo: ${order.shippingAddress}, ${order.shippingCity || ''}. Ti invieremo il tracking non appena affidato al corriere.`}
 
 Link per saldare con PayPal protetto:
-${order.paypalPaymentUrl || `https://www.paypal.com/paypalme/vkrealhakiesake/${order.totalAmount.toFixed(2)}`}
+${order.paypalPaymentUrl || `https://www.paypal.com/paypalme/171studiomessina/${order.totalAmount.toFixed(2)}`}
 
 Grazie per sostenere la musica indipendente di 171 Studio!
 Igor Rozanov — 171 Studio Messina

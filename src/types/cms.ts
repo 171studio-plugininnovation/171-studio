@@ -652,7 +652,7 @@ export interface EmailLog {
 }
 
 export const MASTER_EMAIL = '171studiomessina@gmail.com';
-export const STUDIO_PAYPAL_EMAIL = 'vkrealhakiesake@gmail.com';
+export const STUDIO_PAYPAL_EMAIL = '171studiomessina@gmail.com';
 
 export interface AlbumOrderRecord {
   id: string;
@@ -692,7 +692,7 @@ export interface AlbumOrderRecord {
   
   // PayPal Payment & Transaction Tracking
   paypalPaymentUrl?: string;
-  paypalEmail?: string; // vkrealhakiesake@gmail.com
+  paypalEmail?: string; // 171studiomessina@gmail.com
   paypalTransactionId?: string; // e.g. "PAYID-TGC-982134"
   paypalPaidAt?: string;
   paypalAmountPaid?: number;
@@ -710,7 +710,7 @@ export interface PluginDonationRecord {
   amount: number;
   currency: 'EUR' | 'USD';
   paypalTransactionId?: string; // Must be validated (>= 5 chars & unique)
-  paypalEmail: string; // vkrealhakiesake@gmail.com
+  paypalEmail: string; // 171studiomessina@gmail.com
   paypalPaymentUrl?: string;
   paypalPaidAt?: string;
   status: 'in_attesa_pagamento' | 'convalidata';

@@ -156,27 +156,27 @@ async function runAudit() {
   // -------------------------------------------------------------
   console.log('\n\x1b[36m[SUITE 3/6] Verifica PayPal Business & Listino Microfoni...\x1b[0m');
 
-  assertTest('PayPal', 'Email PayPal Business Ufficiale Conforme (vkrealhakiesake@gmail.com)',
-    STUDIO_PAYPAL_EMAIL === 'vkrealhakiesake@gmail.com',
+  assertTest('PayPal', 'Email PayPal Business Ufficiale Conforme (171studiomessina@gmail.com)',
+    STUDIO_PAYPAL_EMAIL === '171studiomessina@gmail.com',
     `Email attuale: ${STUDIO_PAYPAL_EMAIL}`
   );
 
   const paypalCheckout = getPayPalPaymentUrl(70, '171-ORD-112233', STUDIO_PAYPAL_EMAIL);
   assertTest('PayPal', 'URL Checkout Saldo PayPal con Currency EUR e Importo Esatto',
-    paypalCheckout.includes('business=vkrealhakiesake%40gmail.com') &&
+    paypalCheckout.includes('business=171studiomessina%40gmail.com') &&
     paypalCheckout.includes('amount=70.00') &&
     paypalCheckout.includes('currency_code=EUR')
   );
 
-  const paypalMeLink = getPayPalMeUrl(50, 'vkrealhakiesake');
+  const paypalMeLink = getPayPalMeUrl(50, '171studiomessina');
   assertTest('PayPal', 'PayPal.Me Mobile Quick-Pay Link',
-    paypalMeLink === 'https://paypal.me/vkrealhakiesake/50EUR'
+    paypalMeLink === 'https://paypal.me/171studiomessina/50EUR'
   );
 
   const donationUrl = getPayPalDonationUrl(20, '171 RealTune', STUDIO_PAYPAL_EMAIL);
   assertTest('PayPal', 'URL Donazione Libera Sviluppo Plugin',
     donationUrl.includes('cmd=_donations') &&
-    donationUrl.includes('business=vkrealhakiesake%40gmail.com') &&
+    donationUrl.includes('business=171studiomessina%40gmail.com') &&
     donationUrl.includes('amount=20.00')
   );
 

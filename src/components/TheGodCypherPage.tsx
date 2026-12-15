@@ -183,7 +183,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
     setVerificationError(null);
     setVerificationSuccessMessage(null);
 
-    // Open PayPal checkout URL to vkrealhakiesake@gmail.com
+    // Open PayPal checkout URL to 171studiomessina@gmail.com
     if (newOrder.paypalPaymentUrl) {
       try {
         window.open(newOrder.paypalPaymentUrl, '_blank');
@@ -1194,7 +1194,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                       Completa il Pagamento PayPal
                     </h4>
                     <div className="text-xs text-neutral-300 font-mono mt-1">
-                      Destinatario: <strong className="text-amber-400">vkrealhakiesake@gmail.com</strong> • Importo Esatto: <strong className="text-white">€{completedOrder.totalAmount.toFixed(2)}</strong>
+                      Destinatario: <strong className="text-amber-400">171studiomessina@gmail.com</strong> • Importo Esatto: <strong className="text-white">€{completedOrder.totalAmount.toFixed(2)}</strong>
                     </div>
                   </div>
 
@@ -1229,14 +1229,14 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                         <span>FASE 1: Effettua il Pagamento su PayPal</span>
                       </span>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-black/60 border border-[#ffc439]/30 text-[#ffc439]">
-                        vkrealhakiesake@gmail.com
+                        171studiomessina@gmail.com
                       </span>
                     </div>
                     <p className="text-[11px] font-mono text-neutral-300 leading-relaxed">
-                      Clicca sul pulsante per aprire PayPal e inviare l'importo di <strong className="text-white">€{completedOrder.totalAmount.toFixed(2)}</strong> a favore di <strong className="text-amber-400">vkrealhakiesake@gmail.com</strong> (specificando come nota/causale <strong className="text-white">#{completedOrder.orderCode}</strong>).
+                      Clicca sul pulsante per aprire PayPal e inviare l'importo di <strong className="text-white">€{completedOrder.totalAmount.toFixed(2)}</strong> a favore di <strong className="text-amber-400">171studiomessina@gmail.com</strong> (specificando come nota/causale <strong className="text-white">#{completedOrder.orderCode}</strong>).
                     </p>
                     <a
-                      href={completedOrder.paypalPaymentUrl || `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent('vkrealhakiesake@gmail.com')}&currency_code=EUR&amount=${completedOrder.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${completedOrder.orderCode})`)}`}
+                      href={completedOrder.paypalPaymentUrl || `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent('171studiomessina@gmail.com')}&currency_code=EUR&amount=${completedOrder.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${completedOrder.orderCode})`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full py-2.5 px-4 rounded-xl bg-[#ffc439] hover:bg-[#f4b82d] text-black font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
@@ -1350,7 +1350,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                       Pagamento Verificato: Download Sbloccato!
                     </h4>
                     <div className="text-xs text-neutral-300 font-mono mt-1">
-                      Accreditato a: <strong className="text-amber-400">vkrealhakiesake@gmail.com</strong>
+                      Accreditato a: <strong className="text-amber-400">171studiomessina@gmail.com</strong>
                     </div>
                   </div>
 
@@ -1655,7 +1655,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
 
                 <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-neutral-400 text-center">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Destinatario PayPal: <strong className="text-amber-400">vkrealhakiesake@gmail.com</strong> • Convalida & Download Immediati</span>
+                  <span>Destinatario PayPal: <strong className="text-amber-400">171studiomessina@gmail.com</strong> • Convalida & Download Immediati</span>
                 </div>
               </form>
             )}

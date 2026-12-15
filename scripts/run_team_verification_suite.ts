@@ -4,7 +4,7 @@
  * Verifies all 6 critical functional pillars requested by user:
  * 1. Email System (Templates, Variable Interpolation, HTML generation, 1-Click Gmail, Mailto, Webhook/EmailJS Fallbacks)
  * 2. Automatismi (Unique Order Codes, Google Calendar 1-Click Web URL, .ICS Generation, Booking Slot Calculators, Voucher Engine)
- * 3. PayPal Integration (Business destination vkrealhakiesake@gmail.com, PayPal.Me, Donations, Studio Services + Surcharges)
+ * 3. PayPal Integration (Business destination 171studiomessina@gmail.com, PayPal.Me, Donations, Studio Services + Surcharges)
  * 4. Counter Visite & Studio Telemetry (Marketing baseline 1280, 30-min session debounce, Live Producers online 3-7, Firestore & LocalStorage schema)
  * 5. Boutique Plugins Packages v2.2.5 (ZIP archives, VST3, Standalone EXE, Documentation, Removal of DriveOptocom, MasterGlue Dec 1)
  * 6. Live Production Server Smoke Checks (https://171studio.it, HTTP 200, Bundle Hash, SSL, Live Content)
@@ -145,8 +145,8 @@ assertTest('Email System', 'Generazione HTML completo per email di conferma sess
   if (!html.includes('171 Studio') || !html.includes(sampleBooking.orderCode)) {
     throw new Error('HTML non contiene codice ordine o intestazione studio');
   }
-  if (!html.includes('vkrealhakiesake@gmail.com')) {
-    throw new Error('Email PayPal vkrealhakiesake@gmail.com non trovata nel corpo HTML');
+  if (!html.includes('171studiomessina@gmail.com')) {
+    throw new Error('Email PayPal 171studiomessina@gmail.com non trovata nel corpo HTML');
   }
   if (!html.includes('Warm Audio WA-47jr')) {
     throw new Error('Nota microfono scelto non inclusa nel riepilogo email');
@@ -168,7 +168,7 @@ assertTest('Email System', 'Generazione HTML completo per email di ricezione ses
 assertTest('Email System', 'Generazione URL 1-Click Gmail Web Compose (Zero backend, Zero auth required)', () => {
   const to = 'cliente@test.com';
   const subject = 'Conferma Sessione 171 Studio';
-  const body = 'Gentile Cliente,\nLa sessione è confermata.\nLink PayPal: https://paypal.me/vkrealhakiesake';
+  const body = 'Gentile Cliente,\nLa sessione è confermata.\nLink PayPal: https://paypal.me/171studiomessina';
   const gmailUrl = getGmailWebComposeUrl(to, subject, body);
 
   if (!gmailUrl.startsWith('https://mail.google.com/mail/?view=cm&fs=1')) {
@@ -294,12 +294,12 @@ assertTest('Automatismi', 'Motore tariffe: Pacchetti Messina (4h 90€, 8h 150�
 // ========================================================================================
 console.log('\n\x1b[34m[PILLAR 3/6] LINK PAYPAL, EMAIL COMMERCIALE & TARIFFE MICROFONI\x1b[0m');
 
-assertTest('Link PayPal', 'Verifica destinatario business ufficiale (vkrealhakiesake@gmail.com)', () => {
-  if (STUDIO_PAYPAL_EMAIL !== 'vkrealhakiesake@gmail.com') {
+assertTest('Link PayPal', 'Verifica destinatario business ufficiale (171studiomessina@gmail.com)', () => {
+  if (STUDIO_PAYPAL_EMAIL !== '171studiomessina@gmail.com') {
     throw new Error(`Email PayPal ufficiale errata: ${STUDIO_PAYPAL_EMAIL}`);
   }
   const testUrl = getPayPalPaymentUrl(100, 'TEST-123');
-  if (!testUrl.includes('business=' + encodeURIComponent('vkrealhakiesake@gmail.com'))) {
+  if (!testUrl.includes('business=' + encodeURIComponent('171studiomessina@gmail.com'))) {
     throw new Error(`Email business non codificata correttamente nel link: ${testUrl}`);
   }
   return `Destinatario business certificato: ${STUDIO_PAYPAL_EMAIL}`;
@@ -313,15 +313,15 @@ assertTest('Link PayPal', 'Verifica parametri query URL (cmd=_xclick, currency_c
   return url;
 });
 
-assertTest('Link PayPal', 'Verifica link PayPal.Me mobile rapido (https://paypal.me/vkrealhakiesake/XXEUR)', () => {
+assertTest('Link PayPal', 'Verifica link PayPal.Me mobile rapido (https://paypal.me/171studiomessina/XXEUR)', () => {
   const meUrl = getPayPalMeUrl(90);
-  if (meUrl !== 'https://paypal.me/vkrealhakiesake/90EUR') {
+  if (meUrl !== 'https://paypal.me/171studiomessina/90EUR') {
     throw new Error(`Link PayPal.Me non valido: ${meUrl}`);
   }
   return meUrl;
 });
 
-assertTest('Link PayPal', 'Verifica link donazione libera plugin (cmd=_donations, vkrealhakiesake@gmail.com)', () => {
+assertTest('Link PayPal', 'Verifica link donazione libera plugin (cmd=_donations, 171studiomessina@gmail.com)', () => {
   const donUrl = getPayPalDonationUrl(15, '171 RealTune');
   if (!donUrl.includes('cmd=_donations')) throw new Error('cmd non è _donations');
   if (!donUrl.includes('amount=15.00')) throw new Error('Importo donazione errato');

@@ -1232,7 +1232,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
                               </div>
 
                               <div className="text-[11px] text-neutral-300 space-y-1">
-                                <div>Destinatario: <strong className="text-amber-400">{order.paypalEmail || 'vkrealhakiesake@gmail.com'}</strong></div>
+                                <div>Destinatario: <strong className="text-amber-400">{order.paypalEmail || '171studiomessina@gmail.com'}</strong></div>
                                 {order.paypalTransactionId && (
                                   <div className="flex items-center gap-1.5 text-emerald-300">
                                     <span>Transazione:</span>

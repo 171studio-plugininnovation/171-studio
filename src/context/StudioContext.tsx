@@ -3739,7 +3739,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   /**
    * Creates a dummy test booking record and triggers both the receipt email and confirmation email flow
-   * linked to 171studiomessina@gmail.com -> vkrealhakiesake@gmail.com.
+   * linked to 171studiomessina@gmail.com -> 171studiomessina@gmail.com.
    */
   const triggerTestBookingAndConfirmationEmail = async (
     recipientEmail: string = STUDIO_PAYPAL_EMAIL
@@ -3769,7 +3769,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       time: '15:00',
       endTime: '17:00',
       estimatedPrice: 50,
-      notes: 'Verifica automazione email 171studiomessina@gmail.com -> vkrealhakiesake@gmail.com',
+      notes: 'Verifica automazione email 171studiomessina@gmail.com -> 171studiomessina@gmail.com',
       status: 'confermata',
       paymentStatus: 'in_attesa',
       paypalPaymentUrl: paypalUrl,
