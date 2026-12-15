@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, X, Sparkles, UserCheck, MessageSquare, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
-import { generateGrootResponse, getGrootInitialGreeting } from '../utils/grootAiEngine';
+import { askGrootSmart, getGrootInitialGreeting } from '../utils/grootAiEngine';
 import { GrootMascot3D, GrootMotionState } from './GrootMascot3D';
 import type { PageId } from '../types';
 import type { SupportReason } from '../types/cms';
@@ -68,7 +68,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
     }
   }, [messages, showEscalateForm, isOpen]);
 
-  const sendToGroot = (rawText: string) => {
+  const sendToGroot = async (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed) return;
     if (motionTimerRef.current) clearTimeout(motionTimerRef.current);
@@ -78,7 +78,9 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
       sender: 'user',
       text: trimmed,
     };
-    const res = generateGrootResponse(trimmed);
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
+    const res = await askGrootSmart(trimmed, messages);
     const botMsg: LocalGrootMsg = {
       id: `g-${Date.now() + 1}`,
       sender: 'groot',
@@ -86,18 +88,15 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
       needsHumanHelp: res.needsHumanHelp,
       suggestedReason: res.suggestedReason,
     };
-    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setMessages((prev) => [...prev, botMsg]);
     setQuickReplies(res.quickReplies);
-    setInput('');
     if (res.suggestedReason) {
       setEscalateReason(res.suggestedReason);
     }
+    setGrootMotion('talking');
     motionTimerRef.current = setTimeout(() => {
-      setGrootMotion('talking');
-      motionTimerRef.current = setTimeout(() => {
-        setGrootMotion(res.needsHumanHelp ? 'escalate' : 'idle');
-      }, 2200);
-    }, 350);
+      setGrootMotion(res.needsHumanHelp ? 'escalate' : 'idle');
+    }, 2200);
   };
 
   const openEscalationWithLastContext = (preferredReason?: SupportReason) => {
