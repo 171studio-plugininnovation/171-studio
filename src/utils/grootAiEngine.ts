@@ -45,7 +45,7 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
   }
 
   // Booking & Quote flow
-  if (/\b(preventiv|prenot|prezz|cost|quanto|pagament|paypal|scont|coupon|voucher)\b/.test(q)) {
+  if (/\b(preventiv\w*|prenot\w*|prezz\w*|cost\w*|quanto|pagament\w*|paypal|scont\w*|coupon|voucher)\b/.test(q)) {
     return {
       reply:
         'Su 171 Studio la richiesta è gratuita: vai su "Prenota Sessione", scegli servizio, data, orario e microfono e clicca "Richiedi Preventivo". Il fonico preparerà il preventivo su misura direttamente nel tuo Account (dove potrai anche applicare eventuali codici sconto dopo la conferma e vedere i metodi di pagamento PayPal o in studio).',
@@ -56,7 +56,7 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
   }
 
   // Cancellation / 24h rule
-  if (/\b(annull|cancell|spost|rimand|24h|24 ore)\b/.test(q)) {
+  if (/\b(annull\w*|cancell\w*|spost\w*|rimand\w*|24h|24 ore)\b/.test(q)) {
     return {
       reply:
         'Puoi annullare o gestire la tua sessione direttamente da "Il Mio Account" fino a 24 ore prima dell\'orario prenotato. Le sessioni annullate vengono spostate nello Storico. Se hai un imprevisto sotto le 24 ore, inoltra subito un messaggio a Igor!',
@@ -67,7 +67,7 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
   }
 
   // Gear Locker / Microphones / Monitors
-  if (/\b(microfon|mic|rode|nt1|lewitt|ray|apollo|palmer|kali|auratone|c50a|sennheiser|hd600|cuffi|attrezzatur|strumentazion)\b/.test(q)) {
+  if (/\b(microfon\w*|mic|rode|nt1|lewitt|ray|apollo|palmer|kali|auratone|c50a|sennheiser|hd600|cuffi\w*|attrezzatur\w*|strumentazion\w*)\b/.test(q)) {
     return {
       reply:
         'In regia a Messina lavoriamo con RØDE NT1 Black Signature, Lewitt RAY con sensore AURA, interfaccia Universal Audio Apollo Twin X Duo Heritage (192 kHz), controller passivo Palmer Monicon L, monitor Kali Audio LP-6 2nd Wave + Auratone C50A, cuffie Sennheiser HD 600 & Audio-Technica ATH-M50x/M30x e filtraggio Black Lion Audio PG-1. Puoi esplorare le schede 3D nella sezione "Studio" (#chi-siamo)!',
@@ -78,7 +78,7 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
   }
 
   // Mix & Master / Online / Stems / Delivery
-  if (/\b(mix|master|stem|stems|online|distanz|tracce|wav|mp3|deliver|consegn|drive)\b/.test(q)) {
+  if (/\b(mix|master\w*|stem\w*|online|distanz\w*|tracc\w*|wav|mp3|deliver\w*|consegn\w*|drive)\b/.test(q)) {
     return {
       reply:
         'Eseguiamo sia sessioni in studio a Messina (con 1h di recording inclusa nei pacchetti Mix & Master) sia Mix & Master Online a distanza. Dopo la conferma del preventivo puoi inviare i tuoi stems dal tuo Account e riceverai il link Google Drive definitivo direttamente nel tuo profilo.',
@@ -89,7 +89,7 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
   }
 
   // Location & Hours
-  if (/\b(dove|indirizz|messina|via|studio|sede|orari|quando|aperti)\b/.test(q)) {
+  if (/\b(dove|indirizz\w*|messina|via|studio|sede|orar\w*|quando|apert\w*)\b/.test(q)) {
     return {
       reply:
         '171 Studio si trova a Messina in Via Placida 75 (98121 Messina, Sicilia). Riceviamo su prenotazione dal lunedì alla domenica, con fasce pomeridiane, serali e pack weekend.',
@@ -100,7 +100,7 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
   }
 
   // Plugins / Bug / Album
-  if (/\b(plugin|realtune|easyvoice|vst|au|album|god cypher|cd|download|bug)\b/.test(q)) {
+  if (/\b(plugin\w*|realtune|easyvoice|vst|au|album|god cypher|cd|download|bug)\b/.test(q)) {
     return {
       reply:
         'I nostri plugin DSP (171 RealTune, 171 EasyVoice e gli altri tool) sono scaricabili gratuitamente nella sezione "Plugin DSP" accedendo al tuo Account. Per "The God Cypher" trovi tutti i link ufficiali e gli ordini nella sezione Album.',
