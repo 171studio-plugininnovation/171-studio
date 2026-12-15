@@ -130,14 +130,28 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[150] bg-[#0A0A0B]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-6"
           >
-            <motion.img
-              src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
-              alt="171 Studio Loading"
-              animate={{ rotateY: 360 }}
-              transition={{ duration: 1.05, repeat: Infinity, ease: 'linear' }}
-              style={{ transformPerspective: 900 }}
-              className="w-24 h-24 object-contain"
-            />
+            <div style={{ perspective: 900 }}>
+              <motion.div
+                animate={{ rotateY: 360 }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+                style={{ transformStyle: 'preserve-3d' }}
+                className="relative w-24 h-24"
+              >
+                <img
+                  src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
+                  alt="171 Studio Loading"
+                  style={{ backfaceVisibility: 'hidden' }}
+                  className="absolute inset-0 w-full h-full object-contain"
+                />
+                <img
+                  src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
+                  alt=""
+                  aria-hidden="true"
+                  style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+                  className="absolute inset-0 w-full h-full object-contain"
+                />
+              </motion.div>
+            </div>
             <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400">
               Apertura Desk Prenotazioni...
             </span>
@@ -183,20 +197,31 @@ export const HeroHome: React.FC<HeroHomeProps> = ({ onNavigate }) => {
 
             {/* Center Moving Logo + Enter CTA */}
             <div className="relative z-10 flex flex-col items-center text-center max-w-2xl my-auto py-8">
-              <motion.div
-                animate={{
-                  y: [0, -8, 0],
-                  rotateY: 360,
-                }}
-                transition={{
-                  y: { duration: 4, repeat: Infinity, ease: 'easeInOut' },
-                  rotateY: { duration: 8, repeat: Infinity, ease: 'linear' },
-                }}
-                style={{ transformPerspective: 900 }}
-                className="mb-6"
-              >
-                <StudioLogoLockup size="lg" onClick={handleEnterSite} />
-              </motion.div>
+              <div style={{ perspective: 1000 }} className="mb-6">
+                <motion.div
+                  animate={{
+                    y: [0, -8, 0],
+                    rotateY: 360,
+                  }}
+                  transition={{
+                    y: { duration: 4, repeat: Infinity, ease: 'easeInOut' },
+                    rotateY: { duration: 8, repeat: Infinity, ease: 'linear' },
+                  }}
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="relative"
+                >
+                  <div style={{ backfaceVisibility: 'hidden' }}>
+                    <StudioLogoLockup size="lg" onClick={handleEnterSite} />
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+                    className="absolute inset-0 flex items-center justify-center"
+                  >
+                    <StudioLogoLockup size="lg" onClick={handleEnterSite} />
+                  </div>
+                </motion.div>
+              </div>
 
               <p className="text-base sm:text-xl font-light text-neutral-300 max-w-lg mb-8 leading-relaxed">
                 {siteContent.heroTagline}
