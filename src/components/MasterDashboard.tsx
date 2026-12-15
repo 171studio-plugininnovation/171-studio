@@ -229,6 +229,9 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
   const [historyFilter, setHistoryFilter] = useState<'tutte' | 'confermata' | 'completata' | 'annullata'>('tutte');
   const [historySearch, setHistorySearch] = useState('');
   const [selectedBookingDossier, setSelectedBookingDossier] = useState<BookingRecord | null>(null);
+  const [bookingToCancel, setBookingToCancel] = useState<BookingRecord | null>(null);
+  const [cancelReasonDraft, setCancelReasonDraft] = useState<string>("Richiesta dall'artista o orario non disponibile");
+  const [bookingToDelete, setBookingToDelete] = useState<BookingRecord | null>(null);
   const [syncingBookingId, setSyncingBookingId] = useState<string | null>(null);
   const [calendarNotice, setCalendarNotice] = useState<string | null>(null);
   const [isTestingGmail, setIsTestingGmail] = useState(false);
@@ -272,6 +275,24 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     ...DEFAULT_EMAIL_TEMPLATES,
     ...(siteContent.emailTemplates || {}),
   }));
+
+  // Keep local CMS & email template drafts in sync when Firestore loads/updates siteContent
+  React.useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      ...siteContent,
+      frontpageSpecs: siteContent.frontpageSpecs || prev.frontpageSpecs || DEFAULT_FRONTPAGE_SPECS,
+      aboutValues: siteContent.aboutValues || prev.aboutValues || DEFAULT_PAGE_VALUES,
+      pluginBenefits: siteContent.pluginBenefits || prev.pluginBenefits || DEFAULT_PLUGIN_BENEFITS,
+      albumPlayer: siteContent.albumPlayer || prev.albumPlayer || DEFAULT_ALBUM_CONFIG,
+    }));
+    if (siteContent.emailTemplates) {
+      setEmailTemplatesForm({
+        ...DEFAULT_EMAIL_TEMPLATES,
+        ...siteContent.emailTemplates,
+      });
+    }
+  }, [siteContent]);
 
   // Voucher creation state
   const [showAddVoucher, setShowAddVoucher] = useState(false);
@@ -331,7 +352,14 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
 
   const handleSaveCMS = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    updateSiteContent(formData);
+    updateSiteContent({
+      ...formData,
+      // Preserve live collection fields managed by dedicated tabs
+      vouchers: siteContent.vouchers,
+      plugins: siteContent.plugins,
+      calendarSettings: siteContent.calendarSettings,
+      registrationDiscountEnabled: siteContent.registrationDiscountEnabled,
+    });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3500);
   };
@@ -680,10 +708,18 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     }
   };
 
-  const handleCancelFromDesk = async (b: BookingRecord) => {
-    const reason = window.prompt("Motivo annullamento (opzionale per lo storico):", "Richiesta dall'artista o orario non disponibile");
-    await updateBookingStatus(b.id, 'annullata', reason || undefined);
-    setDeskActionNotice(`Sessione #${b.orderCode} (${b.userName}) ANNULLATA e spostata nello Storico.`);
+  const handleCancelFromDesk = (b: BookingRecord) => {
+    setBookingToCancel(b);
+    setCancelReasonDraft("Richiesta dall'artista o orario non disponibile");
+  };
+
+  const confirmCancelBooking = async () => {
+    if (!bookingToCancel) return;
+    const target = bookingToCancel;
+    const reason = cancelReasonDraft.trim() || "Annullata dallo Studio";
+    setBookingToCancel(null);
+    await updateBookingStatus(target.id, 'annullata', reason);
+    setDeskActionNotice(`Sessione #${target.orderCode} (${target.userName}) ANNULLATA e spostata nello Storico.`);
     setTimeout(() => setDeskActionNotice(null), 5000);
   };
 
@@ -6600,6 +6636,18 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                         >
                           {b.status === 'completata' ? 'Riapri' : 'Completata'}
                         </button>
+
+                        {/* Cancel confirmed/completed session */}
+                        {b.status !== 'annullata' && (
+                          <button
+                            type="button"
+                            onClick={() => handleCancelFromDesk(b)}
+                            className="px-3 py-1.5 rounded-xl bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/40 text-xs font-mono uppercase transition-all cursor-pointer"
+                            title="Annulla questa sessione e segnala nello Storico"
+                          >
+                            Annulla
+                          </button>
+                        )}
                       </div>
 
                       {/* Payment & Restore actions */}
@@ -6651,11 +6699,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                         {/* Delete permanently */}
                         <button
                           type="button"
-                          onClick={() => {
-                            if (window.confirm(`Vuoi eliminare definitivamente la sessione #${b.orderCode} di ${b.userName}?`)) {
-                              deleteBookingPermanently(b.id);
-                            }
-                          }}
+                          onClick={() => setBookingToDelete(b)}
                           className="p-2 rounded-xl bg-neutral-950 hover:bg-red-500 hover:text-white text-neutral-500 border border-neutral-800 transition-colors cursor-pointer"
                           title="Elimina definitivamente dall'archivio"
                         >
@@ -8456,6 +8500,91 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
 
             </form>
 
+          </div>
+        </div>
+      )}
+
+      {bookingToCancel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-neutral-900 border border-red-500/40 p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h4 className="text-lg font-heading font-bold text-white">
+                Annulla Sessione #{bookingToCancel.orderCode}
+              </h4>
+              <button
+                type="button"
+                onClick={() => setBookingToCancel(null)}
+                className="text-neutral-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs font-mono text-neutral-300">
+              La sessione di <strong className="text-white">{bookingToCancel.userName}</strong> ({bookingToCancel.date} alle {bookingToCancel.time}) verrà spostata nello <strong>Storico</strong> con stato <strong className="text-red-400">ANNULLATA</strong>.
+            </p>
+            <div>
+              <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1.5">
+                Motivo annullamento (opzionale)
+              </label>
+              <input
+                type="text"
+                value={cancelReasonDraft}
+                onChange={(e) => setCancelReasonDraft(e.target.value)}
+                placeholder="Es. Richiesta dall'artista o orario non disponibile"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-xs font-mono text-white focus:border-red-400 outline-none"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setBookingToCancel(null)}
+                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-mono uppercase cursor-pointer"
+              >
+                Chiudi
+              </button>
+              <button
+                type="button"
+                onClick={confirmCancelBooking}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs font-mono uppercase cursor-pointer"
+              >
+                Conferma Annullamento
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {bookingToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-neutral-900 border border-red-500/40 p-6 space-y-4 shadow-2xl">
+            <h4 className="text-lg font-heading font-bold text-white">
+              Elimina Sessione #{bookingToDelete.orderCode}
+            </h4>
+            <p className="text-xs font-mono text-neutral-300">
+              Sei sicuro di voler eliminare definitivamente la sessione di <strong className="text-white">{bookingToDelete.userName}</strong> dall&apos;archivio? Questa azione non può essere annullata.
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setBookingToDelete(null)}
+                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-mono uppercase cursor-pointer"
+              >
+                Annulla
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = bookingToDelete;
+                  setBookingToDelete(null);
+                  deleteBookingPermanently(target.id);
+                  setDeskActionNotice(`Sessione #${target.orderCode} eliminata definitivamente dall'archivio.`);
+                  setTimeout(() => setDeskActionNotice(null), 5000);
+                }}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs font-mono uppercase cursor-pointer"
+              >
+                Elimina Definitivamente
+              </button>
+            </div>
           </div>
         </div>
       )}

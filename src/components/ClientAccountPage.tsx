@@ -874,7 +874,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
             {userBookings.length}
           </span>
           <span className="text-[10px] font-mono text-neutral-400">
-            {completedOrPastBookings.length} confermate/fatte
+            {completedOrPastBookings.length} confermate/fatte{cancelledBookings.length > 0 ? ` • ${cancelledBookings.length} annullate` : ''}
           </span>
         </button>
 

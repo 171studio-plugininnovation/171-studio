@@ -2176,7 +2176,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     // Sync to Firestore if Master
     try {
-      setDoc(doc(db, 'settings', 'cms'), updated, { merge: true }).catch((err) => {
+      setDoc(doc(db, 'settings', 'cms'), sanitizeForFirestore(updated), { merge: true }).catch((err) => {
         handleFirestoreError(err, OperationType.WRITE, 'settings/cms');
       });
     } catch {}
@@ -2793,7 +2793,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     );
 
     try {
-      setDoc(doc(db, 'client_deliveries', newDelivery.id), newDelivery).catch(() => {});
+      setDoc(doc(db, 'client_deliveries', newDelivery.id), sanitizeForFirestore(newDelivery)).catch(() => {});
     } catch {}
 
     return newDelivery;
@@ -2852,7 +2852,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     try {
       if (updatedFile) {
-        setDoc(doc(db, 'client_deliveries', fileId), updatedFile, { merge: true }).catch(() => {});
+        setDoc(doc(db, 'client_deliveries', fileId), sanitizeForFirestore(updatedFile), { merge: true }).catch(() => {});
       }
     } catch {}
 
@@ -2905,7 +2905,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     });
 
     try {
-      setDoc(doc(db, 'bookings', bookingId), updatedBooking, { merge: true }).catch(() => {});
+      setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true }).catch(() => {});
     } catch {}
   };
 
@@ -2947,7 +2947,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
       setActiveDownloadReceipt(receiptData);
 
       try {
-        setDoc(doc(db, 'bookings', bookingId), updated, { merge: true }).catch(() => {});
+        setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updated), { merge: true }).catch(() => {});
       } catch {}
 
       return { success: true, booking: updated, message: 'Download confermato.' };
@@ -3061,7 +3061,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     );
 
     try {
-      setDoc(doc(db, 'bookings', bookingId), updatedBooking, { merge: true }).catch(() => {});
+      setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true }).catch(() => {});
     } catch {}
 
     return {
@@ -3307,7 +3307,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     );
 
     try {
-      setDoc(doc(db, 'bookings', id), updatedBooking, { merge: true }).catch((err) => {
+      setDoc(doc(db, 'bookings', id), sanitizeForFirestore(updatedBooking), { merge: true }).catch((err) => {
         handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
       });
     } catch {}
@@ -3349,7 +3349,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
     setBookings((prev) => prev.map((b) => (b.id === bookingId ? updated : b)));
     try {
-      setDoc(doc(db, 'bookings', bookingId), updated, { merge: true }).catch(() => {});
+      setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updated), { merge: true }).catch(() => {});
     } catch {}
 
     // Open direct Google Calendar 1-click web interface in a new tab!
@@ -3381,7 +3381,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     logActivity('CMS_EDIT', `Prenotazione #${target.orderCode} ripristinata sul Desk Prenotazioni attive`);
 
     try {
-      setDoc(doc(db, 'bookings', id), updated, { merge: true }).catch((err) => {
+      setDoc(doc(db, 'bookings', id), sanitizeForFirestore(updated), { merge: true }).catch((err) => {
         handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
       });
     } catch {}
@@ -3446,7 +3446,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     logActivity('CMS_EDIT', `Preventivo #${orderCode} aggiornato a ${cleanPrice}€`);
 
     try {
-      await setDoc(doc(db, 'bookings', id), patch, { merge: true });
+      await setDoc(doc(db, 'bookings', id), sanitizeForFirestore(patch), { merge: true });
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
     }
@@ -3884,7 +3884,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     );
 
     try {
-      setDoc(doc(db, 'bookings', newRecord.id), newRecord).catch((err) => {
+      setDoc(doc(db, 'bookings', newRecord.id), sanitizeForFirestore(newRecord)).catch((err) => {
         handleFirestoreError(err, OperationType.WRITE, `bookings/${newRecord.id}`);
       });
     } catch {}
@@ -3972,7 +3972,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
       prev.map((ord) => (ord.id === id ? { ...ord, ...updates, updatedAt: new Date().toISOString() } : ord))
     );
     try {
-      setDoc(doc(db, 'album_orders', id), { ...updates, updatedAt: new Date().toISOString() }, { merge: true }).catch(() => {});
+      setDoc(doc(db, 'album_orders', id), sanitizeForFirestore({ ...updates, updatedAt: new Date().toISOString() }), { merge: true }).catch(() => {});
     } catch {}
     logActivity('ALBUM_ORDER_UPDATED', `Ordine aggiornato: ID #${id}`);
   };
@@ -4153,7 +4153,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
       prev.map((d) => (d.id === id ? { ...d, ...updates, updatedAt: new Date().toISOString() } : d))
     );
     try {
-      setDoc(doc(db, 'plugin_donations', id), updates, { merge: true }).catch(() => {});
+      setDoc(doc(db, 'plugin_donations', id), sanitizeForFirestore(updates), { merge: true }).catch(() => {});
     } catch {}
   };
 
