@@ -285,8 +285,8 @@ service cloud.firestore {
         isMaster() || (
           isTokenEmailOwner(resource.data.userEmail) &&
           request.resource.data.userEmail == resource.data.userEmail &&
-          request.resource.data.status == resource.data.status &&
-          (!('paymentStatus' in resource.data) || request.resource.data.paymentStatus == resource.data.paymentStatus)
+          (!('paymentStatus' in resource.data) || request.resource.data.paymentStatus == resource.data.paymentStatus) &&
+          (request.resource.data.status == resource.data.status || request.resource.data.status in ['annullata', 'confermata'])
         )
       );
       allow delete: if isMaster() || isTokenEmailOwner(resource.data.userEmail);

@@ -74,6 +74,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     pluginDonations, confirmPluginDonationPayPal, updatePluginDonation, deletePluginDonation,
     registeredUsers,
     purgeInvalidAndFakeDomainAccounts,
+    deleteUserAccount,
     visitorCount,
     liveOnlineCount,
     openGmailWebCompose, openMailtoCompose, downloadBookingCalendarIcs, openGoogleCalendarWeb
@@ -88,6 +89,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
   const [usersViewMode, setUsersViewMode] = useState<'table' | 'classic'>('table');
   const [isPurgingAccounts, setIsPurgingAccounts] = useState(false);
   const [purgeFeedback, setPurgeFeedback] = useState<string | null>(null);
+  const [userToDelete, setUserToDelete] = useState<RegisteredUserSummary | null>(null);
+  const [ticketDriveDrafts, setTicketDriveDrafts] = useState<Record<string, string>>({});
 
   const userTableColumns: ColumnDef<RegisteredUserSummary, unknown>[] = React.useMemo(
     () => [
@@ -103,6 +106,21 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
         header: 'Email',
         cell: ({ row }) => (
           <span className="font-mono text-neutral-300">{row.original.email}</span>
+        ),
+      },
+      {
+        id: 'actions',
+        header: 'Azioni',
+        cell: ({ row }) => (
+          <button
+            type="button"
+            onClick={() => setUserToDelete(row.original)}
+            className="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 text-[11px] font-mono inline-flex items-center gap-1 transition-colors cursor-pointer"
+            title="Elimina account manualmente"
+          >
+            <Trash2 className="w-3 h-3" />
+            <span>Elimina</span>
+          </button>
         ),
       },
     ],
@@ -4498,14 +4516,14 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
               </div>
 
               {(() => {
-                const activeProjects = bookings.filter(b => b.status === 'in_attesa' || b.status === 'confermata');
+                const activeProjects = bookings.filter(b => b.status === 'confermata' || (b.status === 'in_attesa' && b.driveDeliveryUrl));
                 
                 if (activeProjects.length === 0) {
                   return (
                     <div className="p-12 rounded-3xl bg-neutral-900/40 border border-neutral-800 text-center space-y-3 font-mono">
                       <Calendar className="w-10 h-10 text-neutral-600 mx-auto" />
                       <p className="text-neutral-400 text-sm">
-                        Nessun progetto aperto al momento. Quando un artista prenota o crei una sessione, apparirà qui per la consegna del link Drive.
+                        Nessun ticket di consegna aperto al momento. Ogni sessione confermata apre automaticamente un ticket qui per inviare i file Drive al cliente.
                       </p>
                     </div>
                   );
@@ -4513,116 +4531,100 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
 
                 return (
                   <div className="grid grid-cols-1 gap-4">
-                    {activeProjects.map((project) => {
+                    {activeProjects.map((project, idx) => {
                       const hasDrive = Boolean(project.driveDeliveryUrl);
                       const isConfirmed = project.driveDeliveryStatus === 'download_confermato';
+                      const draftUrl = ticketDriveDrafts[project.id] ?? project.driveDeliveryUrl ?? '';
 
                       return (
                         <div
                           key={project.id}
-                          className={`p-5 sm:p-6 rounded-2xl bg-neutral-950 border transition-all flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 ${
-                            hasDrive 
-                              ? 'border-emerald-500/40 shadow-lg shadow-emerald-500/5' 
-                              : 'border-amber-500/40 shadow-lg shadow-amber-500/5'
+                          className={`p-5 sm:p-6 rounded-2xl bg-neutral-950 border transition-all space-y-4 ${
+                            isConfirmed
+                              ? 'border-emerald-500/50 shadow-lg shadow-emerald-500/10'
+                              : hasDrive
+                              ? 'border-blue-500/40 shadow-lg shadow-blue-500/5'
+                              : 'border-amber-500/45 shadow-lg shadow-amber-500/5'
                           }`}
                         >
-                          <div className="space-y-2 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="px-2.5 py-0.5 rounded-lg bg-neutral-900 border border-neutral-700 text-amber-400 font-mono text-xs font-bold">
-                                #{project.orderCode}
-                              </span>
-
-                              {hasDrive ? (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
-                                  <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                                  <span>LINK DRIVE INVIATO AL CLIENTE</span>
+                          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div className="space-y-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400 font-mono text-xs font-bold">
+                                  TICKET #{idx + 1} • {project.orderCode}
                                 </span>
-                              ) : (
-                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 animate-pulse">
-                                  <Clock className="w-3 h-3 text-amber-400" />
-                                  <span>DA INVIARE • LINK DRIVE IN LAVORAZIONE</span>
-                                </span>
-                              )}
 
-                              {hasDrive && isConfirmed && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-emerald-950 text-emerald-400 border border-emerald-500/30">
-                                  ✓ Download Confermato dal Cliente
-                                </span>
-                              )}
-                            </div>
-
-                            <h4 className="text-lg font-heading font-bold text-white">
-                              {project.serviceTitle}
-                            </h4>
-
-                            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-300">
-                              <span className="text-neutral-400">
-                                Artista: <strong className="text-white">{project.userName}</strong> ({project.userEmail})
-                              </span>
-                              <span>
-                                Data: <strong className="text-white">{project.date}</strong> alle <strong className="text-white">{project.time}</strong>
-                              </span>
-                              <span>
-                                Quota: <strong className="text-emerald-400">{project.estimatedPrice}€</strong>
-                              </span>
-                            </div>
-
-                            {/* Active Drive Link Preview if present */}
-                            {hasDrive && (
-                              <div className="mt-2 p-2.5 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-mono text-emerald-300 select-all break-all flex items-center justify-between gap-2">
-                                <div className="truncate flex items-center gap-2">
-                                  <FolderOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                  <span className="truncate">{project.driveDeliveryUrl}</span>
-                                </div>
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      navigator.clipboard.writeText(project.driveDeliveryUrl || '');
-                                      setDeskActionNotice('Link Google Drive copiato!');
-                                      setTimeout(() => setDeskActionNotice(null), 3000);
-                                    }}
-                                    className="px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-[10px] uppercase font-bold"
-                                    title="Copia link"
-                                  >
-                                    Copia
-                                  </button>
-                                  <a
-                                    href={project.driveDeliveryUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] uppercase font-bold hover:bg-emerald-500/30"
-                                  >
-                                    Apri
-                                  </a>
-                                </div>
+                                {isConfirmed ? (
+                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1">
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                                    <span>SCARICATO DAL CLIENTE</span>
+                                  </span>
+                                ) : hasDrive ? (
+                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-blue-500/20 text-blue-300 border border-blue-500/40 flex items-center gap-1">
+                                    <CheckCircle2 className="w-3 h-3 text-blue-400" />
+                                    <span>LINK INVIATO • IN ATTESA DOWNLOAD</span>
+                                  </span>
+                                ) : (
+                                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 animate-pulse">
+                                    <Clock className="w-3 h-3 text-amber-400" />
+                                    <span>TICKET APERTO • DA CONSEGNARE</span>
+                                  </span>
+                                )}
                               </div>
-                            )}
+
+                              <h4 className="text-lg font-heading font-bold text-white">
+                                {project.serviceTitle}
+                              </h4>
+
+                              <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-neutral-300">
+                                <span className="text-neutral-400">
+                                  Cliente: <strong className="text-white">{project.userName}</strong> ({project.userEmail})
+                                </span>
+                                <span>
+                                  Sessione: <strong className="text-white">{project.date}</strong> alle <strong className="text-white">{project.time}</strong>
+                                </span>
+                              </div>
+                            </div>
                           </div>
 
-                          {/* Quick Action Button for this Project */}
-                          <div className="shrink-0 self-stretch sm:self-auto flex flex-col sm:flex-row gap-2">
+                          {/* Direct inline Drive Link input inside the Ticket */}
+                          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-2 border-t border-neutral-800/80">
+                            <input
+                              type="url"
+                              value={draftUrl}
+                              onChange={(e) => setTicketDriveDrafts((prev) => ({ ...prev, [project.id]: e.target.value }))}
+                              placeholder="Incolla qui il link Google Drive della cartella/file per questo ticket..."
+                              className="flex-1 px-3.5 py-2.5 rounded-xl bg-neutral-900 border border-neutral-800 focus:border-emerald-400 text-xs font-mono text-emerald-300 outline-none"
+                            />
                             <button
                               type="button"
                               onClick={() => {
-                                setDriveFormOrderCode(project.orderCode);
-                                setDriveFormRecipientEmail(project.userEmail);
-                                setDriveFormRecipientName(project.userName);
-                                setDriveFormFileName(`${project.userName.replace(/\s+/g, '_')}_${project.serviceTitle.replace(/\s+/g, '_')}_Master24bit.zip`);
-                                if (project.driveDeliveryUrl) setDriveFormUrl(project.driveDeliveryUrl);
-                                if (project.driveDeliveryNotes) setDriveFormNotes(project.driveDeliveryNotes);
-                                setShowAddDriveDelivery(true);
-                                window.scrollTo({ top: 300, behavior: 'smooth' });
+                                const cleanUrl = draftUrl.trim();
+                                if (!cleanUrl) {
+                                  setDeskActionNotice('Inserisci prima un link Google Drive valido nel ticket.');
+                                  setTimeout(() => setDeskActionNotice(null), 4000);
+                                  return;
+                                }
+                                const fileTitle = `${project.userName.replace(/\s+/g, '_')}_${project.serviceTitle.replace(/\s+/g, '_')}_Master24bit.zip`;
+                                updateBookingDriveDelivery(project.id, cleanUrl, fileTitle, `Consegna Ticket #${project.orderCode}`);
+                                setDeskActionNotice(`Ticket #${project.orderCode}: Link Google Drive inviato a ${project.userName}!`);
+                                setTimeout(() => setDeskActionNotice(null), 5000);
                               }}
-                              className={`w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all ${
-                                hasDrive
-                                  ? 'bg-neutral-900 hover:bg-neutral-800 text-emerald-300 border border-emerald-500/40'
-                                  : 'bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-black shadow-lg shadow-emerald-500/20'
-                              }`}
+                              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-black text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                             >
                               <FolderOpen className="w-3.5 h-3.5" />
-                              <span>{hasDrive ? 'Aggiorna Link Google Drive' : '+ Invia Link Drive per questo Progetto'}</span>
+                              <span>{hasDrive ? 'Aggiorna Link Ticket' : 'Invia Link Ticket'}</span>
                             </button>
+                            {hasDrive && (
+                              <a
+                                href={project.driveDeliveryUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-emerald-300 text-xs font-mono font-bold uppercase text-center shrink-0"
+                              >
+                                Apri Drive
+                              </a>
+                            )}
                           </div>
                         </div>
                       );
@@ -7851,6 +7853,15 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                                   <Tag className="w-3.5 h-3.5" />
                                   <span>Voucher</span>
                                 </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setUserToDelete(u)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500 border border-red-500/30 text-red-400 hover:text-white text-[11px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                                  title="Elimina account manualmente"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Elimina</span>
+                                </button>
                               </div>
                             </td>
                           </tr>
@@ -8583,6 +8594,41 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs font-mono uppercase cursor-pointer"
               >
                 Elimina Definitivamente
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {userToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-3xl bg-neutral-900 border border-red-500/40 p-6 space-y-4 shadow-2xl">
+            <h4 className="text-lg font-heading font-bold text-white">
+              Elimina Account Cliente
+            </h4>
+            <p className="text-xs font-mono text-neutral-300">
+              Sei sicuro di voler eliminare manualmente l&apos;account di <strong className="text-white">{userToDelete.name}</strong> ({userToDelete.email})?
+            </p>
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setUserToDelete(null)}
+                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 text-xs font-mono uppercase cursor-pointer"
+              >
+                Annulla
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const target = userToDelete;
+                  setUserToDelete(null);
+                  await deleteUserAccount(target.email);
+                  setPurgeFeedback(`Account ${target.email} eliminato manualmente.`);
+                  setTimeout(() => setPurgeFeedback(null), 5000);
+                }}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs font-mono uppercase cursor-pointer"
+              >
+                Elimina Account
               </button>
             </div>
           </div>

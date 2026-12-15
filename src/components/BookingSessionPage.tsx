@@ -30,6 +30,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     openAuthModal,
     login,
     register,
+    sendRegistrationVerificationOtp,
+    verifyOtpAndCompleteRegistration,
     loginWithGoogle,
     createBooking,
     bookings,
@@ -88,6 +90,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
   };
   
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [checkoutOtpSent, setCheckoutOtpSent] = useState(false);
+  const [checkoutOtpCode, setCheckoutOtpCode] = useState('');
+  const [checkoutOtpPreview, setCheckoutOtpPreview] = useState<string | null>(null);
+  const [checkoutInfoMsg, setCheckoutInfoMsg] = useState('');
   const [quoteGenerated, setQuoteGenerated] = useState(false);
   const [checkoutAuthMode, setCheckoutAuthMode] = useState<'register' | 'login'>('register');
   const [checkoutPassword, setCheckoutPassword] = useState('');
@@ -289,26 +295,44 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     setIsSubmitting(true);
 
     try {
-      // Inline e-commerce checkout auth: new clients register right here; logged-in clients proceed immediately
+      // Inline e-commerce checkout auth: new clients verify email via 6-digit OTP; existing clients login directly
       if (!currentUser) {
         if (!checkoutPassword || checkoutPassword.length < 6) {
           setFormError('Inserisci una password di almeno 6 caratteri per creare il tuo account o accedere.');
           setIsSubmitting(false);
           return;
         }
-        const authOk =
-          checkoutAuthMode === 'register'
-            ? await register(email.trim(), nome.trim(), checkoutPassword)
-            : await login(email.trim(), nome.trim(), checkoutPassword);
-
-        if (!authOk) {
-          setFormError(
-            checkoutAuthMode === 'register'
-              ? 'Impossibile completare la registrazione. Se hai già un account, seleziona "Ho già un Account".'
-              : 'Credenziali non valide. Controlla email e password oppure crea un nuovo account.'
-          );
-          setIsSubmitting(false);
-          return;
+        const cleanEmail = email.trim().toLowerCase();
+        if (checkoutAuthMode === 'register') {
+          if (!checkoutOtpSent) {
+            const otpRes = await sendRegistrationVerificationOtp(cleanEmail, nome.trim(), checkoutPassword);
+            setCheckoutOtpSent(true);
+            setCheckoutInfoMsg(otpRes.message);
+            if (otpRes.previewCode) {
+              setCheckoutOtpPreview(otpRes.previewCode);
+            }
+            setIsSubmitting(false);
+            return;
+          }
+          const cleanOtp = checkoutOtpCode.trim();
+          if (!cleanOtp || cleanOtp.length !== 6) {
+            setFormError('Inserisci il codice di conferma a 6 cifre inviato alla tua email.');
+            setIsSubmitting(false);
+            return;
+          }
+          const verified = await verifyOtpAndCompleteRegistration(cleanEmail, cleanOtp);
+          if (!verified) {
+            setFormError('Codice di conferma email non valido o scaduto. Controlla il codice e riprova.');
+            setIsSubmitting(false);
+            return;
+          }
+        } else {
+          const authOk = await login(cleanEmail, nome.trim(), checkoutPassword);
+          if (!authOk) {
+            setFormError('Credenziali non valide. Controlla email e password oppure registra un nuovo account.');
+            setIsSubmitting(false);
+            return;
+          }
         }
       }
       const personalizedSummary = [
@@ -747,7 +771,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <div className="inline-flex p-1 rounded-lg bg-[#111113] border border-white/10 text-[11px] font-mono shrink-0 self-start">
                     <button
                       type="button"
-                      onClick={() => setCheckoutAuthMode('register')}
+                      onClick={() => {
+                        setCheckoutAuthMode('register');
+                        setCheckoutOtpSent(false);
+                        setFormError('');
+                      }}
                       className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
                         checkoutAuthMode === 'register'
                           ? 'bg-amber-500 text-black font-bold'
@@ -758,14 +786,18 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCheckoutAuthMode('login')}
+                      onClick={() => {
+                        setCheckoutAuthMode('login');
+                        setCheckoutOtpSent(false);
+                        setFormError('');
+                      }}
                       className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
                         checkoutAuthMode === 'login'
                           ? 'bg-amber-500 text-black font-bold'
                           : 'text-neutral-400 hover:text-white'
                       }`}
                     >
-                      Ho già un Account
+                      Accedi (Già Cliente)
                     </button>
                   </div>
                 </div>
@@ -795,6 +827,34 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     />
                   </div>
                 </div>
+
+                {checkoutAuthMode === 'register' && checkoutOtpSent && (
+                  <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2.5">
+                    <p className="text-[11px] font-mono text-amber-200">
+                      {checkoutInfoMsg || `Abbiamo inviato un codice di conferma a ${email}. Inseriscilo qui sotto per attivare l'account e inviare la prenotazione:`}
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={checkoutOtpCode}
+                        onChange={(e) => setCheckoutOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
+                        placeholder="Codice a 6 cifre"
+                        className="flex-1 px-3 py-2 rounded-lg bg-black border border-amber-500/50 text-center text-lg font-mono font-bold tracking-[0.3em] text-amber-300 outline-none"
+                      />
+                      {checkoutOtpPreview && (
+                        <button
+                          type="button"
+                          onClick={() => setCheckoutOtpCode(checkoutOtpPreview)}
+                          className="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-mono font-bold text-[11px] uppercase cursor-pointer"
+                        >
+                          Usa Codice ({checkoutOtpPreview})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-between pt-1">
                   <button

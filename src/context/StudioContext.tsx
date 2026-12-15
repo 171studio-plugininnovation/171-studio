@@ -66,6 +66,7 @@ interface StudioContextType {
   resendRegistrationVerificationOtp: (email: string) => Promise<{ success: boolean; message: string; previewCode?: string }>;
   cancelRegistrationVerification: () => void;
   purgeInvalidAndFakeDomainAccounts: () => Promise<{ deletedCount: number; purgedEmails: string[] }>;
+  deleteUserAccount: (email: string) => Promise<boolean>;
   updateUserProfileName: (newName: string) => Promise<boolean>;
   loginAsMaster: () => void;
   siteContent: SiteContent;
@@ -748,7 +749,7 @@ export const isIgnoredUserEmail = (email?: string | null): boolean => {
  */
 export function sanitizeForFirestore<T>(data: T): T {
   if (data === undefined || data === null) return data;
-  return JSON.parse(JSON.stringify(data, (_, v) => (v === undefined ? null : v)));
+  return JSON.parse(JSON.stringify(data));
 }
 
 const StudioContext = createContext<StudioContextType | undefined>(undefined);
@@ -2078,6 +2079,61 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
 
   const cancelRegistrationVerification = () => {
     clearPendingVerification();
+  };
+
+  const [deletedUserEmails, setDeletedUserEmails] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('171_deleted_user_emails');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const deleteUserAccount = async (email: string): Promise<boolean> => {
+    const targetEmail = (email || '').trim().toLowerCase();
+    if (!targetEmail || isOfficialMasterEmail(targetEmail)) return false;
+
+    try {
+      const snap = await getDocs(collection(db, 'users'));
+      for (const d of snap.docs) {
+        if (d.id === 'system_stats' || d.id === 'master-171-studio') continue;
+        const data = d.data();
+        if ((data.email || '').trim().toLowerCase() === targetEmail) {
+          await deleteDoc(doc(db, 'users', d.id));
+        }
+      }
+    } catch {}
+
+    try {
+      const raw = localStorage.getItem('171_registered_users_map');
+      if (raw) {
+        const parsed: Record<string, UserAccount> = JSON.parse(raw);
+        const cleaned: Record<string, UserAccount> = {};
+        Object.entries(parsed).forEach(([k, v]) => {
+          if ((v?.email || k).trim().toLowerCase() !== targetEmail) {
+            cleaned[k] = v;
+          }
+        });
+        localStorage.setItem('171_registered_users_map', JSON.stringify(cleaned));
+        setRegisteredUsersMap(cleaned);
+      }
+    } catch {}
+
+    setDeletedUserEmails((prev) => {
+      const next = prev.includes(targetEmail) ? prev : [...prev, targetEmail];
+      try {
+        localStorage.setItem('171_deleted_user_emails', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
+    if (currentUser?.email?.toLowerCase() === targetEmail) {
+      logout();
+    }
+
+    logActivity('CMS_EDIT', `Account cliente eliminato manualmente dal Master: ${targetEmail}`);
+    return true;
   };
 
   const purgeInvalidAndFakeDomainAccounts = async (): Promise<{ deletedCount: number; purgedEmails: string[] }> => {
@@ -4422,7 +4478,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
   const registeredUsers = useMemo(() => {
     const map = { ...getSavedRegisteredUsers(), ...registeredUsersMap };
     const usersList: { email: string; name: string }[] = [];
-    const seenEmails = new Set<string>();
+    const seenEmails = new Set<string>(deletedUserEmails);
 
     if (currentUser && !isIgnoredUserEmail(currentUser.email)) {
       usersList.push({ email: currentUser.email, name: currentUser.name });
@@ -4470,7 +4526,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     });
 
     return usersList;
-  }, [currentUser, bookings, albumOrders, pluginDonations, registeredUsersMap]);
+  }, [currentUser, bookings, albumOrders, pluginDonations, registeredUsersMap, deletedUserEmails]);
 
   return (
     <StudioContext.Provider
@@ -4492,6 +4548,7 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
         resendRegistrationVerificationOtp,
         cancelRegistrationVerification,
         purgeInvalidAndFakeDomainAccounts,
+        deleteUserAccount,
         updateUserProfileName,
         loginAsMaster,
         siteContent,
