@@ -296,8 +296,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       stylusMesh.position.set(-0.06, -1.38, 0.0);
       armGroup.add(stylusMesh);
 
-      // Initial parked pose
-      armGroup.rotation.z = -0.45;
+      // Initial parked pose (lifted, resting cleanly beside the disc)
+      armGroup.rotation.z = 0.08;
       armGroup.rotation.x = 0.18;
       tonearmPivot.add(armGroup);
       rootGroup.add(tonearmPivot);
@@ -416,13 +416,13 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         currentDiscSpeed = THREE.MathUtils.lerp(currentDiscSpeed, targetDiscSpeed, 0.06);
         vinylGroup.rotation.z -= dt * currentDiscSpeed;
 
-        // Animate tonearm: swing in & drop onto vinyl when playing, lift & park when paused
+        // Animate tonearm: swing inward (-Z) & drop onto vinyl when playing, lift & park (+Z) when paused
         const armGroup = rootGroup.userData.armGroup as THREE.Group | undefined;
         if (armGroup) {
-          const targetSwingZ = playing ? 0.32 : -0.45;
+          const targetSwingZ = playing ? -0.34 : 0.08;
           const targetDropX = playing ? -0.02 : 0.18;
-          armGroup.rotation.z = THREE.MathUtils.lerp(armGroup.rotation.z, targetSwingZ, 0.05);
-          armGroup.rotation.x = THREE.MathUtils.lerp(armGroup.rotation.x, targetDropX, 0.05);
+          armGroup.rotation.z = THREE.MathUtils.lerp(armGroup.rotation.z, targetSwingZ, 0.06);
+          armGroup.rotation.x = THREE.MathUtils.lerp(armGroup.rotation.x, targetDropX, 0.06);
         }
 
         // Subtle 3D tilt following mouse + gentle vertical breathing on front logo
