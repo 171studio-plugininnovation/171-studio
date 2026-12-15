@@ -12,11 +12,17 @@ interface Logo3DProps {
 type Pt = [number, number];
 
 /**
- * Computes an inward-offset polygon for recessed internal neon tubing,
- * automatically handling both CW and CCW contour winding.
+ * Creates glowing neon bars along the straight side walls (at z = 0, mid-extrusion)
+ * so the neon is never on the front face and never behind—only along straight sides.
  */
-function insetPolygon(pts: Pt[], inset: number): Pt[] {
-  if (pts.length < 3) return pts;
+function addStraightSideNeonBars(
+  parent: THREE.Group,
+  pts: Pt[],
+  material: THREE.Material,
+  tubeRadius: number,
+  minLength: number
+) {
+  if (pts.length < 3) return;
   let area2 = 0;
   for (let i = 0; i < pts.length; i++) {
     const [x1, y1] = pts[i];
@@ -25,47 +31,36 @@ function insetPolygon(pts: Pt[], inset: number): Pt[] {
   }
   const sign = area2 >= 0 ? 1 : -1;
 
-  return pts.map((p, i) => {
-    const prev = pts[(i - 1 + pts.length) % pts.length];
-    const next = pts[(i + 1) % pts.length];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < minLength) continue;
 
-    const dx1 = p[0] - prev[0];
-    const dy1 = p[1] - prev[1];
-    const len1 = Math.hypot(dx1, dy1) || 1;
-    const n1x = (-dy1 / len1) * sign;
-    const n1y = (dx1 / len1) * sign;
+    // Outward normal for this straight side wall
+    const outX = (dy / len) * sign;
+    const outY = (-dx / len) * sign;
+    const pad = Math.min(len * 0.1, 0.04);
+    const ux = dx / len;
+    const uy = dy / len;
 
-    const dx2 = next[0] - p[0];
-    const dy2 = next[1] - p[1];
-    const len2 = Math.hypot(dx2, dy2) || 1;
-    const n2x = (-dy2 / len2) * sign;
-    const n2y = (dx2 / len2) * sign;
+    const p1 = new THREE.Vector3(
+      a[0] + ux * pad + outX * 0.002,
+      a[1] + uy * pad + outY * 0.002,
+      0
+    );
+    const p2 = new THREE.Vector3(
+      b[0] - ux * pad + outX * 0.002,
+      b[1] - uy * pad + outY * 0.002,
+      0
+    );
 
-    let nx = n1x + n2x;
-    let ny = n1y + n2y;
-    const nLen = Math.hypot(nx, ny) || 1;
-    nx /= nLen;
-    ny /= nLen;
-
-    return [p[0] + nx * inset, p[1] + ny * inset];
-  });
-}
-
-function createNeonTubeFromPolygon(
-  pts: Pt[],
-  zPos: number,
-  tubeRadius: number,
-  inset: number
-): THREE.TubeGeometry | null {
-  const insetPts = insetPolygon(pts, inset);
-  if (insetPts.length < 3) return null;
-  const path = new THREE.CurvePath<THREE.Vector3>();
-  for (let i = 0; i < insetPts.length; i++) {
-    const a = insetPts[i];
-    const b = insetPts[(i + 1) % insetPts.length];
-    path.add(new THREE.LineCurve3(new THREE.Vector3(a[0], a[1], zPos), new THREE.Vector3(b[0], b[1], zPos)));
+    const curve = new THREE.LineCurve3(p1, p2);
+    const geo = new THREE.TubeGeometry(curve, 1, tubeRadius, 6, false);
+    parent.add(new THREE.Mesh(geo, material));
   }
-  return new THREE.TubeGeometry(path, insetPts.length * 2, tubeRadius, 6, true);
 }
 
 function createLetterShape(letter: string): THREE.Shape {
@@ -287,11 +282,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
         emblemGroup.add(mesh);
 
-        // Recessed backlit yellow neon inside the back/inner cavity (never on front face)
-        const neonGeo = createNeonTubeFromPolygon(pts, -emblemDepth / 2 - 0.006, 0.016, 0.022);
-        if (neonGeo) {
-          emblemGroup.add(new THREE.Mesh(neonGeo, innerYellowNeon));
-        }
+        // Yellow neon bars strictly along the straight side walls (mid-extrusion z = 0)
+        addStraightSideNeonBars(emblemGroup, pts, innerYellowNeon, 0.012, 0.14);
       });
 
       emblemGroup.position.set(0, emblemOffsetY, 0);
@@ -333,17 +325,9 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
         studioGroup.add(mesh);
 
-        // Recessed backlit yellow neon inside each STUDIO letter (behind front face)
+        // Yellow neon bars strictly along straight side walls of each STUDIO letter
         const pts2D = shape.getPoints().map((v) => [v.x + cursorX, v.y] as Pt);
-        const neonGeo = createNeonTubeFromPolygon(
-          pts2D,
-          -studioDepth / 2 - 0.006 / studioScale,
-          0.015 / studioScale,
-          0.035
-        );
-        if (neonGeo) {
-          studioGroup.add(new THREE.Mesh(neonGeo, innerYellowNeon));
-        }
+        addStraightSideNeonBars(studioGroup, pts2D, innerYellowNeon, 0.011 / studioScale, 0.18);
 
         cursorX += w + letterGap;
       });
