@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import logo171Paths from '../data/logo171Paths.json';
-import { getAssetUrl } from '../utils/assetPath';
 
 interface Logo3DProps {
   onClick?: () => void;
@@ -12,25 +11,6 @@ interface Logo3DProps {
 }
 
 type Pt = [number, number];
-
-function applyPlanarUVs(
-  geometry: THREE.BufferGeometry,
-  offsetX: number,
-  offsetY: number,
-  scale: number,
-  worldSpan = 2.6
-) {
-  const pos = geometry.attributes.position;
-  const uv = geometry.attributes.uv;
-  if (!pos || !uv) return;
-
-  for (let i = 0; i < pos.count; i++) {
-    const wx = pos.getX(i) * scale + offsetX;
-    const wy = pos.getY(i) * scale + offsetY;
-    uv.setXY(i, wx / worldSpan + 0.5, wy / worldSpan + 0.5);
-  }
-  uv.needsUpdate = true;
-}
 
 function createLetterShape(letter: string): THREE.Shape {
   const s = new THREE.Shape();
@@ -110,8 +90,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || (size === 'lg' ? 430 : 144);
-    const height = container.clientHeight || (size === 'lg' ? 430 : 144);
+    const width = container.clientWidth || (size === 'lg' ? 440 : 144);
+    const height = container.clientHeight || (size === 'lg' ? 440 : 144);
 
     const scene = new THREE.Scene();
 
@@ -133,57 +113,38 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
 
-    // Warm gold & studio rim lights
-    const ambient = new THREE.AmbientLight(0x3a2a10, 1.4);
+    // Warm gold key & rim lights + cool specular highlight for reflective black metal
+    const ambient = new THREE.AmbientLight(0x1f1a12, 1.1);
     scene.add(ambient);
 
-    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.5);
-    goldKeyLight.position.set(3.5, 4.2, 4.8);
+    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.8);
+    goldKeyLight.position.set(3.5, 4.2, 5.2);
     scene.add(goldKeyLight);
 
-    const goldRimLight = new THREE.PointLight(0xf59e0b, 18, 15);
-    goldRimLight.position.set(-3.2, 1.4, 2.8);
+    const goldRimLight = new THREE.PointLight(0xf59e0b, 22, 16);
+    goldRimLight.position.set(-3.4, 1.5, 3.2);
     scene.add(goldRimLight);
 
-    const warmFillLight = new THREE.PointLight(0xfde68a, 11, 13);
-    warmFillLight.position.set(2.8, -2.2, -2.5);
-    scene.add(warmFillLight);
+    const rimSpecularLight = new THREE.PointLight(0xffffff, 10, 14);
+    rimSpecularLight.position.set(2.8, -2.2, 3.5);
+    scene.add(rimSpecularLight);
 
-    // Load brushed-metal + vinyl micro-groove PBR textures
-    const loader = new THREE.TextureLoader();
-    const albedoMap = loader.load(getAssetUrl('/assets/aistudio/vinyl_metal_albedo.png'));
-    albedoMap.colorSpace = THREE.SRGBColorSpace;
-    albedoMap.wrapS = THREE.RepeatWrapping;
-    albedoMap.wrapT = THREE.RepeatWrapping;
-
-    const bumpMap = loader.load(getAssetUrl('/assets/aistudio/vinyl_metal_bump.png'));
-    bumpMap.wrapS = THREE.RepeatWrapping;
-    bumpMap.wrapT = THREE.RepeatWrapping;
-
-    const roughnessMap = loader.load(getAssetUrl('/assets/aistudio/vinyl_metal_rough.png'));
-    roughnessMap.wrapS = THREE.RepeatWrapping;
-    roughnessMap.wrapT = THREE.RepeatWrapping;
-
-    // Unified brushed vinyl-metal PBR material for BOTH 171 and STUDIO
-    const unifiedMetalMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0xffffff),
-      map: albedoMap,
-      metalness: 0.90,
-      roughness: 0.42,
-      roughnessMap,
-      bumpMap,
-      bumpScale: 0.032,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.14,
-      envMapIntensity: 1.85,
+    // Glossy reflective BLACK metal material (matching 756ef125/d3e3d371)
+    const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0x0b0b0e),
+      metalness: 0.98,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 2.3,
       reflectivity: 1.0,
     });
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // 1. Extruded 171 emblem (sleek proportions, unified brushed-vinyl metal)
-    const emblemScale = 1.08;
+    // 1. Extruded 171 emblem in glossy reflective black metal
+    const emblemScale = 1.02;
     const emblemOffsetY = 0.22;
     const targetWorldDepth = 0.21;
 
@@ -209,8 +170,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
       const geo = new THREE.ExtrudeGeometry(shape, emblemExtrudeSettings);
       geo.translate(0, 0, -emblemDepth / 2);
-      applyPlanarUVs(geo, 0, emblemOffsetY, emblemScale);
-      const mesh = new THREE.Mesh(geo, unifiedMetalMaterial);
+      const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
       emblemGroup.add(mesh);
     });
 
@@ -218,10 +178,10 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     emblemGroup.scale.setScalar(emblemScale);
     rootGroup.add(emblemGroup);
 
-    // 2. Extruded "STUDIO" with identical world depth, cleanly separated from the "1" leg
-    const studioScale = 0.28;
-    const studioOffsetX = 0.14;
-    const studioOffsetY = -0.84;
+    // 2. "STUDIO" in matching reflective black metal & exact same depth, cleanly separated
+    const studioScale = 0.27;
+    const studioOffsetX = 0.13;
+    const studioOffsetY = -0.82;
     const studioDepth = targetWorldDepth / studioScale;
 
     const studioGroup = new THREE.Group();
@@ -250,8 +210,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       const shape = createLetterShape(ch);
       const geo = new THREE.ExtrudeGeometry(shape, textExtrudeSettings);
       geo.translate(cursorX, 0, -studioDepth / 2);
-      applyPlanarUVs(geo, studioOffsetX, studioOffsetY, studioScale);
-      const mesh = new THREE.Mesh(geo, unifiedMetalMaterial);
+      const mesh = new THREE.Mesh(geo, reflectiveBlackMetal);
       studioGroup.add(mesh);
       cursorX += w + letterGap;
     });
@@ -301,10 +260,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
           (obj as THREE.Mesh).geometry.dispose();
         }
       });
-      albedoMap.dispose();
-      bumpMap.dispose();
-      roughnessMap.dispose();
-      unifiedMetalMaterial.dispose();
+      reflectiveBlackMetal.dispose();
       envTexture.dispose();
       pmremGenerator.dispose();
       renderer.dispose();
@@ -316,7 +272,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
   const sizeClass =
     size === 'lg'
-      ? 'w-72 h-72 sm:w-[390px] sm:h-[390px] md:w-[430px] md:h-[430px]'
+      ? 'w-72 h-72 sm:w-[400px] sm:h-[400px] md:w-[440px] md:h-[440px]'
       : 'w-36 h-36';
 
   return (
