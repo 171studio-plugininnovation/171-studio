@@ -13,47 +13,44 @@ const GEAR_CARD_ART_MAP: Record<
 > = {
   'gear-rode-nt1a': {
     bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
-    img: '/assets/studio-gallery/rode-nt1a-regia.jpg',
-    isRealPhoto: true,
+    img: '/assets/gear-cards/gear-rode-nt1-signature.png',
     kanji: '黄金波',
     spec: '4.5 dBA',
     ovr: 98,
   },
   'gear-lewitt-ray': {
     bg: '/assets/gear-cards/bg-jp-cyber-torii.jpg',
-    img: '/assets/studio-gallery/lewitt-control-room.jpg',
-    isRealPhoto: true,
+    img: '/assets/gear-cards/gear-lewitt-ray.png',
     kanji: '電脳鳥居',
     spec: 'AURA 1"',
     ovr: 99,
   },
   'gear-apollo-twin-x': {
     bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
-    img: '/assets/studio-gallery/apollo-twin-x.jpg',
-    isRealPhoto: true,
+    img: '/assets/gear-cards/gear-apollo-twin-x.png',
     kanji: '音響核',
     spec: '192 kHz',
     ovr: 99,
   },
   'gear-palmer-monicon': {
     bg: '/assets/gear-cards/bg-jp-kintsugi-zen.jpg',
-    img: '/assets/gear-cards/gear-palmer-monicon.jpg',
+    img: '/assets/gear-cards/gear-palmer-monicon.png',
     kanji: '金継ぎ',
     spec: 'PASSIVE',
     ovr: 97,
   },
   'gear-kali-lp6': {
     bg: '/assets/gear-cards/bg-jp-cyber-torii.jpg',
-    img: '/assets/gear-cards/gear-kali-lp6.jpg',
+    img: '/assets/gear-cards/gear-kali-lp6.png',
     kanji: '波動音',
     spec: '3D WAVE',
     ovr: 98,
   },
   'gear-auratone-5c': {
     bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
-    img: '/assets/gear-cards/gear-auratone-5c.jpg',
+    img: '/assets/gear-cards/gear-auratone-5c.png',
     kanji: '伝説立方',
-    spec: 'LEGEND',
+    spec: 'C50A CUBE',
     ovr: 99,
   },
   'gear-sennheiser-hd600': {
@@ -79,7 +76,7 @@ const GEAR_CARD_ART_MAP: Record<
   },
   'gear-black-lion-pg1': {
     bg: '/assets/gear-cards/bg-jp-gold-wave.jpg',
-    img: '/assets/gear-cards/gear-black-lion-pg1.jpg',
+    img: '/assets/gear-cards/gear-black-lion-pg1.png',
     kanji: '黒獅子',
     spec: '-99.7%',
     ovr: 98,
@@ -109,7 +106,7 @@ export const STUDIO_GEAR_INVENTORY: StudioGearItem[] = [
   // 1. RØDE NT1-A Signature Edition (Microfono Standard)
   {
     id: 'gear-rode-nt1a',
-    name: 'NT1-A Signature Edition',
+    name: 'RØDE NT1 Black Signature',
     brand: 'RØDE Microphones',
     category: 'mics',
     categoryLabel: 'MICROFONO DA RIPRESA VOCALE',
@@ -157,7 +154,7 @@ export const STUDIO_GEAR_INVENTORY: StudioGearItem[] = [
   // 6. Palmer Monicon
   {
     id: 'gear-palmer-monicon',
-    name: 'Palmer Monicon',
+    name: 'Palmer Monicon L',
     brand: 'Palmer Audio',
     category: 'interface',
     categoryLabel: 'CONTROLLER PASSIVO PER MONITORAGGIO',
@@ -189,7 +186,7 @@ export const STUDIO_GEAR_INVENTORY: StudioGearItem[] = [
   // 8. Auratone C5A (o 5C Super Sound Cube)
   {
     id: 'gear-auratone-5c',
-    name: 'Auratone C5A (5C Super Sound Cube)',
+    name: 'Behritone C50A (Auratone Cube)',
     brand: 'Auratone',
     category: 'monitors',
     categoryLabel: 'REFERENCE MONITOR MIDRANGE MONO/STEREO',

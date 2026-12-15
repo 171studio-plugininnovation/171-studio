@@ -174,6 +174,13 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
               </div>
+            ) : gearImageUrl.toLowerCase().endsWith('.png') ? (
+              <img
+                src={getAssetUrl(gearImageUrl)}
+                alt={item.name}
+                loading="lazy"
+                className="w-full h-full object-contain p-1 drop-shadow-[0_22px_26px_rgba(0,0,0,0.92)]"
+              />
             ) : (
               <img
                 src={getAssetUrl(gearImageUrl)}
