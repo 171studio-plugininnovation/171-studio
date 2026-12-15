@@ -354,18 +354,77 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       const h = container.clientHeight || height;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
     };
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
-    // Track mouse across the entire viewport so moving the pointer anywhere tilts the 3D logo
+    // Track mouse & touch across the entire viewport so moving pointer or dragging tilts the 3D logo
     const handleWindowPointerMove = (e: PointerEvent) => {
       const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
       const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
       pointerOffsetRef.current = { x: nx, y: ny };
     };
+    const handleWindowTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      const nx = (touch.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ny = (touch.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      pointerOffsetRef.current = { x: nx, y: ny };
+    };
+
+    // Track phone gyroscope / accelerometer (DeviceOrientation) so tilting the phone moves the 3D logo
+    let baseBeta: number | null = null;
+    let baseGamma: number | null = null;
+    const handleDeviceOrientation = (e: DeviceOrientationEvent) => {
+      if (e.gamma === null || e.beta === null) return;
+      if (baseBeta === null) baseBeta = e.beta;
+      if (baseGamma === null) baseGamma = e.gamma;
+      const relX = (e.gamma - baseGamma) / 28;
+      const relY = (e.beta - baseBeta) / 28;
+      const nx = Math.max(-1, Math.min(1, relX));
+      const ny = Math.max(-1, Math.min(1, relY));
+      pointerOffsetRef.current = { x: nx, y: ny };
+    };
+
+    let gyroAttached = false;
+    const attachGyro = () => {
+      if (gyroAttached) return;
+      gyroAttached = true;
+      window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+    };
+
+    let permissionRequested = false;
+    const requestGyroOnGesture = async () => {
+      if (permissionRequested) return;
+      permissionRequested = true;
+      const DOE = window.DeviceOrientationEvent as unknown as {
+        requestPermission?: () => Promise<'granted' | 'denied'>;
+      } | undefined;
+      if (DOE && typeof DOE.requestPermission === 'function') {
+        try {
+          const res = await DOE.requestPermission();
+          if (res === 'granted') attachGyro();
+        } catch {}
+      } else {
+        attachGyro();
+      }
+    };
+
+    // Android & desktop attach immediately; iOS 13+ requests permission on first touch/tap
+    const DOE = window.DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<'granted' | 'denied'>;
+    } | undefined;
+    if (!DOE || typeof DOE.requestPermission !== 'function') {
+      attachGyro();
+    } else {
+      window.addEventListener('touchstart', requestGyroOnGesture, { once: true, passive: true });
+      window.addEventListener('pointerdown', requestGyroOnGesture, { once: true, passive: true });
+    }
+
     window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+    window.addEventListener('touchmove', handleWindowTouchMove, { passive: true });
 
     let rafId = 0;
     const clock = new THREE.Clock();
@@ -405,6 +464,10 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', handleWindowPointerMove);
+      window.removeEventListener('touchmove', handleWindowTouchMove);
+      window.removeEventListener('deviceorientation', handleDeviceOrientation);
+      window.removeEventListener('touchstart', requestGyroOnGesture);
+      window.removeEventListener('pointerdown', requestGyroOnGesture);
       resizeObserver.disconnect();
       rootGroup.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
@@ -424,8 +487,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
   const sizeClass =
     size === 'lg'
-      ? 'w-72 h-72 sm:w-[400px] sm:h-[400px] md:w-[440px] md:h-[440px]'
-      : 'w-36 h-36';
+      ? 'w-60 h-60 sm:w-[360px] sm:h-[360px] md:w-[420px] md:h-[420px] lg:w-[460px] lg:h-[460px]'
+      : 'w-28 h-28 sm:w-36 sm:h-36';
 
   return (
     <div

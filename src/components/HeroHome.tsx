@@ -207,7 +207,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             animate={isEntering ? { opacity: 0, scale: 1.18, filter: 'blur(8px)' } : { opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 1.15 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative min-h-[100svh] w-full flex flex-col items-center justify-between pt-8 pb-8 px-4 sm:px-8 overflow-hidden"
+            className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between pt-5 pb-6 px-4 sm:pt-8 sm:pb-8 sm:px-8 overflow-hidden"
             aria-label="Ingresso 171 Studio"
           >
             {/* Interactive 3D Spline background (when .splinecode URL is configured) */}
@@ -274,14 +274,14 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* Center 3D Metallic Logo + Enter CTA */}
-            <div className="relative z-20 flex flex-col items-center text-center max-w-2xl my-auto py-4">
-              <div ref={logoWrapRef} className="mb-3 flex items-center justify-center">
+            <div className="relative z-20 flex flex-col items-center text-center w-full max-w-2xl my-auto py-2 sm:py-4">
+              <div ref={logoWrapRef} className="mb-2 sm:mb-3 flex items-center justify-center">
                 <Suspense fallback={<StudioLogoLockup size="lg" onClick={handleEnterSite} />}>
                   <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
                 </Suspense>
               </div>
 
-              <p className="text-base sm:text-xl font-heading font-semibold tracking-wide text-neutral-200 max-w-lg mb-8 leading-relaxed">
+              <p className="text-sm sm:text-xl font-heading font-semibold tracking-wide text-neutral-200 max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-relaxed">
                 {!siteContent.heroTagline ||
                 siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
                 siteContent.heroTagline.toLowerCase().includes('acusticamente trattat')
@@ -292,13 +292,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               <button
                 type="button"
                 onClick={handleEnterSite}
-                className="px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs sm:text-sm uppercase tracking-[0.18em] transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
+                className="px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs sm:text-sm uppercase tracking-[0.18em] transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
               >
                 <span>Entra nel Sito</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <div className="mt-5">
+              <div className="mt-4 sm:mt-5 w-full flex justify-center">
                 <AudioVisualizer interactive={true} instanceId="landing-spotify" autoPlay={true} hideMenu={true} />
               </div>
             </div>
