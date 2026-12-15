@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Sparkles, RotateCw, CheckCircle2, Disc } from 'lucide-react';
+import { Sparkles, RotateCw, ChevronLeft, ChevronRight, Zap, Disc } from 'lucide-react';
 import { getAssetUrl } from '../utils/assetPath';
 import type { StudioGearItem } from './GearLockerSection';
 
@@ -16,41 +16,53 @@ interface GearCard3DProps {
 const ACCENT_MAP: Record<
   StudioGearItem['chassisColor'],
   {
+    frameGradient: string;
     border: string;
     badge: string;
     glow: string;
     foil: string;
+    orb: string;
   }
 > = {
   amber: {
-    border: 'border-amber-400/70',
-    badge: 'bg-amber-500/25 text-amber-300 border-amber-400/50',
-    glow: 'rgba(245, 158, 11, 0.38)',
-    foil: 'linear-gradient(125deg, rgba(255,215,0,0.35) 0%, rgba(255,105,180,0.22) 25%, rgba(0,255,255,0.24) 50%, rgba(255,215,0,0.35) 75%, rgba(138,43,226,0.22) 100%)',
+    frameGradient: 'from-amber-200 via-amber-400 to-yellow-600',
+    border: 'border-amber-300/80',
+    badge: 'bg-amber-400/20 text-amber-200 border-amber-300/50',
+    glow: 'rgba(245, 158, 11, 0.42)',
+    foil: 'linear-gradient(125deg, rgba(255,215,0,0.34) 0%, rgba(255,105,180,0.20) 25%, rgba(0,255,255,0.22) 50%, rgba(255,215,0,0.34) 75%, rgba(138,43,226,0.20) 100%)',
+    orb: 'bg-amber-400 text-black',
   },
   emerald: {
-    border: 'border-emerald-400/70',
-    badge: 'bg-emerald-500/25 text-emerald-300 border-emerald-400/50',
-    glow: 'rgba(16, 185, 129, 0.38)',
-    foil: 'linear-gradient(125deg, rgba(16,185,129,0.35) 0%, rgba(56,189,248,0.24) 30%, rgba(245,158,11,0.32) 65%, rgba(16,185,129,0.35) 100%)',
+    frameGradient: 'from-emerald-200 via-emerald-400 to-teal-600',
+    border: 'border-emerald-300/80',
+    badge: 'bg-emerald-400/20 text-emerald-200 border-emerald-300/50',
+    glow: 'rgba(16, 185, 129, 0.42)',
+    foil: 'linear-gradient(125deg, rgba(16,185,129,0.34) 0%, rgba(56,189,248,0.22) 30%, rgba(245,158,11,0.30) 65%, rgba(16,185,129,0.34) 100%)',
+    orb: 'bg-emerald-400 text-black',
   },
   blue: {
-    border: 'border-cyan-400/70',
-    badge: 'bg-cyan-500/25 text-cyan-300 border-cyan-400/50',
-    glow: 'rgba(34, 211, 238, 0.36)',
-    foil: 'linear-gradient(125deg, rgba(34,211,238,0.35) 0%, rgba(168,85,247,0.25) 35%, rgba(250,204,21,0.3) 70%, rgba(34,211,238,0.35) 100%)',
+    frameGradient: 'from-cyan-200 via-sky-400 to-blue-600',
+    border: 'border-cyan-300/80',
+    badge: 'bg-cyan-400/20 text-cyan-200 border-cyan-300/50',
+    glow: 'rgba(34, 211, 238, 0.40)',
+    foil: 'linear-gradient(125deg, rgba(34,211,238,0.34) 0%, rgba(168,85,247,0.22) 35%, rgba(250,204,21,0.28) 70%, rgba(34,211,238,0.34) 100%)',
+    orb: 'bg-cyan-400 text-black',
   },
   purple: {
-    border: 'border-purple-400/70',
-    badge: 'bg-purple-500/25 text-purple-300 border-purple-400/50',
-    glow: 'rgba(168, 85, 247, 0.38)',
-    foil: 'linear-gradient(125deg, rgba(168,85,247,0.35) 0%, rgba(244,114,182,0.26) 35%, rgba(56,189,248,0.28) 70%, rgba(250,204,21,0.32) 100%)',
+    frameGradient: 'from-purple-200 via-fuchsia-400 to-purple-700',
+    border: 'border-purple-300/80',
+    badge: 'bg-purple-400/20 text-purple-200 border-purple-300/50',
+    glow: 'rgba(168, 85, 247, 0.42)',
+    foil: 'linear-gradient(125deg, rgba(168,85,247,0.34) 0%, rgba(244,114,182,0.24) 35%, rgba(56,189,248,0.26) 70%, rgba(250,204,21,0.30) 100%)',
+    orb: 'bg-purple-400 text-black',
   },
   red: {
-    border: 'border-rose-400/70',
-    badge: 'bg-rose-500/25 text-rose-300 border-rose-400/50',
-    glow: 'rgba(244, 63, 94, 0.38)',
-    foil: 'linear-gradient(125deg, rgba(244,63,94,0.35) 0%, rgba(245,158,11,0.32) 45%, rgba(56,189,248,0.26) 80%, rgba(244,63,94,0.35) 100%)',
+    frameGradient: 'from-rose-200 via-rose-400 to-red-600',
+    border: 'border-rose-300/80',
+    badge: 'bg-rose-400/20 text-rose-200 border-rose-300/50',
+    glow: 'rgba(244, 63, 94, 0.42)',
+    foil: 'linear-gradient(125deg, rgba(244,63,94,0.34) 0%, rgba(245,158,11,0.30) 45%, rgba(56,189,248,0.24) 80%, rgba(244,63,94,0.34) 100%)',
+    orb: 'bg-rose-400 text-black',
   },
 };
 
@@ -66,6 +78,7 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, hovering: false });
   const [isFlipped, setIsFlipped] = useState(false);
+  const [descPage, setDescPage] = useState(0); // 0: Effetti/Perks, 1: Descrizione completa, 2: Resa Sonora
 
   const accent = ACCENT_MAP[item.chassisColor] || ACCENT_MAP.amber;
 
@@ -75,8 +88,8 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
     const rect = el.getBoundingClientRect();
     const px = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(rect.width, 1)));
     const py = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(rect.height, 1)));
-    const ry = (px - 0.5) * 24;
-    const rx = (0.5 - py) * 22;
+    const ry = (px - 0.5) * 20;
+    const rx = (0.5 - py) * 18;
     setTilt({ rx, ry, mx: px * 100, my: py * 100, hovering: true });
   };
 
@@ -84,13 +97,14 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
     setTilt((prev) => ({ ...prev, rx: 0, ry: 0, hovering: false }));
   };
 
-  const parallaxX = ((tilt.mx - 50) / 50) * 10;
-  const parallaxY = ((tilt.my - 50) / 50) * 10;
+  const parallaxX = ((tilt.mx - 50) / 50) * 8;
+  const parallaxY = ((tilt.my - 50) / 50) * 8;
+  const isCutoutPng = gearImageUrl.toLowerCase().endsWith('.png');
 
   return (
     <div
       ref={cardRef}
-      className="relative w-full aspect-[3/4.2] select-none cursor-pointer group"
+      className="relative w-full max-w-[300px] mx-auto aspect-[2.5/3.55] select-none cursor-pointer group"
       style={{ perspective: '1300px' }}
       onMouseMove={(e) => updateTiltFromClient(e.clientX, e.clientY)}
       onMouseLeave={resetTilt}
@@ -102,7 +116,7 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
       onClick={() => setIsFlipped((f) => !f)}
       role="button"
       tabIndex={0}
-      aria-label={`${item.name} — Tocca per girare la carta 3D`}
+      aria-label={`${item.name} — Tocca per girare la carta 171CARDS`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -112,232 +126,335 @@ export const GearCard3D: React.FC<GearCard3DProps> = ({
     >
       {/* 3D Flip + Tilt Stage */}
       <div
-        className="relative w-full h-full rounded-[22px]"
+        className="relative w-full h-full rounded-[18px]"
         style={{
           transformStyle: 'preserve-3d',
-          transform: `rotateY(${isFlipped ? 180 + tilt.ry * 0.4 : tilt.ry}deg) rotateX(${tilt.rx}deg) scale(${tilt.hovering ? 1.025 : 1})`,
+          transform: `rotateY(${isFlipped ? 180 + tilt.ry * 0.35 : tilt.ry}deg) rotateX(${tilt.rx}deg) scale(${tilt.hovering ? 1.025 : 1})`,
           transition: tilt.hovering
             ? 'transform 0.12s ease-out'
             : 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
           boxShadow: tilt.hovering
-            ? `0 25px 50px -12px rgba(0,0,0,0.85), 0 0 36px -6px ${accent.glow}`
-            : '0 18px 36px -14px rgba(0,0,0,0.8)',
+            ? `0 22px 44px -10px rgba(0,0,0,0.88), 0 0 32px -6px ${accent.glow}`
+            : '0 16px 32px -12px rgba(0,0,0,0.82)',
         }}
       >
         {/* ============================================================ */}
-        {/* FRONT FACE: JAPANESE TCGP 3D LAYERED HOLOGRAPHIC CARD        */}
+        {/* FRONT FACE: POKÉMON TCG PROPORTIONS & WINDOWED LAYOUT        */}
         {/* ============================================================ */}
         <div
-          className={`absolute inset-0 rounded-[22px] overflow-hidden border-2 ${accent.border} bg-[#09090D]`}
+          className={`absolute inset-0 rounded-[18px] p-[7px] bg-gradient-to-br ${accent.frameGradient} overflow-hidden`}
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transformStyle: 'preserve-3d',
           }}
         >
-          {/* LAYER 0: Deep Japanese Art Background (inverse parallax) */}
+          {/* Inner Dark Card Body */}
           <div
-            className="absolute -inset-4 bg-cover bg-center"
-            style={{
-              backgroundImage: `url("${getAssetUrl(backgroundUrl)}")`,
-              transform: `translate3d(${-parallaxX}px, ${-parallaxY}px, 0px) scale(1.12)`,
-              transition: tilt.hovering ? 'transform 0.12s ease-out' : 'transform 0.6s ease-out',
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/20 to-black/90 pointer-events-none" />
-
-          {/* LAYER 1: Japanese Kanji & Gold Foil Inner Border */}
-          <div
-            className="absolute inset-2.5 rounded-2xl border border-amber-300/30 pointer-events-none flex items-end justify-end p-2.5"
-            style={{ transform: 'translateZ(14px)' }}
+            className="relative w-full h-full rounded-[13px] bg-[#0B0B10] border border-black/80 flex flex-col p-2.5 overflow-hidden"
+            style={{ transformStyle: 'preserve-3d' }}
           >
-            <span className="text-[11px] font-mono tracking-[0.35em] text-amber-300/35 font-bold">
-              {kanjiMark} • 171
-            </span>
-          </div>
+            {/* Subtle Card Texture Background */}
+            <div
+              className="absolute inset-0 opacity-25 pointer-events-none"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 20% 20%, rgba(245,158,11,0.18), transparent 55%), radial-gradient(circle at 80% 85%, rgba(255,255,255,0.08), transparent 50%)',
+              }}
+            />
 
-          {/* LAYER 2: 3D Pop-Out Gear Subject */}
-          <div
-            className="absolute inset-x-4 top-16 bottom-24 flex items-center justify-center pointer-events-none"
-            style={{
-              transform: `translate3d(${parallaxX * 1.15}px, ${parallaxY * 1.15}px, 38px) scale(${tilt.hovering ? 1.07 : 1.01})`,
-              transition: tilt.hovering ? 'transform 0.12s ease-out' : 'transform 0.6s ease-out',
-            }}
-          >
-            {isRealPhoto ? (
-              <div className="relative w-full h-full rounded-2xl overflow-hidden border border-amber-400/50 shadow-[0_18px_35px_rgba(0,0,0,0.85)]">
-                <img
-                  src={getAssetUrl(gearImageUrl)}
-                  alt={item.name}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
-              </div>
-            ) : gearImageUrl.toLowerCase().endsWith('.png') ? (
-              <img
-                src={getAssetUrl(gearImageUrl)}
-                alt={item.name}
-                loading="lazy"
-                className="w-full h-full object-contain p-1 drop-shadow-[0_22px_26px_rgba(0,0,0,0.92)]"
-              />
-            ) : (
-              <img
-                src={getAssetUrl(gearImageUrl)}
-                alt={item.name}
-                loading="lazy"
-                className="w-full h-full object-contain drop-shadow-[0_20px_28px_rgba(0,0,0,0.95)] mix-blend-lighten"
-                style={{
-                  maskImage: 'radial-gradient(ellipse 76% 76% at 50% 50%, black 48%, transparent 96%)',
-                  WebkitMaskImage: 'radial-gradient(ellipse 76% 76% at 50% 50%, black 48%, transparent 96%)',
-                }}
-              />
-            )}
-          </div>
-
-          {/* LAYER 3: Overall Holographic Rainbow + Foil Glare (always active) */}
-          <div
-            className="absolute inset-0 pointer-events-none mix-blend-color-dodge opacity-80 transition-opacity duration-300"
-            style={{
-              transform: 'translateZ(46px)',
-              backgroundImage: `
-                radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.55) 0%, rgba(255,215,100,0.22) 22%, transparent 60%),
-                ${accent.foil}
-              `,
-              backgroundPosition: `${tilt.mx * 0.6}% ${tilt.my * 0.6}%`,
-              backgroundSize: '180% 180%',
-            }}
-          />
-          {/* Subtle diagonal TCG holo micro-lines */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-20 mix-blend-overlay"
-            style={{
-              transform: 'translateZ(48px)',
-              backgroundImage:
-                'repeating-linear-gradient(125deg, rgba(255,255,255,0.25) 0px, rgba(255,255,255,0.25) 1px, transparent 1px, transparent 5px)',
-            }}
-          />
-
-          {/* LAYER 4: TCG Header & Footer Info */}
-          <div
-            className="relative z-10 h-full flex flex-col justify-between p-4 pointer-events-none"
-            style={{ transform: 'translateZ(56px)' }}
-          >
-            {/* Top Bar with OVR Rating Always Visible */}
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase border backdrop-blur-md ${accent.badge}`}>
-                  <Sparkles className="w-2.5 h-2.5" />
-                  <span className="truncate">{item.categoryLabel.split(' ')[0]} • ULTRA RARE</span>
+            {/* 1. TOP POKÉMON HEADER BAR: Stage + Name | OVR + Orb */}
+            <div
+              className="relative z-10 flex items-center justify-between gap-1.5 pb-1.5"
+              style={{ transform: 'translateZ(26px)' }}
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="px-1.5 py-0.5 rounded bg-neutral-200/90 text-black font-mono text-[8px] font-black uppercase tracking-tight shrink-0">
+                  {item.categoryLabel.split(' ')[0]}
                 </span>
-                <h4 className="text-base sm:text-lg font-heading font-black text-white leading-tight mt-1 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] truncate">
+                <h4 className="text-[13px] font-heading font-black text-white truncate leading-none">
                   {item.name}
                 </h4>
               </div>
-              <div className="shrink-0 flex flex-col items-end gap-1">
-                <span className="px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 text-black font-heading text-[11px] font-black shadow-[0_0_15px_rgba(245,158,11,0.55)]">
-                  OVR {ovrScore}
+              <div className="flex items-center gap-1 shrink-0">
+                <span className="text-[8px] font-mono font-bold text-amber-300 uppercase">OVR</span>
+                <span className="text-[16px] font-heading font-black text-amber-400 leading-none">
+                  {ovrScore}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-black/80 border border-amber-400/50 text-amber-300 font-mono text-[9px] font-bold">
-                  {specBadge}
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center ${accent.orb}`}>
+                  <Zap className="w-2.5 h-2.5" />
                 </span>
               </div>
             </div>
 
-            {/* Bottom Caption */}
-            <div className="p-2.5 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono text-amber-400 font-bold uppercase truncate">
-                  {item.brand}
-                </span>
-                <span className="text-[10px] font-mono text-neutral-300 flex items-center gap-1 shrink-0">
-                  <RotateCw className="w-3 h-3 text-amber-400" />
-                  <span>Gira 3D</span>
-                </span>
+            {/* 2. FRAMED ARTWORK WINDOW (exact Pokémon card proportion) */}
+            <div
+              className={`relative z-10 w-full h-[162px] rounded-lg border-2 ${accent.border} overflow-hidden bg-[#060609] shadow-[inset_0_0_20px_rgba(0,0,0,0.8)] shrink-0`}
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              {/* Japanese Art Background */}
+              <div
+                className="absolute -inset-3 bg-cover bg-center"
+                style={{
+                  backgroundImage: `url("${getAssetUrl(backgroundUrl)}")`,
+                  transform: `translate3d(${-parallaxX}px, ${-parallaxY}px, 0px) scale(1.12)`,
+                  transition: tilt.hovering ? 'transform 0.12s ease-out' : 'transform 0.6s ease-out',
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/60 pointer-events-none" />
+
+              {/* Real Gear Cutout Popping Out Inside Window */}
+              <div
+                className="relative w-full h-full flex items-center justify-center p-2 pointer-events-none"
+                style={{
+                  transform: `translate3d(${parallaxX * 1.1}px, ${parallaxY * 1.1}px, 28px) scale(${tilt.hovering ? 1.06 : 1})`,
+                  transition: tilt.hovering ? 'transform 0.12s ease-out' : 'transform 0.6s ease-out',
+                }}
+              >
+                {isRealPhoto ? (
+                  <img
+                    src={getAssetUrl(gearImageUrl)}
+                    alt={item.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover rounded"
+                  />
+                ) : isCutoutPng ? (
+                  <img
+                    src={getAssetUrl(gearImageUrl)}
+                    alt={item.name}
+                    loading="lazy"
+                    className="max-h-[144px] max-w-[90%] object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.92)]"
+                  />
+                ) : (
+                  <img
+                    src={getAssetUrl(gearImageUrl)}
+                    alt={item.name}
+                    loading="lazy"
+                    className="max-h-[144px] max-w-[90%] object-contain drop-shadow-[0_14px_18px_rgba(0,0,0,0.92)] mix-blend-lighten"
+                  />
+                )}
               </div>
-              <p className="text-[11px] text-neutral-300 line-clamp-2 leading-snug">
-                {item.role}
-              </p>
+
+              {/* Spec Badge Corner */}
+              <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 border border-amber-400/50 text-amber-300 font-mono text-[8px] font-bold">
+                {specBadge}
+              </span>
+              <span className="absolute bottom-1 left-1.5 text-[9px] font-mono text-amber-200/70 font-bold tracking-widest">
+                {kanjiMark}
+              </span>
             </div>
+
+            {/* 3. INFO STRIP UNDER WINDOW (like N° 0025...) */}
+            <div className="relative z-10 mt-1 px-2 py-0.5 rounded bg-gradient-to-r from-amber-500/20 via-amber-400/15 to-amber-500/20 border border-amber-400/30 flex items-center justify-between text-[8px] font-mono text-amber-200 shrink-0">
+              <span className="truncate font-bold">{item.brand}</span>
+              <span className="shrink-0 opacity-85">{item.role.split('•')[0].trim()}</span>
+            </div>
+
+            {/* 4. PAGED DESCRIPTION & EFFECTS BOX (Pokemon moves/desc area) */}
+            <div
+              className="relative z-20 flex-1 mt-1.5 p-2 rounded-lg bg-black/60 border border-white/10 flex flex-col justify-between min-h-0"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {descPage === 0 && (
+                <div className="space-y-1.5 overflow-hidden">
+                  <div className="flex items-start gap-1.5">
+                    <span className="mt-0.5 w-3.5 h-3.5 rounded-full bg-amber-400/20 border border-amber-400/60 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-2 h-2 text-amber-300" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[10px] font-heading font-bold text-amber-300 truncate">
+                          {item.highlightSpecs[0] || 'Specifiche Pro'}
+                        </span>
+                        <span className="text-[10px] font-heading font-black text-white shrink-0">
+                          {ovrScore}
+                        </span>
+                      </div>
+                      <p className="text-[9px] text-neutral-300 leading-tight line-clamp-2">
+                        {item.highlightSpecs[1] || item.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-1.5 pt-1 border-t border-white/10">
+                    <span className="mt-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400/20 border border-emerald-400/60 flex items-center justify-center shrink-0">
+                      <Zap className="w-2 h-2 text-emerald-300" />
+                    </span>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-heading font-bold text-emerald-300 block truncate">
+                        {item.highlightSpecs[2] || 'Resa in Studio'}
+                      </span>
+                      <p className="text-[9px] text-neutral-300 leading-tight line-clamp-2">
+                        {item.highlightSpecs[3] || item.vocalProfile}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {descPage === 1 && (
+                <div className="overflow-y-auto pr-1 space-y-1">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
+                    Descrizione Completa
+                  </span>
+                  <p className="text-[10px] text-neutral-200 leading-snug">
+                    {item.description}
+                  </p>
+                </div>
+              )}
+
+              {descPage === 2 && (
+                <div className="overflow-y-auto pr-1 space-y-1.5">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
+                    Resa Sonora &amp; Utilizzo
+                  </span>
+                  <p className="text-[9.5px] text-neutral-300 italic leading-snug">
+                    &ldquo;{item.vocalProfile}&rdquo;
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {item.bestFor.map((tag, idx) => (
+                      <span
+                        key={idx}
+                        className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[8px] font-mono text-amber-200"
+                      >
+                        ✓ {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Page Controls */}
+              <div className="flex items-center justify-between pt-1 mt-1 border-t border-white/10 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDescPage((p) => (p - 1 + 3) % 3)}
+                  aria-label="Pagina precedente"
+                  className="p-0.5 rounded bg-neutral-800 hover:bg-amber-500 hover:text-black text-neutral-200 transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="w-3 h-3" />
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {['Effetti', 'Info', 'Resa'].map((lbl, i) => (
+                    <button
+                      key={lbl}
+                      type="button"
+                      onClick={() => setDescPage(i)}
+                      className={`px-1.5 py-0.5 rounded text-[8px] font-mono font-bold transition-colors cursor-pointer ${
+                        descPage === i
+                          ? 'bg-amber-400 text-black'
+                          : 'text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDescPage((p) => (p + 1) % 3)}
+                  aria-label="Pagina successiva"
+                  className="p-0.5 rounded bg-neutral-800 hover:bg-amber-500 hover:text-black text-neutral-200 transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* 5. BOTTOM FOOTER BAR */}
+            <div className="relative z-10 flex items-center justify-between pt-1 text-[8px] font-mono text-neutral-400 shrink-0">
+              <span className="text-amber-300/90 font-bold truncate">171 STUDIO • MESSINA</span>
+              <span className="flex items-center gap-1 text-neutral-200 shrink-0">
+                <RotateCw className="w-2.5 h-2.5 text-amber-400" />
+                <span>Gira Retro</span>
+              </span>
+            </div>
+
+            {/* OVERALL HOLOGRAPHIC FOIL SHIMMER */}
+            <div
+              className="absolute inset-0 pointer-events-none mix-blend-color-dodge opacity-65"
+              style={{
+                backgroundImage: `
+                  radial-gradient(circle at ${tilt.mx}% ${tilt.my}%, rgba(255,255,255,0.5) 0%, rgba(255,215,100,0.18) 25%, transparent 62%),
+                  ${accent.foil}
+                `,
+                backgroundPosition: `${tilt.mx * 0.6}% ${tilt.my * 0.6}%`,
+                backgroundSize: '180% 180%',
+              }}
+            />
           </div>
         </div>
 
         {/* ============================================================ */}
-        {/* BACK FACE: OFFICIAL 171 STUDIO LOGO CARD BACK COVER + SPECS  */}
+        {/* BACK FACE: 171CARDS 2D LOGO + SPINNING 33-RPM VINYL BEHIND   */}
         {/* ============================================================ */}
         <div
-          className="absolute inset-0 rounded-[22px] overflow-hidden border-2 border-amber-400/75 bg-[#070709] p-4 flex flex-col justify-between"
+          className="absolute inset-0 rounded-[18px] p-[7px] bg-gradient-to-br from-amber-300 via-amber-500 to-yellow-700 overflow-hidden"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transform: 'rotateY(180deg)',
-            backgroundImage:
-              'radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.20) 0%, rgba(10, 10, 14, 0.96) 65%)',
           }}
         >
-          {/* Decorative TCG Back Cover Vinyl/Gold Rings */}
-          <div className="absolute inset-3 rounded-2xl border border-amber-400/30 pointer-events-none" />
-          <div
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-amber-400/15 pointer-events-none"
-          />
-
-          {/* Top Back Header with 171 Logo */}
-          <div className="relative z-10 flex items-center justify-between gap-2 border-b border-amber-400/25 pb-2.5">
-            <div className="flex items-center gap-2.5">
-              <img
-                src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
-                alt="171 Studio Card Back"
-                className="w-9 h-9 object-contain drop-shadow-[0_0_10px_rgba(245,158,11,0.45)]"
+          <div className="relative w-full h-full rounded-[13px] bg-[#060608] overflow-hidden flex flex-col items-center justify-between p-4">
+            {/* Spinning 33-RPM Vinyl Disc Behind (Frontpage Style) */}
+            <div
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[310px] h-[310px] rounded-full pointer-events-none opacity-85"
+              style={{
+                backgroundImage: `
+                  radial-gradient(circle, rgba(245,158,11,0.35) 0%, rgba(245,158,11,0.12) 17%, transparent 18%),
+                  repeating-radial-gradient(circle, #0d0d10 0px, #0d0d10 2px, #1b1b22 3px, #09090c 4px)
+                `,
+                boxShadow: 'inset 0 0 30px rgba(0,0,0,0.95), 0 0 28px rgba(245,158,11,0.22)',
+                animation: 'spin 18s linear infinite',
+              }}
+            >
+              {/* Vinyl Light Reflection Cones */}
+              <div
+                className="absolute inset-0 rounded-full opacity-35"
+                style={{
+                  background:
+                    'conic-gradient(from 30deg, transparent 0deg, rgba(255,220,130,0.45) 35deg, transparent 70deg, transparent 180deg, rgba(255,220,130,0.4) 215deg, transparent 250deg)',
+                }}
               />
-              <div>
-                <span className="text-[9px] font-mono uppercase tracking-widest text-amber-400 block">
-                  171 STUDIO • CARD BACK
-                </span>
-                <h4 className="text-sm font-heading font-black text-white leading-tight">
-                  {item.name}
-                </h4>
+            </div>
+
+            {/* Inner Gold Frame */}
+            <div className="absolute inset-2.5 rounded-xl border border-amber-400/35 pointer-events-none" />
+
+            {/* Top Back Micro-Header */}
+            <div className="relative z-10 w-full flex items-center justify-between text-[9px] font-mono text-amber-300/80 uppercase tracking-widest">
+              <span>171 STUDIO</span>
+              <Disc className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: '6s' }} />
+            </div>
+
+            {/* Center: Large Flat 2D 171 Logo + 171CARDS */}
+            <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto">
+              <div className="w-36 h-36 rounded-full bg-black/70 border border-amber-400/50 flex items-center justify-center p-4 shadow-[0_0_30px_rgba(245,158,11,0.35)]">
+                <img
+                  src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
+                  alt="171CARDS Logo 2D"
+                  className="w-full h-full object-contain"
+                />
               </div>
-            </div>
-            <Disc className="w-4 h-4 text-amber-400/70 shrink-0" />
-          </div>
-
-          {/* Middle Technical Specs */}
-          <div className="relative z-10 space-y-2.5 my-auto py-2 text-left">
-            <p className="text-[11px] text-neutral-300 leading-relaxed line-clamp-3">
-              {item.description}
-            </p>
-
-            <div className="p-2.5 rounded-xl bg-black/60 border border-white/10 space-y-1">
-              <span className="text-[9px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
-                Specifiche Chiave
-              </span>
-              {item.highlightSpecs.slice(0, 3).map((spec, idx) => (
-                <div key={idx} className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-200">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                  <span className="truncate">{spec}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap gap-1">
-              {item.bestFor.slice(0, 3).map((tag, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-[9px] font-mono text-amber-300"
-                >
-                  {tag}
+              <div className="mt-3 px-3.5 py-1 rounded-full bg-black/85 border border-amber-400/60 shadow-[0_0_16px_rgba(245,158,11,0.3)]">
+                <span className="font-heading font-black text-sm tracking-[0.28em] text-amber-400">
+                  171CARDS
                 </span>
-              ))}
+              </div>
+              <span className="mt-1.5 text-[9px] font-mono uppercase tracking-widest text-neutral-300">
+                {item.name}
+              </span>
             </div>
-          </div>
 
-          {/* Bottom Flip Back */}
-          <div className="relative z-10 flex items-center justify-between pt-2 border-t border-white/10 text-[10px] font-mono text-neutral-400">
-            <span className="text-amber-400/90 font-bold">{item.badge}</span>
-            <span className="flex items-center gap-1 text-white">
-              <RotateCw className="w-3 h-3 text-amber-400" />
-              <span>Fronte ↻</span>
-            </span>
+            {/* Bottom Back Flip Prompt */}
+            <div className="relative z-10 w-full flex items-center justify-between text-[9px] font-mono text-neutral-300 border-t border-amber-400/20 pt-2">
+              <span className="text-amber-300 font-bold">OVR {ovrScore}</span>
+              <span className="flex items-center gap-1">
+                <RotateCw className="w-2.5 h-2.5 text-amber-400" />
+                <span>Fronte ↻</span>
+              </span>
+            </div>
           </div>
         </div>
       </div>

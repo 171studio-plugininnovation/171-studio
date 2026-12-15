@@ -551,7 +551,7 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
 
         {/* Focused 3D Card + Description & Perks */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 max-w-sm mx-auto w-full">
+          <div className="lg:col-span-5 max-w-[300px] mx-auto w-full">
             <GearCard3D
               key={activeItem.id}
               item={activeItem}
