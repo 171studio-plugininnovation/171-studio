@@ -108,11 +108,11 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     renderer.toneMappingExposure = 1.6;
     container.appendChild(renderer.domElement);
 
-    // Build pure black-and-gold studio environment (zero white light panels)
+    // Grazing black-and-gold+warm-white studio environment ("luce di taglio")
     const envScene = new THREE.Scene();
     envScene.background = new THREE.Color(0x030304);
 
-    const addGoldPanel = (x: number, y: number, z: number, w: number, h: number, colorHex: number, intensity: number) => {
+    const addPanel = (x: number, y: number, z: number, w: number, h: number, colorHex: number, intensity: number) => {
       const panelGeo = new THREE.PlaneGeometry(w, h);
       const panelMat = new THREE.MeshBasicMaterial({
         color: new THREE.Color(colorHex).multiplyScalar(intensity),
@@ -124,10 +124,11 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       envScene.add(panel);
     };
 
-    addGoldPanel(4, 3, 4, 5, 3, 0xffd23f, 3.2);
-    addGoldPanel(-4, 2, 4, 4, 4, 0xf59e0b, 2.8);
-    addGoldPanel(0, -4, 3, 6, 2.5, 0xfbbf24, 2.2);
-    addGoldPanel(0, 5, -2, 6, 3, 0xfde047, 2.4);
+    // Steep side/grazing strips mixing warm yellow-gold with soft warm white
+    addPanel(5.5, 2.2, 1.2, 2.5, 6, 0xffe58f, 3.0);
+    addPanel(-5.5, 1.8, 1.0, 2.2, 6, 0xfff3c4, 2.6);
+    addPanel(3.8, -4.2, 0.8, 5, 1.8, 0xf59e0b, 2.5);
+    addPanel(-3.5, 4.5, 0.6, 5, 1.8, 0xfffbeb, 2.2);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(envScene, 0.04).texture;
@@ -140,25 +141,25 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       }
     });
 
-    // Rich warm yellow/gold studio lighting for strong golden reflections on black metal
-    const ambient = new THREE.AmbientLight(0x3a2b0a, 1.5);
+    // Grazing ("di taglio") directional & point lights mixing yellow-gold + warm white
+    const ambient = new THREE.AmbientLight(0x261e0c, 1.15);
     scene.add(ambient);
 
-    const goldKeyLight = new THREE.DirectionalLight(0xffe066, 7.5);
-    goldKeyLight.position.set(3.2, 4.0, 5.4);
-    scene.add(goldKeyLight);
+    const grazingKeyLight = new THREE.DirectionalLight(0xffe89e, 7.2);
+    grazingKeyLight.position.set(5.8, 3.0, 1.4);
+    scene.add(grazingKeyLight);
 
-    const goldSweepLight = new THREE.PointLight(0xffcf33, 38, 18);
-    goldSweepLight.position.set(-3.0, 1.6, 3.8);
+    const grazingWhiteRim = new THREE.DirectionalLight(0xfff7dc, 4.8);
+    grazingWhiteRim.position.set(-5.6, 2.6, 1.1);
+    scene.add(grazingWhiteRim);
+
+    const goldSweepLight = new THREE.PointLight(0xffd24d, 34, 18);
+    goldSweepLight.position.set(-4.2, 1.8, 1.6);
     scene.add(goldSweepLight);
 
-    const goldSideRimLight = new THREE.PointLight(0xfbbf24, 30, 16);
-    goldSideRimLight.position.set(3.4, -1.6, 3.0);
+    const goldSideRimLight = new THREE.PointLight(0xfff0b3, 28, 16);
+    goldSideRimLight.position.set(4.4, -1.8, 1.5);
     scene.add(goldSideRimLight);
-
-    const goldTopRimLight = new THREE.DirectionalLight(0xfde047, 4.5);
-    goldTopRimLight.position.set(-2.5, 4.5, 2.5);
-    scene.add(goldTopRimLight);
 
     // Glossy reflective BLACK metal material catching rich yellow-gold reflections
     const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
@@ -301,12 +302,14 @@ export const Logo3D: React.FC<Logo3DProps> = ({
         rootGroup.rotation.y = t * spinSpeed;
       }
 
-      goldSweepLight.position.x = Math.sin(t * 0.9) * 3.4 + pointerOffsetRef.current.x * 1.8;
-      goldSweepLight.position.y = Math.cos(t * 0.7) * 1.4 - pointerOffsetRef.current.y * 1.1;
-      goldSweepLight.position.z = 3.6;
+      // Keep lights at steep grazing angles ("di taglio") across bevels and edges
+      goldSweepLight.position.x = -4.2 + Math.sin(t * 0.85) * 0.8 + pointerOffsetRef.current.x * 1.1;
+      goldSweepLight.position.y = Math.cos(t * 0.7) * 2.2 - pointerOffsetRef.current.y * 1.0;
+      goldSweepLight.position.z = 1.5;
 
-      goldSideRimLight.position.x = Math.cos(t * 0.65) * 3.2 - pointerOffsetRef.current.x * 1.2;
-      goldSideRimLight.position.z = 3.0;
+      goldSideRimLight.position.x = 4.4 + Math.cos(t * 0.65) * 0.7 - pointerOffsetRef.current.x * 0.9;
+      goldSideRimLight.position.y = -1.5 + Math.sin(t * 0.75) * 1.4;
+      goldSideRimLight.position.z = 1.4;
 
       renderer.render(scene, camera);
     };
