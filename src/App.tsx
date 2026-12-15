@@ -11,6 +11,7 @@ import { Navbar } from './components/Navbar';
 import { HeroHome } from './components/HeroHome';
 import { Footer } from './components/Footer';
 import { StudioProvider, useStudio } from './context/StudioContext';
+import { SpotifyPlayerProvider } from './context/SpotifyPlayerContext';
 import { AuthModal } from './components/AuthModal';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { Toaster } from 'sonner';
@@ -216,7 +217,9 @@ function MainApp() {
 export default function App() {
   return (
     <StudioProvider>
-      <MainApp />
+      <SpotifyPlayerProvider>
+        <MainApp />
+      </SpotifyPlayerProvider>
     </StudioProvider>
   );
 }
