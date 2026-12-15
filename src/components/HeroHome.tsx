@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { PageId } from '../types';
 import { useStudio } from '../context/StudioContext';
-import { StudioLogoLockup } from './StudioLogoLockup';
 import { AudioVisualizer } from './AudioVisualizer';
 import { SplineScene } from './SplineScene';
 import { getAssetUrl } from '../utils/assetPath';
@@ -276,7 +275,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* Center 3D Metallic Logo + Enter CTA */}
             <div className="relative z-20 flex flex-col items-center text-center w-full max-w-2xl my-auto py-2 sm:py-4">
               <div ref={logoWrapRef} className="mb-2 sm:mb-3 flex items-center justify-center">
-                <Suspense fallback={<StudioLogoLockup size="lg" onClick={handleEnterSite} />}>
+                <Suspense fallback={<div className="w-60 h-60 sm:w-[360px] sm:h-[360px] md:w-[420px] md:h-[420px] lg:w-[460px] lg:h-[460px]" aria-hidden="true" />}>
                   <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
                 </Suspense>
               </div>
