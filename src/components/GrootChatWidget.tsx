@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, Send, X, Sparkles, UserCheck, MessageSquare, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Send, X, Sparkles, UserCheck, MessageSquare, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useStudio } from '../context/StudioContext';
 import { generateGrootResponse, getGrootInitialGreeting } from '../utils/grootAiEngine';
+import { GrootMascot3D, GrootMotionState } from './GrootMascot3D';
 import type { PageId } from '../types';
 import type { SupportReason } from '../types/cms';
 
@@ -50,8 +51,16 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
   const [escalateMessage, setEscalateMessage] = useState('');
   const [isSendingToIgor, setIsSendingToIgor] = useState(false);
   const [sentTicketCode, setSentTicketCode] = useState<string | null>(null);
+  const [grootMotion, setGrootMotion] = useState<GrootMotionState>('idle');
 
   const listRef = useRef<HTMLDivElement | null>(null);
+  const motionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (motionTimerRef.current) clearTimeout(motionTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (listRef.current) {
@@ -62,6 +71,8 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
   const sendToGroot = (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed) return;
+    if (motionTimerRef.current) clearTimeout(motionTimerRef.current);
+    setGrootMotion('thinking');
     const userMsg: LocalGrootMsg = {
       id: `u-${Date.now()}`,
       sender: 'user',
@@ -81,6 +92,12 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
     if (res.suggestedReason) {
       setEscalateReason(res.suggestedReason);
     }
+    motionTimerRef.current = setTimeout(() => {
+      setGrootMotion('talking');
+      motionTimerRef.current = setTimeout(() => {
+        setGrootMotion(res.needsHumanHelp ? 'escalate' : 'idle');
+      }, 2200);
+    }, 350);
   };
 
   const openEscalationWithLastContext = (preferredReason?: SupportReason) => {
@@ -94,6 +111,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
     }
     setSentTicketCode(null);
     setShowEscalateForm(true);
+    setGrootMotion('escalate');
   };
 
   const handleEscalateSubmit = async (e: React.FormEvent) => {
@@ -119,6 +137,9 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
       setShowEscalateForm(false);
       setEscalateMessage('');
       setEscalateSubject('');
+      setGrootMotion('happy');
+      if (motionTimerRef.current) clearTimeout(motionTimerRef.current);
+      motionTimerRef.current = setTimeout(() => setGrootMotion('idle'), 3000);
       setMessages((prev) => [
         ...prev,
         {
@@ -138,15 +159,15 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Apri chat live AI con Groot"
-          className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#111114]/95 hover:bg-[#17171c] border border-emerald-500/45 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-all cursor-pointer group"
+          aria-label="Apri chat live AI con Groot 3D"
+          className="flex items-center gap-2 pr-4 pl-1.5 py-1.5 rounded-2xl bg-[#111114]/95 hover:bg-[#17171c] border border-emerald-500/45 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-all cursor-pointer group"
         >
-          <span className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
-            <Bot className="w-4 h-4" />
+          <span className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-950/90 to-black border border-emerald-400/40 flex items-center justify-center overflow-hidden shrink-0">
+            <GrootMascot3D size="sm" motionState="idle" />
           </span>
           <div className="text-left leading-tight">
             <span className="block text-xs font-heading font-black tracking-wide text-white">
-              Groot AI
+              Groot 3D AI
             </span>
             <span className="block text-[10px] font-mono text-emerald-400">
               Chat Live &amp; Staff
@@ -159,21 +180,29 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
           aria-label="Groot — Assistente AI 171 Studio"
           className="w-[calc(100vw-2rem)] sm:w-[375px] h-[520px] max-h-[82vh] rounded-2xl bg-[#0D0D10]/95 border border-emerald-500/40 shadow-[0_24px_60px_rgba(0,0,0,0.9)] backdrop-blur-2xl flex flex-col overflow-hidden"
         >
-          {/* Header */}
-          <div className="px-4 py-3 bg-gradient-to-r from-emerald-950/80 via-[#111114] to-amber-950/40 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+          {/* Header with Live 3D Groot Stage & Reactive Motion State */}
+          <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-950/85 via-[#111114] to-amber-950/45 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 shrink-0">
-                <Bot className="w-5 h-5" />
+              <div className="w-16 h-16 rounded-xl bg-black/60 border border-emerald-400/45 flex items-center justify-center overflow-hidden shrink-0 shadow-[0_0_20px_rgba(16,185,129,0.25)]">
+                <GrootMascot3D size="sm" motionState={grootMotion} className="w-16 h-16" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-heading font-black text-sm text-white">Groot</span>
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[9px] font-mono font-bold text-emerald-300">
-                    AI LIVE
+                  <span className="font-heading font-black text-sm text-white">Groot 3D</span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[9px] font-mono font-bold text-emerald-300 uppercase">
+                    {grootMotion === 'thinking'
+                      ? 'Pensa...'
+                      : grootMotion === 'talking'
+                      ? 'Parla'
+                      : grootMotion === 'escalate'
+                      ? 'Per Igor'
+                      : grootMotion === 'happy'
+                      ? 'Inviato!'
+                      : 'AI Live'}
                   </span>
                 </div>
                 <span className="text-[10px] font-mono text-neutral-400 block">
-                  171 Studio Helper • Messina
+                  171 Studio Mascot • Messina
                 </span>
               </div>
             </div>
