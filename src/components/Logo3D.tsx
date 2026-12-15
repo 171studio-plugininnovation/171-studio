@@ -225,14 +225,9 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       return assembly;
     };
 
-    // Double-sided upright 3D assemblies: front (-90°..+90°) and back (+90°..+270°)
-    // so 171 STUDIO is ALWAYS upright and never mirrored backwards during 360° Y spin.
-    const frontAssembly = buildLogoAssembly();
-    const backAssembly = buildLogoAssembly();
-    backAssembly.rotation.y = Math.PI;
-    backAssembly.visible = false;
-    rootGroup.add(frontAssembly);
-    rootGroup.add(backAssembly);
+    // Single clean 3D glossy black-metal assembly (always front-facing, interactive mouse parallax)
+    const logoAssembly = buildLogoAssembly();
+    rootGroup.add(logoAssembly);
 
     const handleResize = () => {
       if (!container) return;
@@ -245,6 +240,14 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
 
+    // Track mouse across the entire viewport so moving the pointer anywhere tilts the 3D logo
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      const ny = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
+      pointerOffsetRef.current = { x: nx, y: ny };
+    };
+    window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+
     let rafId = 0;
     const clock = new THREE.Clock();
 
@@ -252,19 +255,22 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      const ry = t * spinSpeed + pointerOffsetRef.current.x * 0.45;
-      rootGroup.rotation.y = ry;
-      const showFront = Math.cos(ry) >= 0;
-      frontAssembly.visible = showFront;
-      backAssembly.visible = !showFront;
-      rootGroup.position.y = Math.sin(t * 1.4) * 0.035;
-      rootGroup.rotation.x = THREE.MathUtils.lerp(
-        rootGroup.rotation.x,
-        pointerOffsetRef.current.y * 0.18,
-        0.08
-      );
+      if (size === 'lg') {
+        // Front-facing interactive 3D parallax (smoothly tilts & shifts with mouse, never flips)
+        const targetRotY = pointerOffsetRef.current.x * 0.42 + Math.sin(t * 0.8) * 0.04;
+        const targetRotX = pointerOffsetRef.current.y * 0.22 + Math.cos(t * 0.7) * 0.025;
+        const targetPosX = pointerOffsetRef.current.x * 0.08;
+        const targetPosY = -pointerOffsetRef.current.y * 0.05 + Math.sin(t * 1.2) * 0.025;
 
-      goldRimLight.position.x = Math.sin(t * 0.9) * 3.4;
+        rootGroup.rotation.y = THREE.MathUtils.lerp(rootGroup.rotation.y, targetRotY, 0.07);
+        rootGroup.rotation.x = THREE.MathUtils.lerp(rootGroup.rotation.x, targetRotX, 0.07);
+        rootGroup.position.x = THREE.MathUtils.lerp(rootGroup.position.x, targetPosX, 0.07);
+        rootGroup.position.y = THREE.MathUtils.lerp(rootGroup.position.y, targetPosY, 0.07);
+      } else {
+        rootGroup.rotation.y = t * spinSpeed;
+      }
+
+      goldRimLight.position.x = Math.sin(t * 0.9) * 3.4 + pointerOffsetRef.current.x * 1.2;
       goldRimLight.position.z = Math.cos(t * 0.9) * 2.8;
 
       renderer.render(scene, camera);
@@ -273,6 +279,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', handleWindowPointerMove);
       resizeObserver.disconnect();
       rootGroup.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
