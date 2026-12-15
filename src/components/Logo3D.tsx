@@ -157,12 +157,12 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.6;
+    renderer.toneMappingExposure = 1.75;
     container.appendChild(renderer.domElement);
 
-    // Grazing black-and-gold+warm-white studio environment ("luce di taglio")
+    // Grazing black-and-gold+warm-white studio environment with soft warm fill so front faces stay bright & legible
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x030304);
+    envScene.background = new THREE.Color(0x1b1712);
 
     const addPanel = (x: number, y: number, z: number, w: number, h: number, colorHex: number, intensity: number) => {
       const panelGeo = new THREE.PlaneGeometry(w, h);
@@ -176,11 +176,12 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       envScene.add(panel);
     };
 
-    // Steep side/grazing strips mixing warm yellow-gold with soft warm white
-    addPanel(5.5, 2.2, 1.2, 2.5, 6, 0xffe58f, 3.0);
-    addPanel(-5.5, 1.8, 1.0, 2.2, 6, 0xfff3c4, 2.6);
-    addPanel(3.8, -4.2, 0.8, 5, 1.8, 0xf59e0b, 2.5);
-    addPanel(-3.5, 4.5, 0.6, 5, 1.8, 0xfffbeb, 2.2);
+    // Steep side/grazing strips + soft angled front-top gold/white reflection strip
+    addPanel(5.5, 2.2, 1.4, 2.8, 6, 0xffe58f, 3.4);
+    addPanel(-5.5, 1.8, 1.2, 2.5, 6, 0xfff3c4, 3.0);
+    addPanel(3.8, -4.2, 1.0, 5, 2.0, 0xf59e0b, 2.8);
+    addPanel(-3.5, 4.5, 0.9, 5, 2.0, 0xfffbeb, 2.5);
+    addPanel(1.5, 3.2, 5.0, 4.5, 2.2, 0xffe8a3, 1.6);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(envScene, 0.04).texture;
@@ -193,34 +194,34 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       }
     });
 
-    // Grazing ("di taglio") directional & point lights mixing yellow-gold + warm white
-    const ambient = new THREE.AmbientLight(0x261e0c, 1.15);
+    // Grazing ("di taglio") directional & point lights + warm ambient lift
+    const ambient = new THREE.AmbientLight(0x4d3d1a, 2.4);
     scene.add(ambient);
 
-    const grazingKeyLight = new THREE.DirectionalLight(0xffe89e, 7.2);
-    grazingKeyLight.position.set(5.8, 3.0, 1.4);
+    const grazingKeyLight = new THREE.DirectionalLight(0xffe89e, 7.8);
+    grazingKeyLight.position.set(5.2, 3.2, 2.2);
     scene.add(grazingKeyLight);
 
-    const grazingWhiteRim = new THREE.DirectionalLight(0xfff7dc, 4.8);
-    grazingWhiteRim.position.set(-5.6, 2.6, 1.1);
+    const grazingWhiteRim = new THREE.DirectionalLight(0xfff7dc, 5.4);
+    grazingWhiteRim.position.set(-5.2, 2.6, 1.8);
     scene.add(grazingWhiteRim);
 
-    const goldSweepLight = new THREE.PointLight(0xffd24d, 34, 18);
-    goldSweepLight.position.set(-4.2, 1.8, 1.6);
+    const goldSweepLight = new THREE.PointLight(0xffd24d, 38, 18);
+    goldSweepLight.position.set(-4.2, 1.8, 1.8);
     scene.add(goldSweepLight);
 
-    const goldSideRimLight = new THREE.PointLight(0xfff0b3, 28, 16);
-    goldSideRimLight.position.set(4.4, -1.8, 1.5);
+    const goldSideRimLight = new THREE.PointLight(0xfff0b3, 32, 16);
+    goldSideRimLight.position.set(4.4, -1.8, 1.7);
     scene.add(goldSideRimLight);
 
-    // Glossy reflective BLACK metal material catching rich yellow-gold reflections
+    // Brighter brushed gunmetal / dark chrome material so lettering pops cleanly on #0A0A0B
     const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x0d0d11),
-      metalness: 0.98,
-      roughness: 0.16,
+      color: new THREE.Color(0x3a3d46),
+      metalness: 0.90,
+      roughness: 0.22,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      envMapIntensity: 2.4,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 2.8,
       reflectivity: 1.0,
     });
 
