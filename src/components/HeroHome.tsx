@@ -247,14 +247,15 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 <span>Entra nel Sito</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+
+              <div className="mt-5">
+                <AudioVisualizer interactive={true} instanceId="landing-spotify" autoPlay={true} hideMenu={true} />
+              </div>
             </div>
 
-            <div className="relative z-10 flex flex-col items-center gap-3">
-              <AudioVisualizer interactive={true} instanceId="landing-spotify" autoPlay={true} />
-              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-600">
-                RECORDING • MIX &amp; MASTER • MESSINA
-              </span>
-            </div>
+            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-600">
+              RECORDING • MIX &amp; MASTER • MESSINA
+            </span>
           </motion.section>
         ) : (
           /* ================================================================= */
