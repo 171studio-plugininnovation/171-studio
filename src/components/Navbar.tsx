@@ -105,47 +105,38 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      {/* Main Single-Row Navigation Bar (Minimal Pro-Audio Style) */}
+      {/* Main Single-Row Architectural Header */}
       <nav 
-        className="relative bg-neutral-950/90 border-b border-neutral-800/80 backdrop-blur-2xl px-4 sm:px-8 py-2 transition-all duration-300 shadow-[0_10px_35px_rgba(0,0,0,0.85)]"
+        className="relative bg-[#0A0A0B]/92 border-b border-white/10 backdrop-blur-md px-4 sm:px-8 py-2.5 transition-all duration-200"
         aria-label="Navigazione principale"
       >
-        {/* Subtle top/bottom gold accent line */}
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-amber-500/30 to-transparent pointer-events-none" />
-        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-amber-500/20 to-transparent pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           
           {/* Brand Logo with 171 emblem */}
           <button
             type="button"
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2.5 group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-xl p-0.5"
+            className="flex items-center gap-2.5 group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg p-0.5 cursor-pointer"
             aria-label="Torna alla Home di 171 Studio"
           >
-            <div className="relative w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-neutral-950 border border-neutral-800 group-hover:border-amber-500/60 p-1 flex items-center justify-center shadow-md shadow-black transition-all overflow-hidden shrink-0">
-              {/* Soft dark aura */}
-              <div className="absolute inset-0 bg-radial from-amber-500/15 via-transparent to-black pointer-events-none" />
+            <div className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg bg-[#111113] border border-white/10 group-hover:border-amber-500/50 p-1 flex items-center justify-center transition-colors overflow-hidden shrink-0">
               <img
                 src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
                 alt="171 Logo"
-                className="w-full h-full object-contain relative z-10 group-hover:scale-105 transition-transform duration-300"
-                style={{
-                  filter: 'drop-shadow(0 0 1px #000000) drop-shadow(0 0 2px #000000)',
-                }}
+                className="w-full h-full object-contain relative z-10"
               />
             </div>
             <div className="flex items-center">
-              <span className="font-heading font-black text-base sm:text-lg tracking-wider text-white group-hover:text-amber-400 transition-colors leading-none">
-                171 <span className="text-amber-400 drop-shadow-[0_0_12px_rgba(245,158,11,0.35)]">STUDIO</span>
+              <span className="font-heading font-bold text-sm sm:text-base tracking-wider text-white group-hover:text-amber-400 transition-colors leading-none">
+                171 <span className="text-amber-400">STUDIO</span>
               </span>
             </div>
           </button>
 
-          {/* Central Direct Navigation Dock (Pro Studio Style) */}
+          {/* Flat Architectural Navigation Links */}
           <div 
             ref={islandContainerRef}
-            className="hidden lg:flex items-center gap-1 bg-neutral-950/90 border border-neutral-800 hover:border-amber-500/40 p-1.5 rounded-full shadow-[0_8px_30px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition-all"
+            className="hidden lg:flex items-center gap-1"
             role="menubar"
           >
             {navItems.map((item) => {
@@ -164,22 +155,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsPluginsMegaMenuOpen(false);
                     }
                   }}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-heading font-bold tracking-wide transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+                  className={`relative px-3 py-1.5 rounded-lg text-xs font-heading font-semibold tracking-wide transition-colors duration-150 cursor-pointer flex items-center gap-1.5 ${
                     isActive
-                      ? 'text-black bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 shadow-md shadow-amber-500/35'
-                      : 'text-neutral-300 hover:text-white hover:bg-neutral-900/90'
+                      ? 'text-white bg-white/[0.06]'
+                      : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
                   role="menuitem"
                 >
                   <span>{item.label}</span>
                   {item.id === 'plugin-innovation' && (
-                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isPluginsMegaMenuOpen ? 'rotate-180 text-amber-300' : 'text-neutral-400'}`} />
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isPluginsMegaMenuOpen ? 'rotate-180 text-amber-400' : 'text-neutral-500'}`} />
                   )}
-                  {item.badge && !isActive && (
-                    <span className="px-1.5 py-0.5 text-[8.5px] rounded-full font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                  {item.badge && (
+                    <span className="px-1.5 py-0.5 text-[9px] rounded font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/25">
                       {item.badge}
                     </span>
+                  )}
+                  {isActive && (
+                    <span
+                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-amber-400 rounded-full"
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
               );
@@ -193,7 +190,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenMasterDashboard}
-                className="px-3 py-1.5 rounded-full bg-neutral-950 hover:bg-amber-500/20 border border-amber-500/50 hover:border-amber-400 text-amber-300 font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-[#111113] hover:bg-amber-500/15 border border-amber-500/40 hover:border-amber-400 text-amber-400 font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                 title="Pannello di Amministrazione Master"
               >
                 <Shield className="w-3 h-3 text-amber-400" />
@@ -206,10 +203,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handleNavClick('il-mio-account')}
-                  className={`px-3 py-1.5 rounded-full border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
                     currentPage === 'il-mio-account'
-                      ? 'bg-amber-500 text-black border-amber-400 font-bold'
-                      : 'bg-neutral-900/90 hover:bg-neutral-800 text-neutral-200 border-neutral-800'
+                      ? 'bg-amber-500 text-[#0A0A0B] border-amber-400 font-bold'
+                      : 'bg-[#111113] hover:bg-white/[0.06] text-neutral-200 border-white/10'
                   }`}
                 >
                   <User className="w-3.5 h-3.5 text-amber-400" />
@@ -218,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-1.5 rounded-full text-neutral-400 hover:text-red-400 hover:bg-neutral-900 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/[0.04] border border-transparent hover:border-white/10 transition-colors cursor-pointer"
                   title="Disconnetti"
                   aria-label="Disconnetti"
                 >
@@ -229,7 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => openAuthModal('Accedi per gestire prenotazioni, scaricare i plugin e usare il Key & BPM Finder')}
-                className="px-3 py-1.5 rounded-full bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 hover:text-amber-300 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-white/[0.06] border border-white/10 text-neutral-200 hover:text-white text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5 text-amber-400" />
                 <span>Accedi</span>
@@ -243,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleNavClick('prenota-sessione')}
-              className="whitespace-nowrap px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-400 text-neutral-950 font-heading font-black text-[11px] tracking-wider uppercase transition-all duration-300 shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] hover:scale-[1.02] active:scale-[0.98] border border-amber-300/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
+              className="whitespace-nowrap px-4 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-amber-400 text-[#0A0A0B] font-heading font-bold text-xs tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
             >
               Prenota Ora
             </button>
@@ -255,7 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenMasterDashboard}
-                className="p-1.5 px-2 rounded-lg bg-amber-500 text-black font-bold text-[11px] font-mono"
+                className="p-1.5 px-2 rounded-lg bg-[#F59E0B] text-[#0A0A0B] font-bold text-[11px] font-mono"
                 title="Master Dashboard"
               >
                 CMS
@@ -264,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-neutral-900/90 border border-neutral-800 text-neutral-300 hover:text-white hover:border-amber-500/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="p-2 rounded-lg bg-[#111113] border border-white/10 text-neutral-300 hover:text-white hover:border-amber-500/40 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
               aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu di navigazione'}
               aria-expanded={mobileMenuOpen}
             >
@@ -274,25 +271,25 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         </div>
 
-        {/* Waves Audio Style Plugins Mega-Menu Dropdown */}
+        {/* Architectural Plugins Mega-Menu Dropdown */}
         {isPluginsMegaMenuOpen && (
           <div 
             ref={pluginsMenuContainerRef}
             onMouseEnter={handlePluginsMenuEnter}
             onMouseLeave={handlePluginsMenuLeave}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[95vw] max-w-6xl bg-neutral-950/98 border-2 border-amber-500/50 rounded-3xl p-6 sm:p-8 shadow-[0_30px_70px_rgba(0,0,0,0.98),0_0_35px_rgba(245,158,11,0.25)] backdrop-blur-3xl animate-in zoom-in-95 duration-200 z-50 text-white"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[95vw] max-w-6xl bg-[#111113]/98 border border-white/10 rounded-xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl animate-in zoom-in-95 duration-200 z-50 text-white"
             role="menu"
           >
             {/* Top Header of Mega-Menu */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-neutral-800">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/10">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-                  <span className="font-heading font-black text-sm uppercase tracking-widest text-amber-400">
+                  <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span className="font-heading font-bold text-sm uppercase tracking-wider text-amber-400">
                     171PluginInnovation • Suite Audio DSP
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40">
-                    VST3 & Standalone 64-bit
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.05] text-neutral-300 border border-white/10">
+                    VST3 &amp; Standalone 64-bit
                   </span>
                 </div>
                 <p className="text-xs text-neutral-400 font-mono">
@@ -303,7 +300,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('plugin-innovation', null)}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-md shadow-amber-500/20 transition-all cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-[#F59E0B] hover:bg-amber-400 text-[#0A0A0B] font-heading font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <span>Vedi Tutti gli {siteContent.plugins.length} Plugin (Catalogo)</span>
                 <span>→</span>
@@ -311,19 +308,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* 4 Core Plugins Grid (Available for Download) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {/* 171 RealTune */}
               <div 
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-realtune')}
-                className="p-4 rounded-2xl bg-neutral-900/90 hover:bg-neutral-800/90 border border-neutral-800 hover:border-amber-500/60 transition-all cursor-pointer group flex items-start justify-between gap-3 shadow-lg"
+                className="p-4 rounded-lg bg-[#0A0A0B] hover:bg-white/[0.03] border border-white/10 hover:border-amber-500/40 transition-colors cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-heading font-bold text-sm text-white group-hover:text-amber-400 transition-colors">171 RealTune</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-gradient-to-r from-amber-500/30 to-red-500/30 text-amber-300 border border-amber-500/50">⭐ UPDATE v2.2.1</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">DISPONIBILE</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">UPDATE v2.2.1</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">DISPONIBILE</span>
                   </div>
-                  <p className="text-[11px] text-neutral-400 font-light mt-1">Pitch Correction real-time a latenza zero, architettura WSOLA & Cue Mix CMF</p>
+                  <p className="text-[11px] text-neutral-400 font-light mt-1">Pitch Correction real-time a latenza zero, architettura WSOLA &amp; Cue Mix CMF</p>
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v2.2.1 • Win (.ZIP 19.20 MB) • macOS (.ZIP 8.67 MB)</span>
                 </div>
                 <span className="text-neutral-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all text-sm mt-1">→</span>
@@ -332,13 +329,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 171 EasyVoice */}
               <div 
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-easyvoice')}
-                className="p-4 rounded-2xl bg-neutral-900/90 hover:bg-neutral-800/90 border border-neutral-800 hover:border-amber-500/60 transition-all cursor-pointer group flex items-start justify-between gap-3 shadow-lg"
+                className="p-4 rounded-lg bg-[#0A0A0B] hover:bg-white/[0.03] border border-white/10 hover:border-amber-500/40 transition-colors cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-heading font-bold text-sm text-white group-hover:text-amber-400 transition-colors">171 EasyVoice</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-gradient-to-r from-amber-500/30 to-red-500/30 text-amber-300 border border-amber-500/50">⭐ MAJOR UPDATE v3.2.1</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">DISPONIBILE</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">MAJOR UPDATE v3.2.1</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">DISPONIBILE</span>
                   </div>
                   <p className="text-[11px] text-neutral-400 font-light mt-1">All-in-One Vocal Channel Strip (1176 FET + LA-2A Opto, 8 Preamp Analogici, SSL 4000 EQ)</p>
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v3.2.1 • Win (.ZIP 35.19 MB) • macOS (.ZIP 506 KB)</span>
@@ -349,15 +346,15 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 171 CleanReso */}
               <div 
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-cleanreso')}
-                className="p-4 rounded-2xl bg-neutral-900/90 hover:bg-neutral-800/90 border border-neutral-800 hover:border-amber-500/60 transition-all cursor-pointer group flex items-start justify-between gap-3 shadow-lg"
+                className="p-4 rounded-lg bg-[#0A0A0B] hover:bg-white/[0.03] border border-white/10 hover:border-amber-500/40 transition-colors cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-heading font-bold text-sm text-white group-hover:text-amber-400 transition-colors">171 CleanReso</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-gradient-to-r from-amber-500/30 to-red-500/30 text-amber-300 border border-amber-500/50">⭐ GOLD MASTER v2.3.0</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">DISPONIBILE</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">GOLD MASTER v2.3.0</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">DISPONIBILE</span>
                   </div>
-                  <p className="text-[11px] text-neutral-400 font-light mt-1">32 Filtri SVF Zero-Delay Feedback dinamici, Anti-Hollowing & ascolto Delta</p>
+                  <p className="text-[11px] text-neutral-400 font-light mt-1">32 Filtri SVF Zero-Delay Feedback dinamici, Anti-Hollowing &amp; ascolto Delta</p>
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v2.3.0 • Win (.ZIP 11.66 MB) • macOS (.ZIP 21.05 MB)</span>
                 </div>
                 <span className="text-neutral-500 group-hover:text-amber-400 group-hover:translate-x-1 transition-all text-sm mt-1">→</span>
@@ -366,13 +363,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 171 PerfectPre */}
               <div 
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-perfectpre')}
-                className="p-4 rounded-2xl bg-neutral-900/90 hover:bg-neutral-800/90 border border-neutral-800 hover:border-amber-500/60 transition-all cursor-pointer group flex items-start justify-between gap-3 shadow-lg"
+                className="p-4 rounded-lg bg-[#0A0A0B] hover:bg-white/[0.03] border border-white/10 hover:border-amber-500/40 transition-colors cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-heading font-bold text-sm text-white group-hover:text-amber-400 transition-colors">171 PerfectPre</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-gradient-to-r from-blue-500/30 to-amber-500/30 text-amber-300 border border-amber-500/50">⭐ GOLD MASTER v2.2.0</span>
-                    <span className="text-[9px] font-mono font-black px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">DISPONIBILE</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">GOLD MASTER v2.2.0</span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">DISPONIBILE</span>
                   </div>
                   <p className="text-[11px] text-neutral-400 font-light mt-1">Preamplificatore valvolare/analogico console con Baxandall ed Air Band fino a 40 kHz</p>
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v2.2.0 • Win (.ZIP 18.56 MB) • macOS (.ZIP 8.18 MB)</span>
@@ -382,7 +379,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Bottom Spec Footer */}
-            <div className="mt-6 pt-4 border-t border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-neutral-400">
+            <div className="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-neutral-400">
               <span className="flex items-center gap-2">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Zero latenza (0.0 ms), elaborazione interna 64-bit float e massima stabilità su FL Studio, Ableton Live, Logic Pro, Pro Tools e Cubase.</span>
@@ -401,20 +398,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
           <div 
-            className="lg:hidden mt-3 pt-3 border-t border-neutral-800/80 flex flex-col gap-2 pb-2 animate-in fade-in slide-in-from-top-2 duration-200"
+            className="lg:hidden mt-3 pt-3 border-t border-white/10 flex flex-col gap-2 pb-2 animate-in fade-in slide-in-from-top-2 duration-200"
             role="menu"
           >
             {navItems.map((item) => {
               const isActive = currentPage === item.id;
-              const hasLines = item.lines && item.lines.length > 0;
 
               return (
                 <React.Fragment key={item.id}>
                 <div
-                  className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-left text-sm font-medium transition-all ${
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold'
-                      : 'text-neutral-300 hover:text-white hover:bg-neutral-900/80 border border-transparent'
+                      ? 'bg-white/[0.06] text-white border border-amber-500/40 font-semibold'
+                      : 'text-neutral-300 hover:text-white hover:bg-white/[0.04] border border-transparent'
                   }`}
                   role="menuitem"
                 >
@@ -425,7 +421,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   >
                     <span>{item.label}</span>
                     {item.badge && (
-                      <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[9px] font-mono">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] font-mono">
                         {item.badge}
                       </span>
                     )}
@@ -436,25 +432,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <button 
                         type="button"
                         onClick={() => setMobilePluginsExpanded(!mobilePluginsExpanded)}
-                        className="p-1.5 text-amber-400 hover:text-amber-300 rounded-lg bg-neutral-900/80 border border-neutral-800 cursor-pointer"
+                        className="p-1.5 text-amber-400 hover:text-amber-300 rounded-lg bg-[#111113] border border-white/10 cursor-pointer"
                         aria-label="Espandi o comprimi lista plugin"
                       >
                         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${mobilePluginsExpanded ? 'rotate-180' : ''}`} />
                       </button>
                     )}
-                    {isActive && <span className="text-xs text-amber-400 font-mono">ATTIVO</span>}
+                    {isActive && <span className="text-[10px] text-amber-400 font-mono">ATTIVO</span>}
                   </div>
                 </div>
 
                 {/* Mobile sub-items for 171PluginInnovation */}
                 {item.id === 'plugin-innovation' && mobilePluginsExpanded && (
-                  <div className="pl-4 pr-2 py-2 space-y-1.5 bg-neutral-950/80 rounded-xl border border-amber-500/30 my-1 animate-in fade-in duration-200">
+                  <div className="pl-3 pr-2 py-2 space-y-1.5 bg-[#111113] rounded-lg border border-white/10 my-1 animate-in fade-in duration-200">
                     <button
                       type="button"
                       onClick={() => handleNavClick('plugin-innovation', null)}
                       className="w-full text-left py-1.5 px-2 text-xs font-mono font-bold text-amber-400 flex items-center justify-between"
                     >
-                      <span>📂 Catalogo Completo (Tutti i Plugin)</span>
+                      <span>Catalogo Completo (Tutti i Plugin)</span>
                       <span>→</span>
                     </button>
                     {[
@@ -467,10 +463,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         key={subp.id}
                         type="button"
                         onClick={() => handleNavClick('plugin-innovation', subp.id)}
-                        className="w-full text-left py-1.5 px-2 text-xs font-mono text-neutral-300 hover:text-amber-300 flex items-center justify-between rounded hover:bg-neutral-900"
+                        className="w-full text-left py-1.5 px-2 text-xs font-mono text-neutral-300 hover:text-amber-300 flex items-center justify-between rounded hover:bg-white/[0.04]"
                       >
                         <span>{subp.name}</span>
-                        <span className="text-[9px] px-1 py-0.2 rounded bg-neutral-900 border border-neutral-700 text-neutral-400 font-bold">{subp.tag}</span>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#0A0A0B] border border-white/10 text-neutral-400 font-bold">{subp.tag}</span>
                       </button>
                     ))}
                   </div>
@@ -480,7 +476,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
 
             {/* Auth / Master in mobile menu */}
-            <div className="pt-2 mt-1 border-t border-neutral-800/60 flex flex-col gap-2">
+            <div className="pt-2 mt-1 border-t border-white/10 flex flex-col gap-2">
               {currentUser ? (
                 <div className="flex items-center justify-between px-2 py-1 text-xs font-mono">
                   <span className="text-neutral-300">Connesso: <strong>{currentUser.name}</strong></span>
@@ -490,7 +486,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => { setMobileMenuOpen(false); openAuthModal('Accedi per prenotare o scaricare'); }}
-                  className="w-full py-2.5 rounded-xl bg-neutral-900 text-amber-400 border border-amber-500/40 text-xs font-mono uppercase"
+                  className="w-full py-2.5 rounded-lg bg-[#111113] text-amber-400 border border-white/10 text-xs font-mono uppercase"
                 >
                   Accedi / Registrati
                 </button>
@@ -500,7 +496,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => { setMobileMenuOpen(false); onOpenMasterDashboard(); }}
-                  className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs font-mono uppercase"
+                  className="w-full py-2.5 rounded-lg bg-[#F59E0B] text-[#0A0A0B] font-bold text-xs font-mono uppercase"
                 >
                   Apri Dashboard Master
                 </button>
@@ -512,7 +508,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handleNavClick('prenota-sessione')}
-                className="px-4 py-2 rounded-xl bg-amber-500 text-neutral-950 font-bold text-xs tracking-wider uppercase shadow-md shadow-amber-500/30"
+                className="px-4 py-2 rounded-lg bg-[#F59E0B] text-[#0A0A0B] font-bold text-xs tracking-wider uppercase"
               >
                 Prenota
               </button>

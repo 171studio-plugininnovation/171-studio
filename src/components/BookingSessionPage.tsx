@@ -350,7 +350,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900/80 border border-neutral-800 text-neutral-300 hover:text-white hover:border-amber-500/40 text-xs font-mono uppercase tracking-wider transition-all duration-200 backdrop-blur-md group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111113] border border-white/10 text-neutral-300 hover:text-white hover:border-amber-400/50 text-xs font-mono uppercase tracking-wider transition-colors duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
           aria-label="Torna alla Frontpage"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
@@ -367,7 +367,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         
         {/* Title & Introduction */}
         <div className="text-center max-w-2xl mx-auto">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-mono tracking-widest uppercase mb-3">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#111113] border border-white/10 text-amber-400 text-[11px] font-mono tracking-widest uppercase mb-3">
             <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
             <span>{siteContent.bookingBadge || 'BOOKING SESSIONI • MESSINA'}</span>
           </span>
@@ -382,7 +382,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         </div>
 
         {/* Compact Studio Acoustic Bar */}
-        <div className="px-4 py-3 rounded-2xl bg-neutral-950/75 border border-neutral-800/90 flex items-center gap-3 text-xs text-neutral-400 font-light">
+        <div className="px-4 py-3 rounded-xl bg-[#111113] border border-white/10 flex items-center gap-3 text-xs text-neutral-400 font-light">
           <Info className="w-4 h-4 text-amber-400 shrink-0" />
           <p>
             <strong className="text-neutral-200 font-medium">Feedback diretto in regia:</strong> ambiente acusticamente trattato senza vetro isolante per lavorare a stretto contatto con il fonico.
@@ -391,8 +391,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
         {/* Success Confirmation View */}
         {isSubmitted ? (
-          <div className="p-8 sm:p-12 rounded-3xl bg-neutral-950/90 border border-emerald-500/40 backdrop-blur-2xl shadow-2xl text-center max-w-3xl mx-auto flex flex-col items-center animate-in fade-in duration-300">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-4">
+          <div className="p-8 sm:p-12 rounded-2xl bg-[#111113] border border-emerald-500/35 text-center max-w-3xl mx-auto flex flex-col items-center animate-in fade-in duration-300">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 mb-4">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
@@ -400,7 +400,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               Prenotazione Registrata con Successo nel Sistema
             </span>
 
-            <div className="my-2 px-4 py-1.5 rounded-xl bg-neutral-900 border border-amber-500/40 inline-flex items-center gap-2">
+            <div className="my-2 px-4 py-1.5 rounded-xl bg-[#0A0A0B] border border-amber-400/40 inline-flex items-center gap-2">
               <span className="text-xs font-mono uppercase text-neutral-400">Codice Ordine Ufficiale:</span>
               <strong className="text-base font-mono text-amber-400 font-bold tracking-wider">
                 {submittedBooking?.orderCode || '171-ORD-SESSION'}
@@ -412,8 +412,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </h2>
 
             {/* Client Notification & Contact Card */}
-            <div className="w-full my-4 p-5 rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-900/90 to-amber-950/20 border border-emerald-500/40 text-xs font-mono space-y-3 text-left shadow-lg">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">
+            <div className="w-full my-4 p-5 rounded-xl bg-[#0A0A0B] border border-emerald-500/30 text-xs font-mono space-y-3 text-left">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                   <strong className="text-white text-xs uppercase tracking-wide">
@@ -434,7 +434,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => openClientContactStudioGmail(submittedBooking.id)}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-extrabold text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-md"
+                    className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                     title="Scrivi direttamente allo studio o invia il link alle tue basi / stems"
                   >
                     <Mail className="w-3.5 h-3.5" />
@@ -444,7 +444,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => openMailtoCompose(submittedBooking.id, 'receipt')}
-                    className="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-200 border border-neutral-700 text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-[#111113] hover:bg-white/[0.04] text-neutral-200 border border-white/10 text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Mail className="w-3.5 h-3.5 text-amber-400" />
                     <span>App Posta (Mailto)</span>
@@ -455,7 +455,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
             {/* Calendar Integration (Universal 1-Click Web & .ICS Download specifically for the Client) */}
             {submittedBooking && (
-              <div className="w-full mb-6 p-4 rounded-2xl bg-neutral-900/80 border border-neutral-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
+              <div className="w-full mb-6 p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                     <CalendarIcon className="w-4 h-4" />
@@ -501,7 +501,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </p>
 
             {/* Session Summary Card */}
-            <div className="w-full p-5 rounded-2xl bg-neutral-900/80 border border-neutral-800 text-left text-xs font-mono space-y-2.5 mb-6">
+            <div className="w-full p-5 rounded-xl bg-[#0A0A0B] border border-white/10 text-left text-xs font-mono space-y-2.5 mb-6">
               <div className="flex justify-between border-b border-neutral-800 pb-2">
                 <span className="text-neutral-400">Codice Ordine:</span>
                 <span className="text-amber-400 font-bold">{submittedBooking?.orderCode}</span>
@@ -543,8 +543,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </div>
 
             {/* PAYPAL PAYMENT SECTION */}
-            <div className="w-full p-6 rounded-3xl bg-neutral-900/90 border border-amber-500/50 text-left mb-8 shadow-xl">
-              <div className="flex items-center justify-between mb-3 border-b border-neutral-800 pb-3">
+            <div className="w-full p-6 rounded-2xl bg-[#0A0A0B] border border-amber-400/40 text-left mb-8">
+              <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
                     <CreditCard className="w-4 h-4" />
@@ -590,7 +590,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-extrabold text-xs uppercase tracking-wider font-mono flex items-center gap-2 transition-all shadow-lg shadow-amber-500/20 hover:scale-[1.01]"
+                  className="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider font-mono flex items-center gap-2 transition-colors"
                 >
                   <CreditCard className="w-4 h-4" />
                   <span>Paga {submittedBooking?.estimatedPrice ?? finalPriceToPay} € con PayPal</span>
@@ -632,8 +632,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               </button>
 
               {showEmailPreview && (
-                <div className="mt-3 p-4 rounded-2xl bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-mono whitespace-pre-wrap leading-relaxed animate-in fade-in duration-200">
-                  <div className="text-amber-400 font-bold mb-2 pb-2 border-b border-neutral-800">
+                <div className="mt-3 p-4 rounded-xl bg-[#0A0A0B] border border-white/10 text-neutral-300 text-xs font-mono whitespace-pre-wrap leading-relaxed animate-in fade-in duration-200">
+                  <div className="text-amber-400 font-bold mb-2 pb-2 border-b border-white/10">
                     Oggetto: [171 STUDIO] Richiesta Ricevuta - Codice Ordine #{submittedBooking?.orderCode}
                   </div>
                   {`Gentile ${nome},\n\nGrazie della tua prenotazione! Il nostro staff sta verificando la disponibilità dello studio per la sessione richiesta.\n\nCODICE ORDINE: #${submittedBooking?.orderCode}\nSERVIZIO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nIMPORTO STIMATO: ${submittedBooking?.estimatedPrice || estimate.total} €\n\nUna volta che il Master confermerà la disponibilità dello studio dal pannello di controllo, riceverai un'ulteriore email ufficiale con la conferma definitiva dell'ordine, la firma di Igor Rozanov e il link per il saldo anticipato prima dell'arrivo in studio con PayPal.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia\nMittente Ufficiale: 171studiomessina@gmail.com`}
@@ -641,11 +641,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={resetForm}
-                className="px-6 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-xs font-semibold uppercase tracking-wider text-neutral-200 flex items-center gap-2 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#0A0A0B] hover:bg-white/[0.04] border border-white/10 text-xs font-semibold uppercase tracking-wider text-neutral-200 flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Nuova Prenotazione</span>
@@ -653,14 +653,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => onNavigate('il-mio-account')}
-                className="px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
               >
                 Vai a Il Mio Account (Gestisci / Cancella entro 24h)
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="px-6 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
               >
                 Torna alla Frontpage
               </button>
@@ -674,8 +674,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
           >
             
             {/* STEP 1: Service Selection & Interactive Duration Bar */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-neutral-950/80 border border-neutral-800 backdrop-blur-xl shadow-xl flex flex-col gap-6">
-              <div className="flex items-center justify-between border-b border-neutral-900 pb-4">
+            <div className="p-6 sm:p-8 rounded-2xl bg-[#111113] border border-white/10 flex flex-col gap-6">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-xs font-bold flex items-center justify-center">
                     1
@@ -702,10 +702,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     key={cat}
                     type="button"
                     onClick={() => setServiceCategoryFilter(cat)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer border ${
                       serviceCategoryFilter === cat
-                        ? 'bg-amber-400 text-black font-semibold shadow-md shadow-amber-500/20'
-                        : 'bg-neutral-800/80 text-neutral-400 hover:text-white hover:bg-neutral-800'
+                        ? 'bg-amber-400 text-black font-semibold border-amber-400'
+                        : 'bg-[#0A0A0B] border-white/10 text-neutral-400 hover:text-white hover:border-white/20'
                     }`}
                   >
                     {cat === 'Pacchetti Messina' ? '⭐ Pacchetti Messina' : cat}
@@ -734,12 +734,12 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   .filter((sec) => sec.items.length > 0)
                   .map((sec) => (
                     <div key={sec.mode} className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-neutral-800/80">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
                         <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">
                           {sec.title}
                         </h3>
                         <span
-                          className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-mono px-2.5 py-0.5 rounded-lg border ${
                             sec.mode === 'in_studio'
                               ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                               : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
@@ -776,10 +776,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                                   }
                                 }
                               }}
-                              className={`text-left p-4 rounded-2xl transition-all text-xs flex flex-col justify-between cursor-pointer overflow-hidden ${
+                              className={`text-left p-4 rounded-xl border transition-colors text-xs flex flex-col justify-between cursor-pointer overflow-hidden ${
                                 isSelected
-                                  ? 'bg-gradient-to-b from-amber-500/20 to-amber-600/5'
-                                  : 'bg-neutral-900/70 hover:bg-neutral-900'
+                                  ? 'border-amber-400 bg-amber-500/10'
+                                  : 'bg-[#0A0A0B] border-white/10 hover:bg-white/[0.03] hover:border-white/20'
                               }`}
                               aria-label={`Seleziona ${srv.title}`}
                             >
@@ -787,7 +787,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                                 <div className="flex items-start justify-between gap-1 mb-1.5">
                                   <span className="font-semibold text-white text-sm">{srv.title}</span>
                                   {isSelected && (
-                                    <span className="w-4 h-4 rounded-full bg-amber-400 text-black flex items-center justify-center shrink-0 shadow-sm shadow-amber-400">
+                                    <span className="w-4 h-4 rounded-full bg-amber-400 text-black flex items-center justify-center shrink-0">
                                       <Check className="w-3 h-3 stroke-[3]" />
                                     </span>
                                   )}
@@ -809,9 +809,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
               {/* INTERACTIVE DURATION SELECTION BAR (Ore & Minuti) */}
               {currentServiceObj.allowsExtraHours && (
-                <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-neutral-900/90 to-neutral-950/90 border border-amber-500/30 flex flex-col gap-4 shadow-xl">
+                <div className="p-5 sm:p-6 rounded-xl bg-[#0A0A0B] border border-white/10 flex flex-col gap-4">
                   
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800/80 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
                         <Sliders className="w-4 h-4" />
@@ -867,10 +867,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                             key={dur}
                             type="button"
                             onClick={() => setHours(dur)}
-                            className={`py-2 px-1 rounded-xl text-center font-mono text-xs transition-all border cursor-pointer ${
+                            className={`py-2 px-1 rounded-lg text-center font-mono text-xs transition-colors border cursor-pointer ${
                               isCurrent
-                                ? 'bg-amber-500 text-black font-extrabold border-amber-400 shadow-md shadow-amber-500/30'
-                                : 'bg-neutral-900 border-neutral-800 text-neutral-300 hover:text-white hover:border-neutral-700'
+                                ? 'bg-amber-400 text-black font-bold border-amber-400'
+                                : 'bg-[#111113] border-white/10 text-neutral-300 hover:text-white hover:border-white/20'
                             }`}
                           >
                             {formatDurationLabel(dur)}
@@ -885,9 +885,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </div>
 
             {/* STEP 2: Fascia Oraria Preferita & Dynamic Calendar */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-neutral-950/80 border border-amber-500/30 backdrop-blur-xl shadow-2xl flex flex-col gap-6">
+            <div className="p-6 sm:p-8 rounded-2xl bg-[#111113] border border-white/10 flex flex-col gap-6">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-900 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-lg bg-amber-500 text-black font-mono text-xs font-extrabold flex items-center justify-center">
                     2
@@ -925,14 +925,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => setPreferredFascia('pomeriggio')}
-                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                    className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
                       preferredFascia === 'pomeriggio'
-                        ? 'bg-gradient-to-r from-amber-500/20 to-amber-600/5 border-amber-400 text-white shadow-lg shadow-amber-500/10 ring-1 ring-amber-400'
-                        : 'bg-neutral-900/70 border-neutral-800 text-neutral-300 hover:bg-neutral-800/80 hover:border-neutral-700'
+                        ? 'bg-amber-500/10 border-amber-400 text-white'
+                        : 'bg-[#0A0A0B] border-white/10 text-neutral-300 hover:bg-white/[0.03] hover:border-white/20'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                      preferredFascia === 'pomeriggio' ? 'bg-amber-500 text-black font-bold' : 'bg-neutral-800 text-amber-400'
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      preferredFascia === 'pomeriggio' ? 'bg-amber-400 text-black font-bold' : 'bg-[#111113] border border-white/10 text-amber-400'
                     }`}>
                       <Sun className="w-4 h-4" />
                     </div>
@@ -953,14 +953,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => setPreferredFascia('sera')}
-                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                    className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
                       preferredFascia === 'sera'
-                        ? 'bg-gradient-to-r from-amber-500/20 to-amber-600/5 border-amber-400 text-white shadow-lg shadow-amber-500/10 ring-1 ring-amber-400'
-                        : 'bg-neutral-900/70 border-neutral-800 text-neutral-300 hover:bg-neutral-800/80 hover:border-neutral-700'
+                        ? 'bg-amber-500/10 border-amber-400 text-white'
+                        : 'bg-[#0A0A0B] border-white/10 text-neutral-300 hover:bg-white/[0.03] hover:border-white/20'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                      preferredFascia === 'sera' ? 'bg-amber-500 text-black font-bold' : 'bg-neutral-800 text-amber-400'
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      preferredFascia === 'sera' ? 'bg-amber-400 text-black font-bold' : 'bg-[#111113] border border-white/10 text-amber-400'
                     }`}>
                       <Moon className="w-4 h-4" />
                     </div>
@@ -981,14 +981,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => setPreferredFascia('tutti')}
-                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                    className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
                       preferredFascia === 'tutti'
-                        ? 'bg-gradient-to-r from-amber-500/20 to-amber-600/5 border-amber-400 text-white shadow-lg shadow-amber-500/10 ring-1 ring-amber-400'
-                        : 'bg-neutral-900/70 border-neutral-800 text-neutral-300 hover:bg-neutral-800/80 hover:border-neutral-700'
+                        ? 'bg-amber-500/10 border-amber-400 text-white'
+                        : 'bg-[#0A0A0B] border-white/10 text-neutral-300 hover:bg-white/[0.03] hover:border-white/20'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                      preferredFascia === 'tutti' ? 'bg-amber-500 text-black font-bold' : 'bg-neutral-800 text-amber-400'
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                      preferredFascia === 'tutti' ? 'bg-amber-400 text-black font-bold' : 'bg-[#111113] border border-white/10 text-amber-400'
                     }`}>
                       <Zap className="w-4 h-4" />
                     </div>
@@ -1037,9 +1037,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               
               {/* Left: Artist Information Fields */}
-              <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-neutral-950/80 border border-neutral-800 backdrop-blur-xl shadow-xl flex flex-col gap-6">
+              <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[#111113] border border-white/10 flex flex-col gap-6">
                 
-                <div className="flex items-center justify-between border-b border-neutral-900 pb-4">
+                <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div className="flex items-center gap-3">
                     <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-xs font-bold flex items-center justify-center">
                       3
@@ -1121,24 +1121,24 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 </div>
 
                 {/* Scelta Microfono Vocale per la Sessione (Interactive Mic Locker) */}
-                <div className="space-y-2.5 text-left p-5 rounded-2xl bg-neutral-950/90 border border-neutral-800 shadow-inner">
+                <div className="space-y-2.5 text-left p-5 rounded-xl bg-[#0A0A0B] border border-white/10">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <label className="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
                       <Mic2 className="w-4 h-4" />
                       <span>Scegli il Tipo di Microfono per la Sessione</span>
                     </label>
                     {selectedMicFee > 0 ? (
-                      <span className="inline-flex items-center text-[10px] font-mono text-amber-300 font-bold px-2.5 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/40">
+                      <span className="inline-flex items-center text-[10px] font-mono text-amber-300 font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
                         CAMBIO MICROFONO: +{selectedMicFee}€ A SESSIONE
                       </span>
                     ) : (
-                      <span className="inline-flex items-center text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40">
+                      <span className="inline-flex items-center text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                         STANDARD DI SALA INCLUSO (0€)
                       </span>
                     )}
                   </div>
                   
-                  <div className="p-3 rounded-xl bg-black/60 border border-neutral-800/80 text-[11px] text-neutral-300 font-light space-y-1">
+                  <div className="p-3 rounded-lg bg-[#111113] border border-white/10 text-[11px] text-neutral-300 font-light space-y-1">
                     <p>
                       <strong className="text-white">Il setup hardware dello studio è sempre identico:</strong> stessa conversione Universal Audio Apollo Twin X Duo Heritage a 192 kHz, controller Palmer Monicon, casse Kali Audio LP-6 2nd Wave & Auratone C5A (5C Super Sound Cube), cuffie Sennheiser HD 600 / Audio-Technica ATH-M50x/M30x e alimentazione Black Lion Audio PG-1 Type F.
                     </p>
@@ -1154,10 +1154,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                         <div
                           key={mic.id}
                           onClick={() => setSelectedMic(mic.id)}
-                          className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
+                          className={`p-3.5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
                             isSelected 
-                              ? `${mic.color} ring-1 ring-amber-400 shadow-md scale-[1.01]` 
-                              : 'border-neutral-800 bg-black/60 hover:border-neutral-700 text-neutral-300'
+                              ? 'border-amber-400 bg-amber-500/10'
+                              : 'border-white/10 bg-[#111113] hover:border-white/20 text-neutral-300'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
@@ -1182,10 +1182,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                             <button
                               type="button"
                               onClick={(e) => handleToggleMicPreview(e, mic.id)}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1.5 transition-all cursor-pointer border ${
+                              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer border ${
                                 playingMicId === mic.id
-                                  ? 'bg-amber-500 text-black font-extrabold border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.5)] animate-pulse'
-                                  : 'bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border-neutral-700/80 hover:border-amber-400/50'
+                                  ? 'bg-amber-400 text-black font-bold border-amber-400 animate-pulse'
+                                  : 'bg-[#0A0A0B] hover:bg-white/[0.04] text-neutral-300 hover:text-white border-white/10 hover:border-amber-400/50'
                               }`}
                               title={`Ascolta timbro acustico simulato ${mic.name}`}
                             >
@@ -1219,12 +1219,12 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     placeholder={siteContent.bookingNotesPlaceholder || "Descrivi il genere musicale, se porti una base tua, link provini/demo o esigenze particolari..."}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-neutral-950/90 border border-neutral-800 focus:border-amber-400/90 focus:ring-1 focus:ring-amber-400/80 focus:shadow-[0_0_18px_rgba(245,158,11,0.2)] text-sm text-white placeholder-neutral-600 outline-none transition-all resize-none shadow-inner"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0A0B] border border-white/10 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 text-sm text-white placeholder-neutral-600 outline-none transition-colors resize-none"
                   />
                 </div>
 
                 {/* Mobile Preview Summary (Visible only on < lg screens) */}
-                <div className="lg:hidden p-4 rounded-2xl bg-neutral-900/90 border border-amber-500/30 flex items-center justify-between gap-3 text-xs font-mono">
+                <div className="lg:hidden p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-between gap-3 text-xs font-mono">
                   <div>
                     <span className="text-[10px] text-neutral-400 block uppercase">
                       Totale {vatBreakdown.vatEnabled ? `(IVA ${vatBreakdown.vatRatePercent}% incl.)` : '(Esente IVA)'}
@@ -1265,9 +1265,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-28 self-start">
                 
                 {/* Dynamic Selection Summary Card */}
-                <div className="p-6 rounded-3xl bg-neutral-950/85 border border-amber-500/40 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-
+                <div className="p-6 rounded-2xl bg-[#111113] border border-white/10 relative">
                   <span className="text-[11px] font-mono tracking-widest uppercase text-amber-400 block mb-1">
                     RIEPILOGO DELLA SESSIONE
                   </span>
@@ -1276,7 +1274,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     La Tua Prenotazione
                   </h3>
 
-                  <div className="p-4 rounded-2xl bg-neutral-900/80 border border-neutral-800 space-y-3 mb-4">
+                  <div className="p-4 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-3 mb-4">
                     
                     {/* Service */}
                     <div className="flex justify-between items-start gap-2">
@@ -1390,7 +1388,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           value={voucherInput}
                           onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                           placeholder="Es. BENVENUTO5 o VOUCHER..."
-                          className="flex-1 px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 focus:border-amber-400 text-xs font-mono text-white uppercase outline-none"
+                          className="flex-1 px-3 py-2 rounded-xl bg-[#111113] border border-white/10 focus:border-amber-400 text-xs font-mono text-white uppercase outline-none"
                         />
                         {appliedVoucherCode ? (
                           <button
@@ -1559,7 +1557,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 </div>
 
                 {/* Complete Studio Transparent Price List */}
-                <div className="p-6 rounded-3xl bg-neutral-950/80 border border-neutral-800/80 backdrop-blur-xl shadow-xl">
+                <div className="p-6 rounded-2xl bg-[#111113] border border-white/10">
                   <span className="text-[10px] font-mono tracking-widest uppercase text-amber-400 block mb-1">
                     LISTINO TRASPARENTE 171 STUDIO
                   </span>
@@ -1567,7 +1565,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     Tutti i Prezzi & Pacchetti
                   </h4>
                   <ul className="text-xs font-mono space-y-2 text-neutral-300">
-                    <li className="flex justify-between border-b border-neutral-900 pb-1.5">
+                    <li className="flex justify-between border-b border-white/10 pb-1.5">
                       <span>Registrazione Vocale / Strumentale:</span>
                       <strong className="text-amber-400">{siteContent.hourlyRecordingPrice ?? 20}€ / ora</strong>
                     </li>
