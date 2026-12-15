@@ -160,9 +160,10 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     renderer.toneMappingExposure = 1.75;
     container.appendChild(renderer.domElement);
 
-    // Grazing black-and-gold+warm-white studio environment with soft warm fill so front faces stay bright & legible
+    // Studio environment: cool neutral graphite fill on front so black metal stays BLACK (not gold),
+    // with grazing warm-yellow + white rim strips along the sides.
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x1b1712);
+    envScene.background = new THREE.Color(0x16181d);
 
     const addPanel = (x: number, y: number, z: number, w: number, h: number, colorHex: number, intensity: number) => {
       const panelGeo = new THREE.PlaneGeometry(w, h);
@@ -176,12 +177,12 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       envScene.add(panel);
     };
 
-    // Steep side/grazing strips + soft angled front-top gold/white reflection strip
-    addPanel(5.5, 2.2, 1.4, 2.8, 6, 0xffe58f, 3.4);
-    addPanel(-5.5, 1.8, 1.2, 2.5, 6, 0xfff3c4, 3.0);
-    addPanel(3.8, -4.2, 1.0, 5, 2.0, 0xf59e0b, 2.8);
-    addPanel(-3.5, 4.5, 0.9, 5, 2.0, 0xfffbeb, 2.5);
-    addPanel(1.5, 3.2, 5.0, 4.5, 2.2, 0xffe8a3, 1.6);
+    // Grazing side strips (warm yellow + white) + cool silver front-top sheen (keeps black metal black!)
+    addPanel(5.5, 2.2, 1.3, 2.5, 6, 0xffe58f, 3.0);
+    addPanel(-5.5, 1.8, 1.1, 2.4, 6, 0xfff7dc, 2.8);
+    addPanel(3.8, -4.2, 0.9, 5, 1.8, 0xfbbf24, 2.4);
+    addPanel(-3.5, 4.5, 0.8, 5, 1.8, 0xffffff, 2.2);
+    addPanel(0.6, 3.4, 5.4, 5.0, 2.0, 0xdbe2ec, 1.35);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(envScene, 0.04).texture;
@@ -194,34 +195,34 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       }
     });
 
-    // Grazing ("di taglio") directional & point lights + warm ambient lift
-    const ambient = new THREE.AmbientLight(0x4d3d1a, 2.4);
+    // Cool neutral ambient + grazing ("di taglio") yellow-white rim lights
+    const ambient = new THREE.AmbientLight(0x2d3139, 1.9);
     scene.add(ambient);
 
-    const grazingKeyLight = new THREE.DirectionalLight(0xffe89e, 7.8);
-    grazingKeyLight.position.set(5.2, 3.2, 2.2);
+    const grazingKeyLight = new THREE.DirectionalLight(0xfff1c2, 6.8);
+    grazingKeyLight.position.set(5.4, 3.2, 1.8);
     scene.add(grazingKeyLight);
 
-    const grazingWhiteRim = new THREE.DirectionalLight(0xfff7dc, 5.4);
-    grazingWhiteRim.position.set(-5.2, 2.6, 1.8);
+    const grazingWhiteRim = new THREE.DirectionalLight(0xf8fafc, 5.2);
+    grazingWhiteRim.position.set(-5.4, 2.6, 1.5);
     scene.add(grazingWhiteRim);
 
-    const goldSweepLight = new THREE.PointLight(0xffd24d, 38, 18);
-    goldSweepLight.position.set(-4.2, 1.8, 1.8);
+    const goldSweepLight = new THREE.PointLight(0xffd24d, 32, 18);
+    goldSweepLight.position.set(-4.2, 1.8, 1.6);
     scene.add(goldSweepLight);
 
-    const goldSideRimLight = new THREE.PointLight(0xfff0b3, 32, 16);
-    goldSideRimLight.position.set(4.4, -1.8, 1.7);
+    const goldSideRimLight = new THREE.PointLight(0xfff3cc, 28, 16);
+    goldSideRimLight.position.set(4.4, -1.8, 1.5);
     scene.add(goldSideRimLight);
 
-    // Brighter brushed gunmetal / dark chrome material so lettering pops cleanly on #0A0A0B
+    // True glossy BLACK metal (cool obsidian-black body, high-contrast silver/gold edge sheen)
     const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x3a3d46),
-      metalness: 0.90,
-      roughness: 0.22,
+      color: new THREE.Color(0x16181e),
+      metalness: 0.92,
+      roughness: 0.16,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-      envMapIntensity: 2.8,
+      clearcoatRoughness: 0.04,
+      envMapIntensity: 2.5,
       reflectivity: 1.0,
     });
 
@@ -447,7 +448,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       }}
     >
       <div
-        className="absolute inset-4 rounded-full bg-radial from-amber-500/20 via-amber-600/5 to-transparent blur-3xl pointer-events-none"
+        className="absolute inset-2 rounded-full bg-radial from-amber-400/28 via-amber-500/10 to-transparent blur-3xl pointer-events-none"
         aria-hidden="true"
       />
       <div ref={mountRef} className="w-full h-full relative z-10" />
