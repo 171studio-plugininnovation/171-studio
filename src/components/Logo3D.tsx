@@ -14,15 +14,15 @@ interface Logo3DProps {
 type Pt = [number, number];
 
 /**
- * Maps planar UVs onto ExtrudeGeometry so the concentric vinyl grooves and
- * brushed-metal streaks align cleanly across the 171 + STUDIO lockup.
+ * Maps planar UVs onto geometry so concentric 33 RPM vinyl grooves
+ * align cleanly with the center of the disc and emblem.
  */
 function applyPlanarUVs(
   geometry: THREE.BufferGeometry,
   offsetX: number,
   offsetY: number,
   scale: number,
-  worldSpan = 2.6
+  worldSpan = 2.9
 ) {
   const pos = geometry.attributes.position;
   const uv = geometry.attributes.uv;
@@ -34,6 +34,41 @@ function applyPlanarUVs(
     uv.setXY(i, wx / worldSpan + 0.5, wy / worldSpan + 0.5);
   }
   uv.needsUpdate = true;
+}
+
+/**
+ * Builds a curved 33 RPM vinyl front-plate geometry using LatheGeometry:
+ * subtle convex dome across the front face, beveled rim, and flat/recessed back.
+ */
+function createCurvedVinylPlateGeometry(radius = 1.46, curveDepth = 0.14, thickness = 0.08): THREE.BufferGeometry {
+  const profile: THREE.Vector2[] = [];
+  const radialSteps = 28;
+  const innerR = 0.05; // 33 RPM center spindle hole
+
+  // Back face (from inner hole to outer rim)
+  profile.push(new THREE.Vector2(innerR, -thickness * 0.5));
+  profile.push(new THREE.Vector2(radius - 0.02, -thickness * 0.5));
+  // Outer beveled edge
+  profile.push(new THREE.Vector2(radius, -thickness * 0.2));
+  profile.push(new THREE.Vector2(radius, thickness * 0.25));
+
+  // Curved convex front plate (smooth cosine/parabolic dome from outer rim to center)
+  for (let i = 0; i <= radialSteps; i++) {
+    const t = i / radialSteps; // 0 = outer rim, 1 = inner hole
+    const r = THREE.MathUtils.lerp(radius - 0.015, innerR, t);
+    const dome = Math.sin(t * Math.PI * 0.5) * curveDepth;
+    profile.push(new THREE.Vector2(r, thickness * 0.35 + dome));
+  }
+
+  // Close inner spindle rim
+  profile.push(new THREE.Vector2(innerR, -thickness * 0.5));
+
+  const geo = new THREE.LatheGeometry(profile, 96);
+  // Rotate so Lathe Y-axis becomes Z-axis (facing the camera)
+  geo.rotateX(Math.PI / 2);
+  geo.computeVertexNormals();
+  applyPlanarUVs(geo, 0, 0, 1, radius * 2.02);
+  return geo;
 }
 
 /**
@@ -123,7 +158,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.08, 4.9);
+    camera.position.set(0, 0.04, 5.4);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -136,28 +171,27 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     renderer.toneMappingExposure = 1.45;
     container.appendChild(renderer.domElement);
 
-    // Studio HDR environment for realistic metallic reflections
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
 
     // Warm gold & studio rim lights
-    const ambient = new THREE.AmbientLight(0x3a2a10, 1.4);
+    const ambient = new THREE.AmbientLight(0x2a241c, 1.35);
     scene.add(ambient);
 
-    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.5);
-    goldKeyLight.position.set(3.5, 4.2, 4.8);
+    const goldKeyLight = new THREE.DirectionalLight(0xffd269, 4.6);
+    goldKeyLight.position.set(3.5, 4.2, 5.0);
     scene.add(goldKeyLight);
 
-    const goldRimLight = new THREE.PointLight(0xf59e0b, 18, 15);
-    goldRimLight.position.set(-3.2, 1.4, 2.8);
+    const goldRimLight = new THREE.PointLight(0xf59e0b, 20, 16);
+    goldRimLight.position.set(-3.4, 1.5, 3.0);
     scene.add(goldRimLight);
 
-    const warmFillLight = new THREE.PointLight(0xfde68a, 11, 13);
-    warmFillLight.position.set(2.8, -2.2, -2.5);
-    scene.add(warmFillLight);
+    const steelFillLight = new THREE.PointLight(0xdbeafe, 8, 14);
+    steelFillLight.position.set(3.0, -2.0, 2.5);
+    scene.add(steelFillLight);
 
-    // Load generated brushed-metal + vinyl micro-groove PBR textures
+    // Load brushed-metal + 33 RPM vinyl micro-groove PBR textures
     const loader = new THREE.TextureLoader();
     const albedoMap = loader.load(getAssetUrl('/assets/aistudio/vinyl_metal_albedo.png'));
     albedoMap.colorSpace = THREE.SRGBColorSpace;
@@ -172,28 +206,61 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     roughnessMap.wrapS = THREE.RepeatWrapping;
     roughnessMap.wrapT = THREE.RepeatWrapping;
 
-    // Unified brushed vinyl-metal PBR material for BOTH 171 and STUDIO
-    const unifiedMetalMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0xffffff),
+    // Curved 33 RPM Anodized Steel Front Plate material
+    const anodizedPlateMaterial = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xc8cfd8),
       map: albedoMap,
-      metalness: 0.90,
-      roughness: 0.42,
+      metalness: 0.94,
+      roughness: 0.32,
       roughnessMap,
       bumpMap,
-      bumpScale: 0.032,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.14,
-      envMapIntensity: 1.85,
+      bumpScale: 0.045,
+      clearcoat: 0.92,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 2.0,
+      reflectivity: 1.0,
+    });
+
+    // Raised 171 STUDIO anodized steel + gold-lit emblem material
+    const emblemMaterial = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xb8bec8),
+      map: albedoMap,
+      metalness: 0.96,
+      roughness: 0.24,
+      roughnessMap,
+      bumpMap,
+      bumpScale: 0.028,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 2.1,
       reflectivity: 1.0,
     });
 
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // Sleeker proportions ("snellisci") with identical world depth across 171 and STUDIO
-    const emblemScale = 1.08;
-    const emblemOffsetY = 0.22;
-    const targetWorldDepth = 0.21;
+    // 1. Curved 33 RPM Anodized Steel Vinyl Front Plate
+    const plateGeo = createCurvedVinylPlateGeometry(1.46, 0.14, 0.08);
+    const plateMesh = new THREE.Mesh(plateGeo, anodizedPlateMaterial);
+    plateMesh.position.set(0, 0, -0.06);
+    rootGroup.add(plateMesh);
+
+    // Subtle anodized gold/steel outer ring accent on the 33 RPM rim
+    const rimGeo = new THREE.TorusGeometry(1.45, 0.014, 16, 96);
+    const rimMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(0xd4a24c),
+      metalness: 0.95,
+      roughness: 0.2,
+      envMapIntensity: 1.8,
+    });
+    const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+    rimMesh.position.set(0, 0, -0.03);
+    rootGroup.add(rimMesh);
+
+    // 2. Extruded 171 emblem mounted proud on the curved 33 RPM front plate
+    const emblemScale = 0.88;
+    const emblemOffsetY = 0.20;
+    const targetWorldDepth = 0.19;
 
     const emblemGroup = new THREE.Group();
     const emblemDepth = targetWorldDepth / emblemScale;
@@ -202,8 +269,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       bevelEnabled: true,
       bevelSegments: 4,
       steps: 1,
-      bevelSize: 0.018,
-      bevelThickness: 0.022,
+      bevelSize: 0.016,
+      bevelThickness: 0.02,
     };
 
     (logo171Paths as Pt[][]).forEach((pts) => {
@@ -218,18 +285,18 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       const geo = new THREE.ExtrudeGeometry(shape, emblemExtrudeSettings);
       geo.translate(0, 0, -emblemDepth / 2);
       applyPlanarUVs(geo, 0, emblemOffsetY, emblemScale);
-      const mesh = new THREE.Mesh(geo, unifiedMetalMaterial);
+      const mesh = new THREE.Mesh(geo, emblemMaterial);
       emblemGroup.add(mesh);
     });
 
-    emblemGroup.position.set(0, emblemOffsetY, 0);
+    emblemGroup.position.set(0, emblemOffsetY, 0.14);
     emblemGroup.scale.setScalar(emblemScale);
     rootGroup.add(emblemGroup);
 
-    // 2. Extrude "STUDIO" with the EXACT SAME world depth as 171, cleanly separated from the "1" leg
-    const studioScale = 0.28;
-    const studioOffsetX = 0.14;
-    const studioOffsetY = -0.84;
+    // 3. Extruded "STUDIO" with the EXACT SAME world depth as 171, separated below the 1 leg
+    const studioScale = 0.235;
+    const studioOffsetX = 0.11;
+    const studioOffsetY = -0.68;
     const studioDepth = targetWorldDepth / studioScale;
 
     const studioGroup = new THREE.Group();
@@ -250,8 +317,8 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       bevelEnabled: true,
       bevelSegments: 3,
       steps: 1,
-      bevelSize: 0.018 / studioScale,
-      bevelThickness: 0.022 / studioScale,
+      bevelSize: 0.016 / studioScale,
+      bevelThickness: 0.02 / studioScale,
     };
 
     letters.forEach(({ ch, w }) => {
@@ -259,16 +326,15 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       const geo = new THREE.ExtrudeGeometry(shape, textExtrudeSettings);
       geo.translate(cursorX, 0, -studioDepth / 2);
       applyPlanarUVs(geo, studioOffsetX, studioOffsetY, studioScale);
-      const mesh = new THREE.Mesh(geo, unifiedMetalMaterial);
+      const mesh = new THREE.Mesh(geo, emblemMaterial);
       studioGroup.add(mesh);
       cursorX += w + letterGap;
     });
 
     studioGroup.scale.setScalar(studioScale);
-    studioGroup.position.set(studioOffsetX, studioOffsetY, 0);
+    studioGroup.position.set(studioOffsetX, studioOffsetY, 0.14);
     rootGroup.add(studioGroup);
 
-    // Responsive resize observer
     const handleResize = () => {
       if (!container) return;
       const w = container.clientWidth || width;
@@ -288,7 +354,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       const t = clock.getElapsedTime();
 
       rootGroup.rotation.y = t * spinSpeed + pointerOffsetRef.current.x * 0.45;
-      rootGroup.position.y = Math.sin(t * 1.4) * 0.035;
+      rootGroup.position.y = Math.sin(t * 1.4) * 0.03;
       rootGroup.rotation.x = THREE.MathUtils.lerp(
         rootGroup.rotation.x,
         pointerOffsetRef.current.y * 0.18,
@@ -313,7 +379,9 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       albedoMap.dispose();
       bumpMap.dispose();
       roughnessMap.dispose();
-      unifiedMetalMaterial.dispose();
+      anodizedPlateMaterial.dispose();
+      emblemMaterial.dispose();
+      rimMat.dispose();
       envTexture.dispose();
       pmremGenerator.dispose();
       renderer.dispose();
@@ -325,7 +393,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
 
   const sizeClass =
     size === 'lg'
-      ? 'w-72 h-72 sm:w-[390px] sm:h-[390px] md:w-[430px] md:h-[430px]'
+      ? 'w-72 h-72 sm:w-[400px] sm:h-[400px] md:w-[440px] md:h-[440px]'
       : 'w-36 h-36';
 
   return (
