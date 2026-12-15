@@ -1,4 +1,5 @@
 import type { SupportReason } from '../types/cms';
+import { firebaseAI, getGenerativeModel } from '../lib/firebase';
 
 export interface GrootReplyResult {
   reply: string;
@@ -178,44 +179,51 @@ export function generateGrootResponse(rawInput: string): GrootReplyResult {
 }
 
 /**
- * Calls an optional free Gemini proxy endpoint (e.g. Cloudflare Worker / Firebase Function)
- * if configured via VITE_GROOT_GEMINI_URL, falling back cleanly to the tailored 171 Studio NLU.
+ * Calls Firebase AI Logic (Gemini 2.5 Flash via GoogleAIBackend) with the tailored 171 Studio prompt,
+ * falling back cleanly to the tailored 171 Studio NLU if AI Logic is not yet enabled or offline.
  */
 export async function askGrootSmart(
   message: string,
   history: { sender: 'user' | 'groot'; text: string }[]
 ): Promise<GrootReplyResult> {
-  const proxyUrl = (import.meta as any)?.env?.VITE_GROOT_GEMINI_URL as string | undefined;
-  if (proxyUrl && /^https?:\/\//i.test(proxyUrl)) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      const res = await fetch(proxyUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemPrompt: GROOT_171_SYSTEM_PROMPT,
-          message,
-          history: history.slice(-8),
-        }),
-      });
-      clearTimeout(timeout);
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.reply && typeof data.reply === 'string') {
-          return {
-            reply: data.reply,
-            needsHumanHelp: Boolean(data.needsHumanHelp),
-            suggestedReason: data.suggestedReason || 'Richiesta Informazioni',
-            quickReplies: Array.isArray(data.quickReplies) ? data.quickReplies : DEFAULT_QUICK_REPLIES,
-            poweredBy: 'gemini',
-          };
-        }
-      }
-    } catch {
-      // Fallback cleanly to Studio NLU
+  try {
+    const model = getGenerativeModel(firebaseAI, {
+      model: 'gemini-2.5-flash',
+      systemInstruction:
+        GROOT_171_SYSTEM_PROMPT +
+        '\nSe la domanda richiede un preventivo personalizzato, un accordo diretto o l\'intervento di Igor/Staff, termina la risposta con [ESCALATE_IGOR]. Mantieni le risposte concise (max 3-4 frasi).',
+    });
+
+    const recentHistory = history
+      .slice(-6)
+      .map((m) => `${m.sender === 'user' ? 'Utente' : 'Groot'}: ${m.text}`)
+      .join('\n');
+
+    const prompt = recentHistory
+      ? `Cronologia recente:\n${recentHistory}\n\nNuovo messaggio Utente: ${message}`
+      : message;
+
+    const result = await Promise.race([
+      model.generateContent(prompt),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), 9000)),
+    ]);
+
+    const rawText = result?.response?.text?.()?.trim();
+    if (rawText) {
+      const needsHumanHelp = rawText.includes('[ESCALATE_IGOR]');
+      const cleanReply = rawText.replace(/\[ESCALATE_IGOR\]/g, '').trim();
+      const localHint = generateGrootResponse(message);
+      return {
+        reply: cleanReply,
+        needsHumanHelp: needsHumanHelp || localHint.needsHumanHelp,
+        suggestedReason: localHint.suggestedReason,
+        quickReplies: localHint.quickReplies,
+        poweredBy: 'gemini',
+      };
     }
+  } catch {
+    // Graceful fallback to tailored 171 Studio NLU if Firebase AI Logic isn't enabled yet or offline
   }
+
   return generateGrootResponse(message);
 }
