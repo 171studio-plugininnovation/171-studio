@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -19,8 +19,7 @@ import { AudioVisualizer } from './AudioVisualizer';
 import { SplineScene } from './SplineScene';
 import { getAssetUrl } from '../utils/assetPath';
 import { MixBeforeAfterSection } from './MixBeforeAfterSection';
-
-const Logo3D = lazy(() => import('./Logo3D').then((m) => ({ default: m.Logo3D })));
+import { Logo3D } from './Logo3D';
 
 interface HeroHomeProps {
   onNavigate: (page: PageId, pluginId?: string | null) => void;
@@ -184,9 +183,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[150] bg-[#0A0A0B]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-4"
           >
-            <Suspense fallback={<div className="w-32 h-32" />}>
-              <Logo3D size="sm" spinSpeed={2.8} />
-            </Suspense>
+            <Logo3D size="sm" spinSpeed={2.8} />
             <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400">
               Apertura Desk Prenotazioni...
             </span>
@@ -275,9 +272,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* Center 3D Metallic Logo + Enter CTA */}
             <div className="relative z-20 flex flex-col items-center text-center w-full max-w-2xl my-auto py-2 sm:py-4">
               <div ref={logoWrapRef} className="mb-2 sm:mb-3 flex items-center justify-center">
-                <Suspense fallback={<div className="w-60 h-60 sm:w-[360px] sm:h-[360px] md:w-[420px] md:h-[420px] lg:w-[460px] lg:h-[460px]" aria-hidden="true" />}>
-                  <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
-                </Suspense>
+                <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
               </div>
 
               <p className="text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-white max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-snug">
