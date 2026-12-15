@@ -629,7 +629,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <div className="flex justify-between border-b border-neutral-800 pb-2">
                 <span className="text-neutral-400">Microfono Vocale Scelto:</span>
                 <span className="text-amber-300 font-semibold">
-                  {submittedBooking?.selectedMic || selectedMicObj.name} {selectedMicFee > 0 ? `(+${selectedMicFee} € fisso)` : '(Incluso a 0€)'}
+                  {submittedBooking?.selectedMic || selectedMicObj.name}
                 </span>
               </div>
               {submittedBooking?.discountCode && submittedBooking?.discountAmount ? (
@@ -642,7 +642,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               ) : null}
               <div className="flex justify-between border-b border-neutral-800 pb-2">
                 <span className="text-neutral-400">Cifra Finale da Saldare:</span>
-                <span className="text-emerald-400 font-extrabold text-sm">{submittedBooking?.estimatedPrice ?? finalPriceToPay} €</span>
+                <span className="text-emerald-400 font-extrabold text-sm">
+                  {(submittedBooking?.estimatedPrice ?? 0) > 0
+                    ? `${submittedBooking?.estimatedPrice} €`
+                    : 'In attesa preventivo su misura'}
+                </span>
               </div>
               {note && (
                 <div className="pt-1">
@@ -694,7 +698,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <div className="text-amber-400 font-bold mb-2 pb-2 border-b border-white/10">
                     Oggetto: [171 STUDIO] Preventivo Gratuito #{submittedBooking?.orderCode} — {currentServiceObj.title}
                   </div>
-                  {`Ciao ${nome},\n\nGrazie per aver confermato la tua richiesta presso 171 Studio Messina!\n\nCODICE RICHIESTA: #${submittedBooking?.orderCode}\nSERVIZIO SCELTO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nMICROFONO: ${selectedMicObj.name}\nPREVENTIVO CONFERMATO: ${submittedBooking?.estimatedPrice || estimate.total} €${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}${note.trim() ? `\nNOTE ARTISTA: ${note.trim()}` : ''}\n\nMODALITÀ DI PAGAMENTO:\n• PayPal: ${siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL}\n• Di persona in studio: Contanti, POS o Bonifico istantaneo all'arrivo.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia`}
+                  {`Ciao ${nome},\n\nGrazie per aver inviato la tua richiesta presso 171 Studio Messina!\n\nCODICE RICHIESTA: #${submittedBooking?.orderCode}\nSERVIZIO SCELTO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nMICROFONO: ${selectedMicObj.name}\nPREVENTIVO: ${submittedBooking?.estimatedPrice ? `${submittedBooking.estimatedPrice} €` : 'In attesa di preventivo personalizzato dal fonico'}${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}${note.trim() ? `\nNOTE ARTISTA: ${note.trim()}` : ''}\n\nMODALITÀ DI PAGAMENTO (dopo conferma preventivo):\n• PayPal: ${siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL}\n• Di persona in studio: Contanti, POS o Bonifico istantaneo all'arrivo.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia`}
                 </div>
               )}
             </div>

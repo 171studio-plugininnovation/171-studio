@@ -759,7 +759,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
       if (result.success) {
         setCalendarNotice(`Sessione #${b.orderCode} sincronizzata con Google Calendar!`);
         if (result.url && !isGoogleCalendarConnected) {
-          window.open(result.url, '_blank');
+          window.open(result.url, '_blank', 'noopener,noreferrer');
         }
       } else {
         setCalendarNotice(`Avviso: ${result.message || 'Errore sincronizzazione'}`);

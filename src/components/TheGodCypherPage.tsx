@@ -186,7 +186,7 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
     // Open PayPal checkout URL to 171studiomessina@gmail.com
     if (newOrder.paypalPaymentUrl) {
       try {
-        window.open(newOrder.paypalPaymentUrl, '_blank');
+        window.open(newOrder.paypalPaymentUrl, '_blank', 'noopener,noreferrer');
       } catch {}
     }
   };

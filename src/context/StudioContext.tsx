@@ -1766,6 +1766,25 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
     }
 
+    // Verify password with Firebase Auth whenever a password is supplied
+    if (password && auth.currentUser?.email?.toLowerCase() !== cleanEmail) {
+      try {
+        await signInWithEmailAndPassword(auth, cleanEmail, password);
+      } catch (err: any) {
+        const code = err?.code || '';
+        if (
+          code === 'auth/wrong-password' ||
+          code === 'auth/invalid-credential' ||
+          code === 'auth/invalid-login-credentials'
+        ) {
+          throw new Error('Password non corretta o credenziali non valide.');
+        }
+        if (code === 'auth/too-many-requests') {
+          throw new Error('Troppi tentativi falliti. Riprova tra qualche minuto.');
+        }
+      }
+    }
+
     const map = getSavedRegisteredUsers();
     const existing = map[cleanEmail];
     const regPercent = siteContent.registrationDiscountPercent ?? 5;
@@ -3144,10 +3163,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   ): Promise<BookingRecord> => {
     let activeUser = currentUser;
 
-    // If not logged in, auto-create artist account from form details so the user is NEVER blocked
+    // Avoid post-OTP React state race: check saved map / Firebase auth before creating a fallback profile
     if (!activeUser) {
-      const email = (bookingData.userEmail || '').trim().toLowerCase();
-      const name = (bookingData.userName || '').trim() || (email ? email.split('@')[0] : 'Artista 171 Studio');
+      const email = (bookingData.userEmail || auth.currentUser?.email || '').trim().toLowerCase();
+      const name = (bookingData.userName || auth.currentUser?.displayName || '').trim() || (email ? email.split('@')[0] : 'Artista 171 Studio');
       if (!email) {
         openAuthModal('È richiesto un indirizzo email per confermare la prenotazione.');
         throw new Error('Inserisci un\'email valida per completare la prenotazione');
@@ -3155,21 +3174,29 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (isDisposableOrSpamEmail(email)) {
         throw new Error('L\'indirizzo email inserito appartiene a un dominio temporaneo o non è valido. Per favore inserisci un\'email reale per ricevere la conferma della prenotazione.');
       }
-      
-      const isMasterUser = isOfficialMasterEmail(email);
-      activeUser = {
-        id: `usr-${Date.now()}`,
+
+      const savedExisting = getSavedRegisteredUsers()[email];
+      const verifiedMaster =
+        Boolean(auth.currentUser?.emailVerified) &&
+        isOfficialMasterEmail(auth.currentUser?.email || '');
+
+      activeUser = savedExisting || {
+        id: auth.currentUser?.uid || `usr-${Date.now()}`,
         email,
         name,
-        role: isMasterUser ? 'master' : 'client',
+        role: verifiedMaster ? 'master' : 'client',
         createdAt: new Date().toISOString(),
+        emailVerified: Boolean(auth.currentUser?.emailVerified),
       };
       setCurrentUser(activeUser);
-      logActivity('REGISTER', `Nuovo account artista registrato via booking: ${name} (${email})`);
-      
+      if (!savedExisting) {
+        saveRegisteredUserToMap(activeUser);
+        logActivity('REGISTER', `Nuovo account artista registrato via booking: ${name} (${email})`);
+      }
+
       if (!isIgnoredUserEmail(email)) {
         try {
-          setDoc(doc(db, 'users', activeUser.id), activeUser).catch(() => {});
+          setDoc(doc(db, 'users', activeUser.id), activeUser, { merge: true }).catch(() => {});
         } catch {}
       }
     }

@@ -56,3 +56,15 @@ export function isSafeExternalUrl(rawUrl: string): boolean {
     return false;
   }
 }
+
+/**
+ * Escapes HTML special characters to prevent injection inside HTML email templates.
+ */
+export function escapeHtml(input: string): string {
+  return String(input)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
