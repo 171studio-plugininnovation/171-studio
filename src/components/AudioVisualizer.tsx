@@ -178,6 +178,12 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
     };
   }, [autoPlay]);
 
+  // Broadcast Spotify playback state so 3D turntable tonearm & vinyl respond in real time
+  useEffect(() => {
+    (window as unknown as { __spotifyIsPlaying?: boolean }).__spotifyIsPlaying = isPlaying;
+    window.dispatchEvent(new CustomEvent('171-spotify-state', { detail: { isPlaying } }));
+  }, [isPlaying]);
+
   // Dynamic Studio VU Meter Animation: only runs interval while actively playing (0 idle CPU/re-renders)
   useEffect(() => {
     if (!isPlaying) {
