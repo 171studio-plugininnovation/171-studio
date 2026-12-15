@@ -181,7 +181,7 @@ export function getEmailAutomationConfig(): {
     if (saved) {
       const parsed = JSON.parse(saved);
       return {
-        emailWebhookUrl: parsed.emailWebhookUrl || 'https://hook.eu1.make.com/a03ihbpq25iwo69o1slek8vmn9cjgec8',
+        emailWebhookUrl: parsed.emailWebhookUrl || (import.meta as any).env?.VITE_EMAIL_WEBHOOK_URL || '',
         emailjsServiceId: parsed.emailjsServiceId,
         emailjsTemplateIdReceipt: parsed.emailjsTemplateIdReceipt,
         emailjsTemplateIdConfirmation: parsed.emailjsTemplateIdConfirmation,
@@ -190,7 +190,7 @@ export function getEmailAutomationConfig(): {
     }
   } catch {}
   return {
-    emailWebhookUrl: 'https://hook.eu1.make.com/a03ihbpq25iwo69o1slek8vmn9cjgec8',
+    emailWebhookUrl: (import.meta as any).env?.VITE_EMAIL_WEBHOOK_URL || '',
   };
 }
 

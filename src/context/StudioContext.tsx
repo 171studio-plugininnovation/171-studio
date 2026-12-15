@@ -694,7 +694,7 @@ const DEFAULT_CONTENT: SiteContent = {
 
   // 5. Official Album Player "The God Cypher"
   albumPlayer: DEFAULT_ALBUM_CONFIG,
-  emailWebhookUrl: 'https://hook.eu1.make.com/a03ihbpq25iwo69o1slek8vmn9cjgec8',
+  emailWebhookUrl: (import.meta as any).env?.VITE_EMAIL_WEBHOOK_URL || '',
 };
 
 /**
@@ -1081,7 +1081,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             ...DEFAULT_EMAIL_TEMPLATES,
             ...(parsed.emailTemplates || {}),
           },
-          emailWebhookUrl: parsed.emailWebhookUrl || 'https://hook.eu1.make.com/a03ihbpq25iwo69o1slek8vmn9cjgec8',
+          emailWebhookUrl: parsed.emailWebhookUrl || (import.meta as any).env?.VITE_EMAIL_WEBHOOK_URL || '',
           vouchers: normalizeVouchers(parsed.vouchers),
         };
       }
@@ -1756,54 +1756,14 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return connectGmailAndCalendar();
   };
 
-// SHA-256 digests of valid master passwords (protects credentials from plaintext exposure)
-const VALID_MASTER_PASSWORD_HASHES = [
-  '7fa129104eda8b9489a4bff03d1ce6680d015fd2176d0886279689688f29cc15',
-  'd19d476d494aa02666a02e06ab81bd0c139791d0783ed839d098459fb76926fd',
-  'd7780d168021415abf6d0cd2a674c7c3173d167ffe3e49563d36aeaedc274eb8',
-  '9e9a58036b728c0d49629bfeeb75468e0388d960afa0f8b097702442897524a6',
-  'fcb4381e128e857d2551dc345270560351e2fd0fed63d275f2f481ddc6cd8645',
-  'a00b03a40cda64d4a4b925c9eda6ffffc78a728ee710bda3fdece30a42843b3a',
-];
-
-async function verifyMasterPassword(pass?: string): Promise<boolean> {
-  const cleanPass = (pass || '').trim();
-  if (!cleanPass) return false;
-  try {
-    const enc = new TextEncoder();
-    const data = enc.encode(cleanPass);
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    return VALID_MASTER_PASSWORD_HASHES.includes(hex);
-  } catch {
-    return false;
-  }
-}
-
   const login = async (email: string, name?: string, password?: string): Promise<boolean> => {
     const cleanEmail = email.trim().toLowerCase();
     const isMasterEmail = isOfficialMasterEmail(cleanEmail);
 
     if (isMasterEmail) {
-      const isValid = await verifyMasterPassword(password);
-      if (!isValid) {
-        throw new Error(
-          `L'accesso come Amministratore Master (${cleanEmail}) richiede la password Master corretta.`
-        );
-      }
-
-      const masterUser: UserAccount = {
-        id: 'usr-master-171',
-        email: cleanEmail,
-        name: '171 Studio Master',
-        role: 'master',
-        createdAt: new Date().toISOString(),
-        usedVouchers: [],
-      };
-      setCurrentUser(masterUser);
-      closeAuthModal();
-      logActivity('LOGIN', `Accesso Amministratore Master effettuato con password: ${cleanEmail}`);
-      return true;
+      throw new Error(
+        `L'accesso come Amministratore Master (${cleanEmail}) è protetto da Google OAuth: usa il pulsante «Accedi con Google».`
+      );
     }
 
     const map = getSavedRegisteredUsers();
@@ -1868,24 +1828,9 @@ async function verifyMasterPassword(pass?: string): Promise<boolean> {
     const isMasterEmail = isOfficialMasterEmail(cleanEmail);
 
     if (isMasterEmail) {
-      const isValid = await verifyMasterPassword(password);
-      if (!isValid) {
-        throw new Error(
-          `L'indirizzo email ${cleanEmail} appartiene all'Amministratore Master di 171 Studio. Inserisci la password Master corretta per entrare.`
-        );
-      }
-      const masterUser: UserAccount = {
-        id: 'usr-master-171',
-        email: cleanEmail,
-        name: name.trim() || '171 Studio Master',
-        role: 'master',
-        createdAt: new Date().toISOString(),
-        usedVouchers: [],
-      };
-      setCurrentUser(masterUser);
-      closeAuthModal();
-      logActivity('LOGIN', `Accesso Amministratore Master registrato con credenziali: ${cleanEmail}`);
-      return true;
+      throw new Error(
+        `L'indirizzo email ${cleanEmail} appartiene all'Amministratore Master di 171 Studio. Usa «Accedi con Google».`
+      );
     }
 
     const map = getSavedRegisteredUsers();
