@@ -1656,7 +1656,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   isLoading={isSubmitting}
                   className="w-full mt-2"
                 >
-                  <span>Genera Preventivo Automatico</span>
+                  <span>Richiedi Preventivo</span>
                   <Send className="w-4 h-4 ml-1" />
                 </StudioButton>
 
