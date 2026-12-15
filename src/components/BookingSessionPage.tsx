@@ -769,7 +769,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 </div>
 
                 <span className="text-xs font-mono text-amber-400 font-semibold hidden sm:inline-block">
-                  Tariffa: {currentServiceObj.priceNote}
+                  Preventivo su misura gratuito
                 </span>
               </div>
 
