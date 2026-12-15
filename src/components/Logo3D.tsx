@@ -147,7 +147,7 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.08, 4.9);
+    camera.position.set(0, 0, 4.9);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -341,8 +341,11 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       return assembly;
     };
 
-    // Single clean 3D glossy black-metal assembly (always front-facing, interactive mouse parallax)
+    // Single clean 3D glossy black-metal assembly, mathematically centered via Box3
     const logoAssembly = buildLogoAssembly();
+    const bounds = new THREE.Box3().setFromObject(logoAssembly);
+    const center = bounds.getCenter(new THREE.Vector3());
+    logoAssembly.position.sub(center);
     rootGroup.add(logoAssembly);
 
     const handleResize = () => {

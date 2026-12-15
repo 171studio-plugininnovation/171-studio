@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -92,6 +92,9 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
   const [isSpotifyPlaying, setIsSpotifyPlaying] = useState<boolean>(() =>
     Boolean((window as unknown as { __spotifyIsPlaying?: boolean }).__spotifyIsPlaying)
   );
+  const landingSectionRef = useRef<HTMLElement | null>(null);
+  const logoWrapRef = useRef<HTMLDivElement | null>(null);
+  const [vinylCenter, setVinylCenter] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const onSpotifyState = (e: Event) => {
@@ -101,6 +104,30 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     window.addEventListener('171-spotify-state', onSpotifyState);
     return () => window.removeEventListener('171-spotify-state', onSpotifyState);
   }, []);
+
+  useEffect(() => {
+    if (hasEntered) return;
+    const updateCenter = () => {
+      const sec = landingSectionRef.current;
+      const logo = logoWrapRef.current;
+      if (!sec || !logo) return;
+      const secRect = sec.getBoundingClientRect();
+      const logoRect = logo.getBoundingClientRect();
+      setVinylCenter({
+        x: logoRect.left - secRect.left + logoRect.width / 2,
+        y: logoRect.top - secRect.top + logoRect.height / 2,
+      });
+    };
+    updateCenter();
+    const ro = new ResizeObserver(updateCenter);
+    if (landingSectionRef.current) ro.observe(landingSectionRef.current);
+    if (logoWrapRef.current) ro.observe(logoWrapRef.current);
+    window.addEventListener('resize', updateCenter);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateCenter);
+    };
+  }, [hasEntered]);
 
   const handleEnterSite = () => {
     setIsEntering(true);
@@ -174,6 +201,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
       <AnimatePresence mode="wait">
         {!hasEntered ? (
           <motion.section
+            ref={landingSectionRef}
             key="landing-curtain"
             initial={{ opacity: 1, scale: 1 }}
             animate={isEntering ? { opacity: 0, scale: 1.18, filter: 'blur(8px)' } : { opacity: 1, scale: 1 }}
@@ -189,6 +217,39 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 className="absolute inset-0 w-full h-full z-0"
               />
             )}
+
+            {/* Giant GPU-accelerated 33 RPM vinyl strictly in z-0 background, centered on 171 STUDIO */}
+            <div
+              className={`absolute inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-1000 ${
+                isSpotifyPlaying ? 'opacity-55' : 'opacity-22'
+              }`}
+              aria-hidden="true"
+            >
+              <div
+                className="absolute -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  left: vinylCenter ? `${vinylCenter.x}px` : '50%',
+                  top: vinylCenter ? `${vinylCenter.y}px` : '40%',
+                }}
+              >
+                <div
+                  className="relative w-[170vmax] h-[170vmax] rounded-full will-change-transform animate-spin"
+                  style={{
+                    animationDuration: '24s',
+                    animationTimingFunction: 'linear',
+                    animationPlayState: isSpotifyPlaying ? 'running' : 'paused',
+                    backgroundImage: `
+                      conic-gradient(from 25deg, transparent 0deg, rgba(245,158,11,0.12) 38deg, rgba(255,255,255,0.05) 55deg, transparent 92deg, transparent 180deg, rgba(245,158,11,0.09) 218deg, rgba(255,255,255,0.03) 235deg, transparent 272deg),
+                      repeating-radial-gradient(circle at center, rgba(255,255,255,0.032) 0px, rgba(255,255,255,0.032) 1px, rgba(10,10,11,0.94) 1px, rgba(10,10,11,0.94) 4px)
+                    `,
+                  }}
+                >
+                  <div className="absolute inset-[18%] rounded-full border border-white/[0.04]" />
+                  <div className="absolute inset-[30%] rounded-full border border-amber-500/10" />
+                  <div className="absolute inset-[40%] rounded-full border border-amber-400/20" />
+                </div>
+              </div>
+            </div>
 
             {/* Subtle ambient studio grid (no duplicate photos) */}
             <div
@@ -213,41 +274,11 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* Center 3D Metallic Logo + Enter CTA */}
-            <div className="relative z-10 flex flex-col items-center text-center max-w-2xl my-auto py-4">
-              <div className="relative mb-3 flex items-center justify-center">
-                {/* Giant 33 RPM vinyl backdrop mathematically centered on the 171 STUDIO logo */}
-                <div
-                  className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-opacity duration-1000 z-0 ${
-                    isSpotifyPlaying ? 'opacity-75' : 'opacity-30'
-                  }`}
-                  aria-hidden="true"
-                >
-                  <div
-                    className="relative w-[170vmax] h-[170vmax] rounded-full will-change-transform animate-spin"
-                    style={{
-                      animationDuration: '24s',
-                      animationTimingFunction: 'linear',
-                      animationPlayState: isSpotifyPlaying ? 'running' : 'paused',
-                      backgroundImage: `
-                        conic-gradient(from 25deg, transparent 0deg, rgba(245,158,11,0.14) 38deg, rgba(255,255,255,0.06) 55deg, transparent 92deg, transparent 180deg, rgba(245,158,11,0.11) 218deg, rgba(255,255,255,0.04) 235deg, transparent 272deg),
-                        repeating-radial-gradient(circle at center, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, rgba(10,10,11,0.92) 1px, rgba(10,10,11,0.92) 4px)
-                      `,
-                      boxShadow: isSpotifyPlaying
-                        ? 'inset 0 0 80px rgba(0,0,0,0.85), 0 0 90px rgba(245,158,11,0.14)'
-                        : 'inset 0 0 80px rgba(0,0,0,0.9)',
-                    }}
-                  >
-                    <div className="absolute inset-[18%] rounded-full border border-white/[0.04]" />
-                    <div className="absolute inset-[30%] rounded-full border border-amber-500/10" />
-                    <div className="absolute inset-[40%] rounded-full border border-amber-400/20 bg-[#0A0A0B]/70" />
-                  </div>
-                </div>
-
-                <div className="relative z-10">
-                  <Suspense fallback={<StudioLogoLockup size="lg" onClick={handleEnterSite} />}>
-                    <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
-                  </Suspense>
-                </div>
+            <div className="relative z-20 flex flex-col items-center text-center max-w-2xl my-auto py-4">
+              <div ref={logoWrapRef} className="mb-3 flex items-center justify-center">
+                <Suspense fallback={<StudioLogoLockup size="lg" onClick={handleEnterSite} />}>
+                  <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
+                </Suspense>
               </div>
 
               <p className="text-base sm:text-xl font-light text-neutral-300 max-w-lg mb-8 leading-relaxed">
