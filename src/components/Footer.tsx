@@ -156,6 +156,14 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <span>Gestisci Cookie & Privacy</span>
             </button>
             <span>•</span>
+            <button
+              type="button"
+              onClick={() => onNavigate('privacy-termini')}
+              className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-amber-400 transition-colors cursor-pointer underline-offset-4 hover:underline"
+            >
+              <span>Privacy Policy &amp; Termini e Condizioni</span>
+            </button>
+            <span>•</span>
             <span className="text-amber-400/80">171PluginInnovation</span>
           </div>
         </div>

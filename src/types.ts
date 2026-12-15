@@ -1,4 +1,4 @@
-export type PageId = 'home' | 'the-god-cypher' | 'chi-siamo' | 'prenota-sessione' | 'plugin-innovation' | 'strumenti-online' | 'il-mio-account';
+export type PageId = 'home' | 'the-god-cypher' | 'chi-siamo' | 'prenota-sessione' | 'plugin-innovation' | 'strumenti-online' | 'il-mio-account' | 'privacy-termini';
 
 export interface PageDefinition {
   id: PageId;
@@ -65,5 +65,13 @@ export const PAGES: Record<PageId, PageDefinition> = {
     subtitle: 'Area Riservata Artista & Storico Sessioni',
     description: 'Gestisci le tue prenotazioni (cancellazione fino a 24h prima), consulta lo storico sessioni, i tuoi file audio, i plugin scaricati e le analisi Key & BPM Finder.',
     badge: 'PORTALE CLIENTI 171 STUDIO',
+  },
+  'privacy-termini': {
+    id: 'privacy-termini',
+    title: 'Privacy Policy & Termini e Condizioni',
+    navLabel: 'Privacy & Termini',
+    subtitle: 'Informativa GDPR (Reg. UE 2016/679) & Condizioni del Servizio',
+    description: 'Informativa sul trattamento dei dati personali, gestione cookie, licenza plugin 171PluginInnovation e termini di prenotazione e preventivo per 171 Studio Messina.',
+    badge: 'CONFORMITÀ LEGALE & PRIVACY',
   },
 };

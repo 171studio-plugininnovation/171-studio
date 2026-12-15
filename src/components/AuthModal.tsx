@@ -23,12 +23,14 @@ export const AuthModal: React.FC = () => {
   } = useStudio();
 
   const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login');
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
   useEffect(() => {
     if (isAuthModalOpen) {
       setMode(authInitialMode || 'login');
       setError('');
       setInfoMessage('');
+      setPrivacyAccepted(false);
     }
   }, [isAuthModalOpen, authInitialMode]);
   
@@ -89,6 +91,12 @@ export const AuthModal: React.FC = () => {
 
         if (!cleanName || !cleanEmail) {
           setError('Inserisci sia il nome che l\'indirizzo email per registrarti');
+          setIsLoading(false);
+          return;
+        }
+
+        if (!privacyAccepted) {
+          setError('Devi confermare di aver letto e accettato la Privacy Policy e i Termini e Condizioni.');
           setIsLoading(false);
           return;
         }
@@ -410,6 +418,33 @@ export const AuthModal: React.FC = () => {
               onChange={(e) => setPassword(e.target.value)}
               leftIcon={<KeyRound className="w-4 h-4" />}
             />
+
+            {mode === 'register' && (
+              <div className="p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 hover:border-amber-500/40 transition-colors">
+                <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={privacyAccepted}
+                    onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40 cursor-pointer shrink-0 accent-amber-500"
+                  />
+                  <span className="text-[11px] text-neutral-300 leading-relaxed">
+                    Accetto la{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeAuthModal();
+                        window.location.hash = 'privacy-termini';
+                      }}
+                      className="text-amber-400 underline hover:text-amber-300 font-semibold cursor-pointer"
+                    >
+                      Privacy Policy &amp; Termini e Condizioni
+                    </button>{' '}
+                    per la creazione dell&apos;account artista. <span className="text-amber-400">*</span>
+                  </span>
+                </label>
+              </div>
+            )}
 
             <StudioButton
               type="submit"

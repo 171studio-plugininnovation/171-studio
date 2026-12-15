@@ -63,6 +63,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
   const [dataPreferita, setDataPreferita] = useState(todayStr);
   const [oraPreferita, setOraPreferita] = useState('15:00');
   const [note, setNote] = useState('');
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [selectedMic, setSelectedMic] = useState<string>('rode-nt1a');
   const [playingMicId, setPlayingMicId] = useState<string | null>(null);
 
@@ -270,12 +271,21 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
       return;
     }
 
+    if (!privacyAccepted) {
+      setFormError('Devi accettare la Privacy Policy e i Termini e Condizioni prima di proseguire con il preventivo.');
+      return;
+    }
+
     setQuoteGenerated(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleConfirmQuote = async () => {
     setFormError('');
+    if (!privacyAccepted) {
+      setFormError('Devi accettare la Privacy Policy e i Termini e Condizioni prima di confermare e inviare la richiesta.');
+      return;
+    }
     setIsSubmitting(true);
 
     try {
@@ -801,6 +811,28 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               </div>
             )}
 
+            <div className="p-4 rounded-xl bg-neutral-950/90 border border-neutral-800 hover:border-amber-500/40 transition-colors">
+              <label className="flex items-start gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={privacyAccepted}
+                  onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40 cursor-pointer shrink-0 accent-amber-500"
+                />
+                <span className="text-xs text-neutral-300 leading-relaxed">
+                  Dichiaro di aver letto e accettato la{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('privacy-termini')}
+                    className="text-amber-400 underline hover:text-amber-300 font-semibold cursor-pointer"
+                  >
+                    Privacy Policy &amp; Termini e Condizioni
+                  </button>{' '}
+                  (Reg. UE 2016/679 GDPR) per l&apos;invio della richiesta di preventivo e la gestione della prenotazione. <span className="text-amber-400">*</span>
+                </span>
+              </label>
+            </div>
+
             {formError && (
               <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
                 {formError}
@@ -1235,7 +1267,29 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   )}
                 </div>
 
-                {formError && (
+                <div className="p-4 rounded-xl bg-neutral-950/90 border border-neutral-800 hover:border-amber-500/40 transition-colors">
+              <label className="flex items-start gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={privacyAccepted}
+                  onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40 cursor-pointer shrink-0 accent-amber-500"
+                />
+                <span className="text-xs text-neutral-300 leading-relaxed">
+                  Dichiaro di aver letto e accettato la{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('privacy-termini')}
+                    className="text-amber-400 underline hover:text-amber-300 font-semibold cursor-pointer"
+                  >
+                    Privacy Policy &amp; Termini e Condizioni
+                  </button>{' '}
+                  (Reg. UE 2016/679 GDPR) per l&apos;invio della richiesta di preventivo e la gestione della prenotazione. <span className="text-amber-400">*</span>
+                </span>
+              </label>
+            </div>
+
+            {formError && (
                   <div className="p-3.5 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
                     <Info className="w-4 h-4 text-red-400 shrink-0" />
                     <span>{formError}</span>

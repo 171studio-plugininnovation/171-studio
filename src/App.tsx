@@ -25,6 +25,7 @@ const AudioToolsPage = lazy(() => import('./components/AudioToolsPage').then(m =
 const ClientAccountPage = lazy(() => import('./components/ClientAccountPage').then(m => ({ default: m.ClientAccountPage })));
 const TheGodCypherPage = lazy(() => import('./components/TheGodCypherPage').then(m => ({ default: m.TheGodCypherPage })));
 const MasterDashboard = lazy(() => import('./components/MasterDashboard').then(m => ({ default: m.MasterDashboard })));
+const LegalPage = lazy(() => import('./components/LegalPage').then(m => ({ default: m.LegalPage })));
 
 const Logo3D = lazy(() => import('./components/Logo3D').then(m => ({ default: m.Logo3D })));
 
@@ -59,6 +60,7 @@ function MainApp() {
       'strumenti-online': 'Key & BPM Finder Online Gratis | 171 Studio Audio Tools',
       'chi-siamo': 'Studio & Gear Locker Messina | 171 Studio',
       'il-mio-account': 'Il Mio Account Artista | 171 Studio',
+      'privacy-termini': 'Privacy Policy & Termini e Condizioni | 171 Studio',
     };
     document.title = titles[currentPage] || titles.home;
   }, [currentPage]);
@@ -176,6 +178,8 @@ function MainApp() {
         return <AudioToolsPage onNavigate={navigateTo} />;
       case 'il-mio-account':
         return <ClientAccountPage onNavigate={navigateTo} />;
+      case 'privacy-termini':
+        return <LegalPage onNavigate={navigateTo} />;
       default:
         return <HeroHome onNavigate={navigateTo} />;
     }
