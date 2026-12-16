@@ -191,7 +191,7 @@ export async function askGrootSmart(
 ): Promise<GrootReplyResult> {
   try {
     const model = getGenerativeModel(firebaseAI, {
-      model: 'gemini-2.5-flash',
+      model: 'gemini-3.5-flash-lite',
       systemInstruction:
         GROOT_171_SYSTEM_PROMPT +
         '\nSe la domanda richiede un preventivo personalizzato, un accordo diretto o l\'intervento di Igor/Staff, termina la risposta con [ESCALATE_IGOR]. Mantieni le risposte concise (max 3-4 frasi).',
