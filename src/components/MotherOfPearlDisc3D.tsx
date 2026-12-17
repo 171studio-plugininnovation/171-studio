@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { getAssetUrl } from '../utils/assetPath';
 
 interface MotherOfPearlDisc3DProps {
   isSpinning?: boolean;
@@ -233,6 +234,28 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
     discMesh.rotation.x = -0.06;
     scene.add(discMesh);
 
+    // Upgrade albedo, bump & iridescence maps with Nano Banana 4K hyper-realistic mother-of-pearl texture
+    let nanoTexture: THREE.Texture | null = null;
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      getAssetUrl('/assets/mother-of-pearl-4k.jpg'),
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        tex.needsUpdate = true;
+        nanoTexture = tex;
+        nacreMat.map = tex;
+        nacreMat.bumpMap = tex;
+        nacreMat.bumpScale = 0.032;
+        nacreMat.iridescenceThicknessMap = tex;
+        nacreMat.needsUpdate = true;
+      },
+      undefined,
+      () => {
+        // Keep procedural nacre textures as fallback
+      }
+    );
+
     const resize = () => {
       if (!container) return;
       const w = container.clientWidth || 300;
@@ -296,6 +319,7 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
       bumpMap.dispose();
       thicknessMap.dispose();
       roughnessMap.dispose();
+      if (nanoTexture) nanoTexture.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
