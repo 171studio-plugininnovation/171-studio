@@ -12,16 +12,17 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { siteContent, visitorCount, liveOnlineCount } = useStudio();
+  const spotifyPlaylistUrl = `https://open.spotify.com/playlist/${siteContent.spotifyPlaylistId || '2nLiKk1RIeFhbMabi9iQ34'}`;
 
   return (
-    <footer className="relative z-10 w-full border-t border-neutral-800/80 bg-neutral-950/90 backdrop-blur-xl mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+    <footer className="relative z-10 w-full border-t border-white/[0.12] bg-[#0A0A0A] mt-auto overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           
-          {/* Col 1: Studio Brand & Identity */}
-          <div className="flex flex-col items-start gap-3">
+          {/* Col 1: Studio Brand & Coordinates */}
+          <div className="md:col-span-5 flex flex-col items-start gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-neutral-900/80 border border-amber-500/40 p-1 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-sm bg-[#121212] border border-white/[0.12] p-1 flex items-center justify-center shrink-0">
                 <img
                   src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
                   alt="171 Logo"
@@ -29,119 +30,147 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 />
               </div>
               <div>
-                <span className="font-heading font-black text-lg tracking-wider text-white">
-                  171 <span className="text-amber-400">STUDIO</span>
+                <span className="font-heading font-bold text-base tracking-[0.14em] uppercase text-[#EDEDEB]">
+                  171 STUDIO
                 </span>
-                <p className="text-[10px] font-mono tracking-widest text-neutral-400 uppercase">
-                  Studio di Registrazione
+                <p className="text-[10px] font-mono tracking-[0.14em] text-neutral-400 uppercase">
+                  Control Room · Messina
                 </p>
               </div>
             </div>
+
+            <div className="w-full max-w-sm border-l-2 border-[#FF4D00] pl-3 py-0.5">
+              <p className="font-mono text-[11px] tracking-[0.08em] text-[#EDEDEB] uppercase">
+                38.1938° N, 15.5540° E · VIA PLACIDA 75, 98121 MESSINA
+              </p>
+              {siteContent.contactAddress && (
+                <p className="font-mono text-[10px] text-neutral-400 mt-1 flex items-center gap-1.5">
+                  <MapPin className="w-3 h-3 text-[#FF4D00] shrink-0" />
+                  <span>{siteContent.contactAddress}</span>
+                </p>
+              )}
+            </div>
             
-            <p className="text-xs text-neutral-400 font-light max-w-sm mt-1 leading-relaxed">
-              Studio di registrazione professionale a Messina, acustica di precisione e progettazione di 171PluginInnovation.
+            <p className="text-xs text-neutral-400 font-light max-w-sm leading-relaxed">
+              Studio di registrazione professionale a Messina, acustica di precisione e progettazione DSP 171PluginInnovation.
             </p>
           </div>
 
           {/* Col 2: Navigation Links */}
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-amber-400/90 mb-1">
-              Esplora
+          <div className="md:col-span-3 flex flex-col gap-2">
+            <span className="text-[10px] font-mono font-bold tracking-[0.14em] uppercase text-neutral-500 mb-1">
+              [01] Navigazione
             </span>
-            <div className="flex flex-col gap-2 text-xs text-neutral-300">
+            <div className="flex flex-col gap-2 text-xs font-mono text-neutral-300">
               <button
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="text-left hover:text-amber-400 transition-colors focus:outline-none"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
               >
                 Frontpage
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('chi-siamo')}
-                className="text-left hover:text-amber-400 transition-colors focus:outline-none"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
               >
-                Chi Siamo
+                Studio &amp; Gear
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('prenota-sessione')}
-                className="text-left hover:text-amber-400 transition-colors focus:outline-none"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
               >
                 Prenota Sessione
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('plugin-innovation')}
-                className="text-left hover:text-amber-400 transition-colors focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
               >
                 171PluginInnovation
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('strumenti-online')}
-                className="text-left hover:text-amber-400 transition-colors focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
               >
-                Key & BPM Finder (Strumenti Online)
+                Key &amp; BPM Finder
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('il-mio-account')}
-                className="text-left hover:text-amber-400 transition-colors focus:outline-none font-bold text-amber-400/90 cursor-pointer"
+                className="text-left text-[#EDEDEB] hover:text-[#FF4D00] switch-transition focus:outline-none font-semibold cursor-pointer"
               >
-                Il Mio Account (Area Clienti)
+                Il Mio Account
               </button>
             </div>
           </div>
 
-          {/* Col 3: Direct Studio Contact */}
-          <div className="flex flex-col gap-3">
-            <span className="text-xs font-mono font-bold tracking-widest uppercase text-amber-400/90 mb-1">
-              Contatti Studio
+          {/* Col 3: Direct Studio Contact & Social */}
+          <div className="md:col-span-4 flex flex-col gap-3">
+            <span className="text-[10px] font-mono font-bold tracking-[0.14em] uppercase text-neutral-500 mb-1">
+              [02] Contatti &amp; Credits
             </span>
-            
-            <div className="flex items-center gap-2 text-xs text-neutral-300">
-              <MapPin className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>{siteContent.contactAddress}</span>
-            </div>
 
             <a
               href={`mailto:${siteContent.contactEmail}`}
-              className="flex items-center gap-2 text-xs text-neutral-300 hover:text-amber-400 transition-colors group"
+              className="flex items-center gap-2 text-xs text-neutral-300 hover:text-[#FF4D00] switch-transition group"
             >
-              <Mail className="w-4 h-4 text-amber-400 shrink-0" />
+              <Mail className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
               <span className="font-mono">{siteContent.contactEmail}</span>
-              <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 switch-transition" />
             </a>
 
-            <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-400 mt-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Sessioni e prenotazioni aperte</span>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="https://www.instagram.com/171studiomessina/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-[#121212] border border-white/[0.12] hover:border-[#FF4D00] text-[11px] font-mono uppercase tracking-wider text-neutral-200 hover:text-[#FF4D00] switch-transition"
+              >
+                <span>Instagram</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+              <a
+                href={spotifyPlaylistUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm bg-[#121212] border border-white/[0.12] hover:border-[#FF4D00] text-[11px] font-mono uppercase tracking-wider text-neutral-200 hover:text-[#FF4D00] switch-transition"
+              >
+                <span>Spotify Credits</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </a>
+            </div>
+
+            <div className="flex items-center gap-2 text-[11px] font-mono text-neutral-400 mt-1">
+              <span className="w-2 h-2 rounded-full bg-[#E52521] motion-safe:animate-pulse shrink-0" />
+              <span>Control Room attiva · Prenotazioni aperte</span>
             </div>
           </div>
 
         </div>
 
-        {/* Bottom copyright row */}
-        <div className="mt-8 pt-6 border-t border-neutral-800/60 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] font-mono text-neutral-400">
-          <div className="flex flex-wrap items-center gap-2 text-center md:text-left">
+        {/* Bottom telemetry & legal row */}
+        <div className="mt-10 pt-5 border-t border-white/[0.12] flex flex-col lg:flex-row items-center justify-between gap-4 text-[11px] font-mono text-neutral-400">
+          <div className="flex flex-wrap items-center gap-2 text-center lg:text-left">
             <p>© {new Date().getFullYear()} 171 Studio. Tutti i diritti riservati.</p>
             {siteContent.fiscalVatNumber && (
               <>
-                <span>•</span>
+                <span className="text-neutral-600">·</span>
                 <span>P.IVA {siteContent.fiscalVatNumber}</span>
               </>
             )}
           </div>
 
-          {/* Real-time Studio Visitor Counter */}
-          <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900/90 border border-neutral-800 text-neutral-300 shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <Eye className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          {/* Real-time Studio Telemetry Counter */}
+          <div className="flex items-center gap-2 px-3 py-1 rounded-sm bg-[#111111] border border-white/[0.12] text-neutral-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse shrink-0" />
+            <Eye className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
             <span className="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">{liveOnlineCount} Online</span>
-            <span className="text-neutral-600 text-[10px]">•</span>
-            <span className="text-[10px] uppercase tracking-wider text-neutral-400">Visite Totali:</span>
-            <span className="text-xs font-bold font-mono text-white tracking-wide">
+            <span className="text-neutral-600 text-[10px]">·</span>
+            <span className="text-[10px] uppercase tracking-wider text-neutral-400">Visite:</span>
+            <span className="text-xs font-bold font-mono text-[#EDEDEB] tracking-wide">
               {visitorCount.toLocaleString('it-IT')}
             </span>
           </div>
@@ -150,22 +179,32 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <button
               type="button"
               onClick={openCookieSettingsModal}
-              className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-amber-400 transition-colors cursor-pointer underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#FF4D00] switch-transition cursor-pointer underline-offset-4 hover:underline"
             >
-              <Cookie className="w-3.5 h-3.5 text-amber-400" />
-              <span>Gestisci Cookie & Privacy</span>
+              <Cookie className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <span>Gestisci Cookie</span>
             </button>
-            <span>•</span>
+            <span className="text-neutral-600">·</span>
             <button
               type="button"
               onClick={() => onNavigate('privacy-termini')}
-              className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-amber-400 transition-colors cursor-pointer underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-[#FF4D00] switch-transition cursor-pointer underline-offset-4 hover:underline"
             >
-              <span>Privacy Policy &amp; Termini e Condizioni</span>
+              <span>Privacy &amp; Termini</span>
             </button>
-            <span>•</span>
-            <span className="text-amber-400/80">171PluginInnovation</span>
+            <span className="text-neutral-600">·</span>
+            <span className="text-neutral-500">171PluginInnovation</span>
           </div>
+        </div>
+
+        {/* Oversized Typographic "171" Watermark */}
+        <div className="mt-6 pt-4 border-t border-white/[0.06] flex items-end justify-between select-none pointer-events-none" aria-hidden="true">
+          <span className="font-heading font-bold text-[clamp(4.5rem,17vw,12rem)] leading-[0.8] tracking-[-0.06em] text-white/[0.045]">
+            171
+          </span>
+          <span className="hidden sm:inline-block font-mono text-[10px] tracking-[0.2em] uppercase text-neutral-600 pb-2">
+            ANALOG / DSP CONTROL ROOM · MESSINA
+          </span>
         </div>
       </div>
     </footer>

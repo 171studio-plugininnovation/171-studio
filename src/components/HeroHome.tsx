@@ -2,15 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
-  Mic,
-  Disc,
-  Sliders,
-  Users,
-  User,
-  ChevronRight,
+  ArrowUpRight,
   ChevronLeft,
-  Youtube,
+  ChevronRight,
   ExternalLink,
+  Mail,
+  MapPin,
   Settings2,
 } from 'lucide-react';
 import { PageId } from '../types';
@@ -30,38 +27,146 @@ interface HeroHomeProps {
 const STUDIO_PHOTOS = [
   {
     src: '/assets/studio-gallery/lewitt-control-room.jpg',
+    code: 'ROOM A — CONTROL ROOM // LEWITT RAY + APOLLO TWIN X',
     title: 'Regia & Microfono Lewitt',
-    caption: 'Control room acusticamente trattata con monitoraggio Kali LP-6 e Auratone',
+    caption: 'Control room acusticamente trattata con monitoraggio Kali LP-6 e Auratone C50A',
   },
   {
     src: '/assets/studio-gallery/apollo-twin-x.jpg',
+    code: 'CONVERSION // UAD APOLLO TWIN X DUO HERITAGE',
     title: 'Universal Audio Apollo Twin X',
-    caption: 'Conversione a 192 kHz e preamplificatori Unison per riprese vocali cristalline',
+    caption: 'Conversione a 192 kHz / 24-bit e preamplificatori Unison per riprese vocali dirette',
   },
   {
     src: '/assets/studio-gallery/rode-nt1a-regia.jpg',
+    code: 'VOCAL PATH // RØDE NT1-A SIGNATURE',
     title: 'Postazione RØDE NT1-A Signature',
     caption: 'Ripresa vocale diretta senza vetro isolante per feedback immediato col fonico',
   },
   {
     src: '/assets/studio-gallery/sessione-regia.jpg',
+    code: 'WORKFLOW // ANALOG + DIGITAL HYBRID MIX',
     title: 'Sessione Mix & Master in Regia',
     caption: 'Workflow ibrido analogico/digitale calibrato sulle produzioni 171 Studio',
   },
   {
     src: '/assets/studio-gallery/production-desk.jpg',
+    code: 'PRODUCTION DESK // MIDI & ARRANGEMENT',
     title: 'Production Desk & Controller MIDI',
     caption: 'Postazione dedicata per beatmaking, arrangiamento e sound design su misura',
   },
   {
     src: '/assets/studio-gallery/microfoni-studio.jpg',
+    code: 'MIC LOCKER // RØDE + LEWITT INCLUDED',
     title: 'Parco Microfoni 171 Studio',
     caption: 'RØDE NT1-A e Lewitt RAY inclusi in ogni sessione senza sovrapprezzo',
   },
   {
     src: '/assets/studio-gallery/lounge-messina.jpg',
+    code: 'LOUNGE // VIA PLACIDA 75, MESSINA',
     title: 'Area Lounge Vista Messina',
-    caption: 'Spazio relax riservato agli artisti tra una take e l\'altra',
+    caption: "Spazio relax riservato agli artisti tra una take e l'altra",
+  },
+];
+
+const SERVICES_LIST = [
+  {
+    num: '01',
+    title: 'RECORDING',
+    summary: 'Ripresa vocale e strumentale in regia diretta senza vetro isolante.',
+    specs: '192KHZ / 24-BIT · LEWITT RAY / RØDE NT1-A · MONITORAGGIO ZERO-LATENCY UNISON',
+  },
+  {
+    num: '02',
+    title: 'MIXING',
+    summary: 'Bilanciamento chirurgico, dinamica, automazioni e profondità su stems o multitraccia.',
+    specs: 'HYBRID DSP + ANALOG MODELING · KALI LP-6 + AURATONE C50A · 3 REVISIONI INCLUSE',
+  },
+  {
+    num: '03',
+    title: 'MASTERING',
+    summary: 'Finalizzazione stereo calibrata per Spotify, Apple Music, YouTube e club system.',
+    specs: 'LUFS TARGET -9 / -14 · TRUE PEAK -1.0 DBTP · DDP / WAV 24-BIT + MP3 320',
+  },
+  {
+    num: '04',
+    title: 'PRODUZIONE',
+    summary: 'Beat su misura, arrangiamento, direzione artistica e sound design da zero.',
+    specs: 'CUSTOM INSTRUMENTAL · VOCAL PRODUCTION · CO-WRITING & TRACKOUT COMPLETO',
+  },
+];
+
+const GEAR_SHEET = [
+  {
+    category: 'MICROFONO',
+    model: 'RØDE NT1-A Signature',
+    role: 'Condensatore cardioide a diaframma largo · Ultra-low self-noise 5 dBA',
+  },
+  {
+    category: 'MICROFONO',
+    model: 'Lewitt RAY',
+    role: 'Condensatore con tecnologia AURA auto-focus · Ripresa vocale dinamica',
+  },
+  {
+    category: 'CONVERSIONE',
+    model: 'Universal Audio Apollo Twin X Duo Heritage',
+    role: 'Interfaccia Thunderbolt 3 · Preamp Unison · Conversione 192 kHz / 24-bit',
+  },
+  {
+    category: 'CONTROLLER',
+    model: 'Palmer Monicon L',
+    role: 'Controller passivo da studio · Selezione monitor A/B e somma Mono',
+  },
+  {
+    category: 'MONITOR',
+    model: 'Kali Audio LP-6 2nd Wave',
+    role: 'Nearfield bi-amplificati 6.5" · Risposta lineare per mix critico',
+  },
+  {
+    category: 'REFERENCE',
+    model: 'Auratone C50A',
+    role: 'Single-driver cube reference · Controllo midrange e traduzione mono',
+  },
+  {
+    category: 'CUFFIE',
+    model: 'Sennheiser HD 600 / ATH-M50x',
+    role: 'Open-back reference per mix/master + closed-back tracking in ripresa',
+  },
+  {
+    category: 'POWER',
+    model: 'Black Lion Audio PG-1 Type F',
+    role: 'Power conditioner PG-90 filtering · Protezione e pulizia linea elettrica',
+  },
+];
+
+const SELECTED_WORKS = [
+  {
+    side: 'A1',
+    artist: '171 COLLECTIVE',
+    title: 'THE GOD CYPHER (ALBUM · 14 TRACCE)',
+    role: 'REC / MIX / MASTER',
+    pageId: 'the-god-cypher' as PageId,
+  },
+  {
+    side: 'A2',
+    artist: '171 ROSTER',
+    title: 'MESSINA SESSIONS VOL. 01',
+    role: 'REC / MIX / MASTER',
+    hrefType: 'spotify' as const,
+  },
+  {
+    side: 'B1',
+    artist: '171 STUDIO LIVE',
+    title: 'CONTROL ROOM CYPHER & VIDEO',
+    role: 'REC / MIX / VIDEO',
+    hrefType: 'youtube' as const,
+  },
+  {
+    side: 'B2',
+    artist: '171 LABS',
+    title: 'KEY & BPM ANALYZER + MIX TOOLS',
+    role: 'DSP / TOOLS',
+    pageId: 'strumenti-online' as PageId,
   },
 ];
 
@@ -78,18 +183,26 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     liveOnlineCount,
   } = useStudio();
 
-  // Only show the landing gate initially; clicking "Entra nel Sito" plays the cinematic portal transition
   const [internalHasEntered, setInternalHasEntered] = useState(false);
   const hasEntered = controlledHasEntered ?? internalHasEntered;
   const [isEntering, setIsEntering] = useState(false);
   const [isBookingTransition, setIsBookingTransition] = useState(false);
 
   const [activeSlide, setActiveSlide] = useState(0);
-  const [activePlayerTab, setActivePlayerTab] = useState<'both' | 'spotify' | 'youtube'>('both');
+  const [hoveredService, setHoveredService] = useState<string | null>(null);
+  const [showMediaEmbeds, setShowMediaEmbeds] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
   const [isSpotifyPlaying, setIsSpotifyPlaying] = useState<boolean>(() =>
     Boolean((window as unknown as { __spotifyIsPlaying?: boolean }).__spotifyIsPlaying)
   );
+
+  // Inline quick-contact form state
+  const [contactName, setContactName] = useState('');
+  const [contactProjectType, setContactProjectType] = useState('Recording + Mix & Master');
+  const [contactDemoLink, setContactDemoLink] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactSent, setContactSent] = useState(false);
+
   const landingSectionRef = useRef<HTMLElement | null>(null);
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
   const [vinylCenter, setVinylCenter] = useState<{ x: number; y: number } | null>(null);
@@ -137,7 +250,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
       }
       setIsEntering(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 650);
+    }, 550);
   };
 
   const handleSpinningLogoToBooking = () => {
@@ -145,16 +258,17 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     window.setTimeout(() => {
       setIsBookingTransition(false);
       onNavigate('prenota-sessione');
-    }, 1050);
+    }, 900);
   };
 
   const nextSlide = () => setActiveSlide((i) => (i + 1) % STUDIO_PHOTOS.length);
   const prevSlide = () => setActiveSlide((i) => (i - 1 + STUDIO_PHOTOS.length) % STUDIO_PHOTOS.length);
 
-  const handleSpotlightPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  const scrollToSetup = () => {
+    const el = document.getElementById('gear-setup');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const cleanSpotifyId = (raw?: string) => {
@@ -177,9 +291,20 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
   const youtubeId = cleanYoutubeId(siteContent.youtubePlaylistId);
   const splineLandingUrl = (siteContent as { splineLandingUrl?: string }).splineLandingUrl || '';
 
-  return (
-    <div className="relative z-10 w-full bg-[#0A0A0B] text-[#F5F5F7]">
+  const handleQuickContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(`[171 STUDIO] ${contactProjectType} — ${contactName || 'Artista'}`);
+    const body = encodeURIComponent(
+      `Nome: ${contactName || '-'}\nTipo di progetto: ${contactProjectType}\nLink demo: ${contactDemoLink || 'Nessuno'}\n\nMessaggio:\n${contactMessage || '-'}`
+    );
+    window.open(`mailto:info@171studio.it?subject=${subject}&body=${body}`, '_self');
+    setContactSent(true);
+  };
 
+  const currentPhoto = STUDIO_PHOTOS[activeSlide];
+
+  return (
+    <div className="relative z-10 w-full bg-[#0A0A0A] text-[#EDEDEB]">
       {/* SPINNING 3D 171 LOGO LOADING TRANSITION TO BOOKING */}
       <AnimatePresence>
         {isBookingTransition && (
@@ -189,10 +314,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             exit={{ opacity: 0 }}
             role="status"
             aria-live="polite"
-            className="fixed inset-0 z-[150] bg-[#0A0A0B]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-4"
+            className="fixed inset-0 z-[150] bg-[#0A0A0A]/95 flex flex-col items-center justify-center gap-4"
           >
             <Logo3D size="sm" spinSpeed={2.8} />
-            <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400">
+            <span className="text-xs font-mono uppercase tracking-[0.3em] text-[#FF4D00]">
               Apertura Desk Prenotazioni...
             </span>
           </motion.div>
@@ -200,7 +325,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
       </AnimatePresence>
 
       {/* ===================================================================== */}
-      {/* PHASE 1: CLEAN INTERACTIVE LANDING ("ENTRA NEL SITO" + PORTAL)        */}
+      {/* PHASE 1: LANDING GATE ("ENTRA NEL SITO" + 3D LOGO + VINYL)            */}
       {/* ===================================================================== */}
       <AnimatePresence mode="wait">
         {!hasEntered ? (
@@ -208,10 +333,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             ref={landingSectionRef}
             key="landing-curtain"
             initial={{ opacity: 1, scale: 1 }}
-            animate={isEntering ? { opacity: 0, scale: 1.18, filter: 'blur(8px)' } : { opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.15 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between pt-5 pb-6 px-4 sm:pt-8 sm:pb-8 sm:px-8 overflow-hidden"
+            animate={isEntering ? { opacity: 0, scale: 1.08 } : { opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="relative min-h-[100dvh] w-full flex flex-col items-center justify-between pt-5 pb-6 px-4 sm:pt-8 sm:pb-8 sm:px-8 overflow-hidden bg-[#0A0A0A]"
             aria-label="Ingresso 171 Studio"
           >
             {/* Interactive 3D Spline background (when .splinecode URL is configured) */}
@@ -224,8 +349,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
             {/* Giant GPU-accelerated 33 RPM vinyl strictly in z-0 background, centered on 171 STUDIO */}
             <div
-              className={`absolute inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-1000 ${
-                isSpotifyPlaying ? 'opacity-55' : 'opacity-22'
+              className={`absolute inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-700 ${
+                isSpotifyPlaying ? 'opacity-55' : 'opacity-25'
               }`}
               aria-hidden="true"
             >
@@ -243,37 +368,31 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     animationTimingFunction: 'linear',
                     animationPlayState: isSpotifyPlaying ? 'running' : 'paused',
                     backgroundImage: `
-                      conic-gradient(from 25deg, transparent 0deg, rgba(245,158,11,0.12) 38deg, rgba(255,255,255,0.05) 55deg, transparent 92deg, transparent 180deg, rgba(245,158,11,0.09) 218deg, rgba(255,255,255,0.03) 235deg, transparent 272deg),
-                      repeating-radial-gradient(circle at center, rgba(255,255,255,0.032) 0px, rgba(255,255,255,0.032) 1px, rgba(10,10,11,0.94) 1px, rgba(10,10,11,0.94) 4px)
+                      conic-gradient(from 25deg, transparent 0deg, rgba(255,77,0,0.12) 38deg, rgba(237,237,235,0.04) 55deg, transparent 92deg, transparent 180deg, rgba(229,37,33,0.09) 218deg, rgba(237,237,235,0.03) 235deg, transparent 272deg),
+                      repeating-radial-gradient(circle at center, rgba(237,237,235,0.035) 0px, rgba(237,237,235,0.035) 1px, rgba(10,10,10,0.95) 1px, rgba(10,10,10,0.95) 4px)
                     `,
                   }}
                 >
-                  <div className="absolute inset-[18%] rounded-full border border-white/[0.04]" />
-                  <div className="absolute inset-[30%] rounded-full border border-amber-500/10" />
-                  <div className="absolute inset-[40%] rounded-full border border-amber-400/20" />
+                  <div className="absolute inset-[18%] rounded-full border border-white/[0.05]" />
+                  <div className="absolute inset-[30%] rounded-full border border-[#FF4D00]/15" />
+                  <div className="absolute inset-[40%] rounded-full border border-[#E52521]/20" />
                 </div>
               </div>
             </div>
 
-            {/* Subtle ambient studio grid (no duplicate photos) */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-25"
-              style={{
-                backgroundImage:
-                  'radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.14) 0%, rgba(10, 10, 11, 0) 58%)',
-              }}
-            />
-
             {/* Top telemetry bar (preserves LIVE REACH for E2E verification) */}
-            <div className="relative z-10 w-full max-w-6xl flex items-center justify-between text-[11px] font-mono text-neutral-400">
-              <span className="uppercase tracking-widest text-neutral-300">
+            <div className="relative z-10 w-full max-w-6xl flex items-center justify-between text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
+              <span className="uppercase tracking-widest text-[#EDEDEB]">
                 171 STUDIO • STUDIO DI REGISTRAZIONE MESSINA
               </span>
               <div className="flex items-center gap-3">
                 <span className="hidden sm:inline">
-                  LIVE REACH: <strong className="text-white">{visitorCount.toLocaleString('it-IT')}</strong>
+                  LIVE REACH: <strong className="text-[#EDEDEB]">{visitorCount.toLocaleString('it-IT')}</strong>
                 </span>
-                <span className="text-emerald-400 font-semibold">• {liveOnlineCount} online</span>
+                <span className="inline-flex items-center gap-1.5 text-[#EDEDEB] font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E52521]" aria-hidden="true" />
+                  {liveOnlineCount} online
+                </span>
               </div>
             </div>
 
@@ -283,7 +402,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
               </div>
 
-              <p className="text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-white max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-snug">
+              <p className="text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-[#EDEDEB] max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-snug">
                 {!siteContent.heroTagline ||
                 siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
                 siteContent.heroTagline.toLowerCase().includes('acusticamente trattat') ||
@@ -296,8 +415,9 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               <button
                 type="button"
                 onClick={handleEnterSite}
-                className="px-6 py-3.5 sm:px-8 sm:py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs sm:text-sm uppercase tracking-[0.18em] transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
+                className="px-6 py-3.5 sm:px-8 sm:py-4 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] hover:text-[#0A0A0A] font-heading font-black text-xs sm:text-sm uppercase tracking-[0.18em] transition-colors duration-[140ms] flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
               >
+                <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
                 <span>Entra nel Sito</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -308,151 +428,323 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             <h1 className="sr-only">171 Studio Messina — Studio di Registrazione, Mix e Master</h1>
-            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400 text-center">
-              STUDIO DI REGISTRAZIONE • MIX &amp; MASTER • MESSINA
+            <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-[#888885] text-center">
+              VIA PLACIDA 75 • MESSINA • 192KHZ / 24-BIT
             </span>
           </motion.section>
         ) : (
           /* ================================================================= */
-          /* PHASE 2: INSIDE THE STUDIO (SECTIONS REVEALED AFTER TRANSITION)   */
+          /* PHASE 2: CONTROL ROOM EDITORIAL / ANALOG-INDUSTRIAL LANDING PAGE  */
           /* ================================================================= */
           <motion.div
             key="studio-inside"
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 space-y-20"
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-24 space-y-20 sm:space-y-24"
           >
-            {/* Hidden-safe LIVE REACH mirror inside phase 2 too */}
-            <div className="flex items-center justify-between text-[11px] font-mono text-neutral-500 border-b border-white/10 pb-3">
-              <span>171 STUDIO • MESSINA, SICILIA</span>
-              <span>
-                LIVE REACH: <strong className="text-neutral-200">{visitorCount.toLocaleString('it-IT')}</strong> •{' '}
-                <span className="text-emerald-400">{liveOnlineCount} online</span>
+            {/* TOP TELEMETRY BAR */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
+              <span>171 STUDIO · VIA PLACIDA 75 · MESSINA</span>
+              <span className="flex items-center gap-3">
+                <span>
+                  LIVE REACH: <strong className="text-[#EDEDEB]">{visitorCount.toLocaleString('it-IT')}</strong>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[#EDEDEB]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#E52521]" aria-hidden="true" />
+                  {liveOnlineCount} online
+                </span>
               </span>
             </div>
 
-            {/* 01 · IL NOSTRO STUDIO (UNIQUE SWIPEABLE PHOTO CAROUSEL — ZERO DUPLICATES) */}
-            <section className="space-y-5 studio-scroll-reveal" aria-label="Il Nostro Studio">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block mb-1">
-                    01 · IL NOSTRO STUDIO
+            {/* =============================================================== */}
+            {/* 00 · ASYMMETRIC LEFT-ALIGNED EDITORIAL HERO                     */}
+            {/* =============================================================== */}
+            <section
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start border-b border-white/[0.12] pb-16"
+              aria-label="171 Studio Control Room"
+            >
+              {/* Left Column: Editorial Headline + Concrete Subtitle + CTAs */}
+              <div className="lg:col-span-6 flex flex-col justify-between space-y-7">
+                <div className="space-y-5">
+                  <span className="inline-block text-[11px] font-mono uppercase tracking-[0.18em] text-[#FF4D00]">
+                    [00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]
                   </span>
-                  <h1 className="text-3xl sm:text-5xl font-heading font-black text-white tracking-tight">
-                    {STUDIO_PHOTOS[activeSlide].title}
+
+                  <h1 className="text-3xl sm:text-5xl xl:text-[3.35rem] font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]">
+                    171 STUDIO — REGISTRAZIONE, MIX &amp; MASTER A MESSINA.
                   </h1>
-                  <p className="text-xs sm:text-sm text-neutral-400 font-light mt-1">
-                    {STUDIO_PHOTOS[activeSlide].caption}
+
+                  <p className="text-sm sm:text-base text-[#888885] font-normal leading-relaxed max-w-xl">
+                    Via Placida 75 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.
                   </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSpinningLogoToBooking}
+                    className="px-6 py-3.5 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs sm:text-sm uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
+                    <span>Prenota una sessione</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={scrollToSetup}
+                    className="px-5 py-3.5 bg-[#141414] hover:bg-[#1E1E1E] text-[#EDEDEB] border border-white/[0.12] hover:border-white/30 font-mono text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
+                  >
+                    Scopri il Setup
+                  </button>
+                </div>
+
+                {/* Hardware Quick Telemetry */}
+                <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.12] font-mono text-[11px]">
+                  <div>
+                    <span className="text-[#888885] block">CONVERSIONE</span>
+                    <span className="text-[#EDEDEB]">192 KHZ / 24-BIT</span>
+                  </div>
+                  <div>
+                    <span className="text-[#888885] block">MICROFONI</span>
+                    <span className="text-[#EDEDEB]">LEWITT + RØDE</span>
+                  </div>
+                  <div>
+                    <span className="text-[#888885] block">MONITOR</span>
+                    <span className="text-[#EDEDEB]">KALI + AURATONE</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: High-Contrast 16:9 Studio Photo Frame + Spline */}
+              <div className="lg:col-span-6 space-y-3">
+                <div className="relative aspect-[16/9] w-full overflow-hidden border border-white/[0.12] bg-[#141414] select-none">
+                  {splineLandingUrl ? (
+                    <SplineScene
+                      sceneUrl={splineLandingUrl}
+                      className="absolute inset-0 w-full h-full z-10"
+                    />
+                  ) : null}
+
+                  <motion.div
+                    className="flex h-full"
+                    animate={{ x: `-${activeSlide * 100}%` }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.14}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -45 || info.velocity.x < -280) {
+                        nextSlide();
+                      } else if (info.offset.x > 45 || info.velocity.x > 280) {
+                        prevSlide();
+                      }
+                    }}
+                  >
+                    {STUDIO_PHOTOS.map((photo, idx) => (
+                      <div key={photo.src} className="w-full h-full shrink-0 relative bg-[#0A0A0A]">
+                        <img
+                          src={getAssetUrl(photo.src)}
+                          alt={`171 Studio Messina - ${photo.title}`}
+                          width={1280}
+                          height={720}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          fetchPriority={idx === 0 ? 'high' : 'auto'}
+                          draggable={false}
+                          className="w-full h-full object-cover contrast-105"
+                        />
+                      </div>
+                    ))}
+                  </motion.div>
+
+                  {/* Top-left frame counter */}
+                  <div className="absolute top-3 left-3 z-20 px-2.5 py-1 bg-[#0A0A0A]/90 border border-white/[0.12] font-mono text-[10px] uppercase tracking-widest text-[#EDEDEB]">
+                    {String(activeSlide + 1).padStart(2, '0')} / {String(STUDIO_PHOTOS.length).padStart(2, '0')}
+                  </div>
+                </div>
+
+                {/* Film-style technical caption + hardware switch controls */}
+                <div className="flex items-start justify-between gap-4 border border-white/[0.12] bg-[#141414] p-3.5">
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#FF4D00] truncate">
+                      {currentPhoto.code}
+                    </p>
+                    <p className="text-xs text-[#888885] leading-snug">
+                      {currentPhoto.caption}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={prevSlide}
+                      className="p-2 bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00] text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
+                      aria-label="Foto precedente"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextSlide}
+                      className="p-2 bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00] text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
+                      aria-label="Foto successiva"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 01 · SEZIONE SERVIZI (INTERACTIVE TECHNICAL LIST, NO CARDS)     */}
+            {/* =============================================================== */}
+            <section className="space-y-6 studio-scroll-reveal" aria-label="Servizi di Studio">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                    [01 // SERVIZI DI REGIA]
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                    Workflow Operativo
+                  </h2>
+                </div>
+                <span className="text-[11px] font-mono text-[#888885] uppercase">
+                  Seleziona un servizio per prenotare
+                </span>
+              </div>
+
+              <div className="border-t border-white/[0.12]">
+                {SERVICES_LIST.map((service) => {
+                  const isActive = hoveredService === service.num;
+                  return (
+                    <button
+                      key={service.num}
+                      type="button"
+                      onClick={() => onNavigate('prenota-sessione')}
+                      onMouseEnter={() => setHoveredService(service.num)}
+                      onMouseLeave={() => setHoveredService(null)}
+                      onFocus={() => setHoveredService(service.num)}
+                      onBlur={() => setHoveredService(null)}
+                      className="w-full text-left border-b border-white/[0.12] py-5 sm:py-6 px-3 sm:px-5 bg-[#0A0A0A] hover:bg-[#141414] transition-colors duration-[140ms] cursor-pointer group"
+                    >
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
+                        <div className="md:col-span-4 flex items-baseline gap-3">
+                          <span className="font-mono text-xs text-[#FF4D00]">
+                            {service.num} //
+                          </span>
+                          <h3 className="text-xl sm:text-2xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] group-hover:text-[#FF4D00] transition-colors duration-[140ms]">
+                            {service.title}
+                          </h3>
+                        </div>
+
+                        <div className="md:col-span-7 space-y-1.5">
+                          <p className="text-sm text-[#EDEDEB]/90">
+                            {service.summary}
+                          </p>
+                          <p
+                            className={`font-mono text-[11px] uppercase tracking-wider transition-colors duration-[140ms] ${
+                              isActive ? 'text-[#FF4D00]' : 'text-[#888885]'
+                            }`}
+                          >
+                            {service.specs}
+                          </p>
+                        </div>
+
+                        <div className="md:col-span-1 flex md:justify-end items-center">
+                          <ArrowUpRight className="w-4 h-4 text-[#888885] group-hover:text-[#FF4D00] transition-colors duration-[140ms]" />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 02 · THE GEAR / SETUP (TECHNICAL SPEC SHEET TABLE)              */}
+            {/* =============================================================== */}
+            <section id="gear-setup" className="space-y-6 studio-scroll-reveal" aria-label="The Gear e Setup">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                    [02 // THE GEAR &amp; SIGNAL CHAIN]
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                    Hardware Spec Sheet
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('chi-siamo')}
+                  className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] border border-white/[0.12] hover:border-[#FF4D00] bg-[#141414] px-3.5 py-2 transition-colors duration-[140ms] cursor-pointer self-start sm:self-auto"
+                >
+                  <span>Schede 3D &amp; Filosofia</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="border border-white/[0.12] bg-[#0A0A0A] overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-white/[0.12] bg-[#141414] font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                      <th className="py-3 px-4">CATEGORIA</th>
+                      <th className="py-3 px-4">HARDWARE</th>
+                      <th className="py-3 px-4">SPECIFICHE / RUOLO IN REGIA</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.12] text-xs sm:text-sm">
+                    {GEAR_SHEET.map((item) => (
+                      <tr
+                        key={item.model}
+                        className="hover:bg-[#141414] transition-colors duration-[140ms]"
+                      >
+                        <td className="py-3.5 px-4 font-mono text-[11px] uppercase tracking-wider text-[#FF4D00] whitespace-nowrap">
+                          {item.category}
+                        </td>
+                        <td className="py-3.5 px-4 font-heading font-bold text-[#EDEDEB] whitespace-nowrap">
+                          {item.model}
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-xs text-[#888885]">
+                          {item.role}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 03 · SELECTED WORKS / CREDITI (VINYL TRACKLIST STYLE)           */}
+            {/* =============================================================== */}
+            <section className="space-y-6 studio-scroll-reveal" aria-label="Selected Works e Crediti">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                    [03 // SELECTED WORKS · VINYL TRACKLIST]
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                    Crediti &amp; Produzioni
+                  </h2>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={prevSlide}
-                    className="p-2.5 rounded-lg bg-[#111113] border border-white/10 hover:border-amber-400/50 text-white transition-colors cursor-pointer"
-                    aria-label="Foto precedente"
+                    onClick={() => setShowMediaEmbeds((v) => !v)}
+                    className="px-3.5 py-2 border border-white/[0.12] bg-[#141414] hover:border-[#FF4D00] text-xs font-mono uppercase tracking-wider text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    {showMediaEmbeds ? 'Chiudi Player' : 'Player Spotify / YT'}
                   </button>
-                  <span className="text-xs font-mono text-neutral-400 px-2">
-                    {activeSlide + 1} / {STUDIO_PHOTOS.length}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={nextSlide}
-                    className="p-2.5 rounded-lg bg-[#111113] border border-white/10 hover:border-amber-400/50 text-white transition-colors cursor-pointer"
-                    aria-label="Foto successiva"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#111113] select-none cursor-grab active:cursor-grabbing">
-                <motion.div
-                  className="flex"
-                  animate={{ x: `-${activeSlide * 100}%` }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-                  drag="x"
-                  dragConstraints={{ left: 0, right: 0 }}
-                  dragElastic={0.18}
-                  onDragEnd={(_, info) => {
-                    if (info.offset.x < -50 || info.velocity.x < -300) {
-                      nextSlide();
-                    } else if (info.offset.x > 50 || info.velocity.x > 300) {
-                      prevSlide();
-                    }
-                  }}
-                >
-                  {STUDIO_PHOTOS.map((photo, idx) => (
-                    <div key={photo.src} className="w-full shrink-0 aspect-[16/9] sm:aspect-[21/9] relative bg-[#0A0A0B]">
-                      <img
-                        src={getAssetUrl(photo.src)}
-                        alt={`171 Studio Messina - ${photo.title}`}
-                        width={1280}
-                        height={720}
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        fetchPriority={idx === 0 ? 'high' : 'auto'}
-                        draggable={false}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0B]/70 via-transparent to-transparent pointer-events-none" />
-                    </div>
-                  ))}
-                </motion.div>
-              </div>
-
-              <div className="flex items-center justify-center gap-2 pt-1">
-                {STUDIO_PHOTOS.map((photo, idx) => (
-                  <button
-                    key={photo.src}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    className={`h-2 rounded-full transition-all cursor-pointer ${
-                      idx === activeSlide ? 'w-8 bg-amber-400' : 'w-2 bg-white/20 hover:bg-white/40'
-                    }`}
-                    aria-label={`Mostra ${photo.title}`}
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* 02 · I NOSTRI LAVORI (SPOTIFY & YOUTUBE) */}
-            <section className="space-y-6 studio-scroll-reveal" aria-label="I Nostri Lavori su YouTube e Spotify">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
-                <div>
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block mb-1">
-                    02 · PORTAFOGLIO &amp; PRODUZIONI
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-heading font-black text-white tracking-tight">
-                    I Nostri Lavori su Spotify &amp; YouTube
-                  </h2>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {(['both', 'spotify', 'youtube'] as const).map((tab) => (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => setActivePlayerTab(tab)}
-                      className={`px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
-                        activePlayerTab === tab
-                          ? 'bg-amber-500 text-black border-amber-400 font-bold'
-                          : 'bg-[#111113] text-neutral-300 border-white/10 hover:border-white/25'
-                      }`}
-                    >
-                      {tab === 'both' ? 'Tutti' : tab === 'spotify' ? 'Spotify' : 'YouTube'}
-                    </button>
-                  ))}
 
                   {isMaster && (
                     <button
                       type="button"
                       onClick={() => setShowConfig((v) => !v)}
-                      className="p-2 rounded-lg bg-[#111113] border border-white/10 text-neutral-400 hover:text-amber-400 cursor-pointer"
+                      className="p-2 bg-[#141414] border border-white/[0.12] text-[#888885] hover:text-[#FF4D00] transition-colors duration-[140ms] cursor-pointer"
                       title="Configura ID Playlist (Solo Master)"
                       aria-label="Configura playlist"
                     >
@@ -463,53 +755,98 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               </div>
 
               {showConfig && isMaster && (
-                <div className="p-4 rounded-xl bg-[#111113] border border-amber-500/30 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 bg-[#141414] border border-[#FF4D00]/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
                     value={siteContent.spotifyPlaylistId || ''}
                     onChange={(e) => updateSiteContent({ spotifyPlaylistId: e.target.value.trim() })}
                     placeholder="ID Playlist Spotify"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0A0A0B] border border-white/10 text-xs text-white font-mono"
+                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
                   />
                   <input
                     type="text"
                     value={siteContent.youtubePlaylistId || ''}
                     onChange={(e) => updateSiteContent({ youtubePlaylistId: e.target.value.trim() })}
                     placeholder="ID Playlist YouTube"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0A0A0B] border border-white/10 text-xs text-white font-mono"
+                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
                   />
                   <input
                     type="text"
                     value={splineLandingUrl}
                     onChange={(e) => updateSiteContent({ splineLandingUrl: e.target.value.trim() } as Record<string, unknown>)}
                     placeholder="URL Scena Spline (.splinecode)"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0A0A0B] border border-white/10 text-xs text-white font-mono"
+                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
                   />
                 </div>
               )}
 
-              <div className={`grid gap-6 ${activePlayerTab === 'both' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
-                {(activePlayerTab === 'both' || activePlayerTab === 'spotify') && (
-                  <div
-                    onPointerMove={handleSpotlightPointerMove}
-                    className="rounded-2xl bg-[#111113] border border-white/10 p-5 space-y-4 studio-spotlight-card"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <Disc className="w-5 h-5 text-emerald-400" />
-                        <div>
-                          <h3 className="text-base font-heading font-bold text-white">Spotify Playlist</h3>
-                          <p className="text-[11px] font-mono text-neutral-400">Uscite &amp; Master 171 Studio</p>
-                        </div>
+              {/* Asymmetric Vinyl Tracklist */}
+              <div className="border-t border-b border-white/[0.12] divide-y divide-white/[0.12]">
+                {SELECTED_WORKS.map((work) => {
+                  const externalHref =
+                    work.hrefType === 'spotify'
+                      ? `https://open.spotify.com/playlist/${spotifyId}`
+                      : work.hrefType === 'youtube'
+                        ? `https://www.youtube.com/playlist?list=${youtubeId}`
+                        : null;
+
+                  return (
+                    <div
+                      key={work.side}
+                      className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center py-4 px-3 bg-[#0A0A0A] hover:bg-[#141414] transition-colors duration-[140ms]"
+                    >
+                      <div className="md:col-span-1 font-mono text-xs text-[#FF4D00]">
+                        {work.side}
                       </div>
+                      <div className="md:col-span-3 font-mono text-xs uppercase tracking-wider text-[#888885]">
+                        {work.artist}
+                      </div>
+                      <div className="md:col-span-4 font-heading font-bold uppercase text-sm sm:text-base text-[#EDEDEB]">
+                        {work.title}
+                      </div>
+                      <div className="md:col-span-2 font-mono text-[11px] uppercase text-[#888885]">
+                        RUOLO: {work.role}
+                      </div>
+                      <div className="md:col-span-2 flex md:justify-end">
+                        {externalHref ? (
+                          <a
+                            href={externalHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms]"
+                          >
+                            <span>ASCOLTA</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => work.pageId && onNavigate(work.pageId)}
+                            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms] cursor-pointer"
+                          >
+                            <span>ASCOLTA</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Optional Inline Spotify & YouTube Embeds */}
+              {showMediaEmbeds && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                  <div className="border border-white/[0.12] bg-[#141414] p-4 space-y-3">
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="uppercase text-[#EDEDEB]">SPOTIFY // MASTER 171 STUDIO</span>
                       <a
                         href={`https://open.spotify.com/playlist/${spotifyId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500 text-emerald-300 hover:text-black border border-emerald-500/30 text-xs font-mono uppercase transition-colors"
+                        className="text-[#FF4D00] hover:underline inline-flex items-center gap-1"
                       >
-                        <span>Apri App</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        Apri <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
                     <iframe
@@ -520,35 +857,23 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                       frameBorder="0"
                       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                       loading="lazy"
-                      className="rounded-xl border border-white/10"
+                      className="border border-white/[0.12]"
                     />
                   </div>
-                )}
 
-                {(activePlayerTab === 'both' || activePlayerTab === 'youtube') && (
-                  <div
-                    onPointerMove={handleSpotlightPointerMove}
-                    className="rounded-2xl bg-[#111113] border border-white/10 p-5 space-y-4 studio-spotlight-card"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <Youtube className="w-5 h-5 text-red-500" />
-                        <div>
-                          <h3 className="text-base font-heading font-bold text-white">YouTube Video Playlist</h3>
-                          <p className="text-[11px] font-mono text-neutral-400">Videoclip Ufficiali &amp; Sessioni</p>
-                        </div>
-                      </div>
+                  <div className="border border-white/[0.12] bg-[#141414] p-4 space-y-3">
+                    <div className="flex items-center justify-between font-mono text-xs">
+                      <span className="uppercase text-[#EDEDEB]">YOUTUBE // VIDEOCLIP &amp; SESSIONI</span>
                       <a
                         href={`https://www.youtube.com/playlist?list=${youtubeId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/15 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/30 text-xs font-mono uppercase transition-colors"
+                        className="text-[#FF4D00] hover:underline inline-flex items-center gap-1"
                       >
-                        <span>Guarda</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        Guarda <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
-                    <div className="aspect-video w-full rounded-xl overflow-hidden border border-white/10 bg-[#0A0A0B]">
+                    <div className="aspect-video w-full border border-white/[0.12] bg-[#0A0A0A]">
                       <iframe
                         title="171 Studio YouTube Playlist"
                         src={`https://www.youtube.com/embed/videoseries?list=${youtubeId}&loop=1`}
@@ -562,71 +887,171 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                       />
                     </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </section>
 
-            {/* 03 · MIX PRIMA & DOPO (3 EXAMPLES: PRIMA / DOPO) */}
+            {/* =============================================================== */}
+            {/* 04 · MIX BEFORE / AFTER A-B SWITCH                              */}
+            {/* =============================================================== */}
             <div className="studio-scroll-reveal">
               <MixBeforeAfterSection />
             </div>
 
-            {/* 04 · CONVERSION CTA WITH SPINNING LOGO TO BOOKING */}
+            {/* =============================================================== */}
+            {/* 05 · PRENOTAZIONE & CONTATTI DIRETTA                            */}
+            {/* =============================================================== */}
             <section
-              onPointerMove={handleSpotlightPointerMove}
-              className="rounded-2xl bg-[#111113] border border-amber-500/30 p-8 sm:p-12 text-center space-y-6 studio-scroll-reveal studio-spotlight-card"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 border border-white/[0.12] bg-[#141414] p-6 sm:p-10 studio-scroll-reveal"
+              aria-label="Prenotazione e Contatti Diretta"
             >
-              <span className="text-xs font-mono uppercase tracking-[0.25em] text-amber-400 block">
-                171 STUDIO • MESSINA &amp; ONLINE
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-heading font-black text-white tracking-tight max-w-2xl mx-auto leading-[1.08]">
-                Ora che hai sentito la differenza, sei pronto a prenotare la tua sessione?
-              </h2>
-              <p className="text-sm text-neutral-400 font-light max-w-xl mx-auto">
-                Registrazione vocale, Mix &amp; Master con 1h REC inclusa, microfoni RØDE NT1-A e Lewitt RAY inclusi e preventivo su misura gratuito.
-              </p>
+              <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block">
+                    [05 // BOOKING &amp; CONTATTO DIRETTO]
+                  </span>
+                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] leading-tight">
+                    Blocca la tua sessione in regia.
+                  </h2>
+                  <p className="text-sm text-[#888885] leading-relaxed">
+                    Preventivo immediato per registrazione vocale, mix &amp; master o produzione completa.
+                  </p>
+                </div>
 
-              <div className="pt-2 flex justify-center">
-                <button
-                  type="button"
-                  onClick={handleSpinningLogoToBooking}
-                  className="px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
-                >
-                  <Mic className="w-4 h-4" />
-                  <span>Prenota la Tua Sessione Ora</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </section>
+                <div className="space-y-3 border-t border-white/[0.12] pt-5 font-mono text-xs">
+                  <div className="flex items-start gap-2.5 text-[#EDEDEB]">
+                    <MapPin className="w-4 h-4 text-[#FF4D00] shrink-0 mt-0.5" />
+                    <span>Via Placida 75, 98121 Messina (ME)</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <Mail className="w-4 h-4 text-[#FF4D00] shrink-0" />
+                    <a
+                      href="mailto:info@171studio.it"
+                      className="text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms]"
+                    >
+                      info@171studio.it
+                    </a>
+                  </div>
+                </div>
 
-            {/* 05 · QUICK ACCESS TO DEDICATED SECTIONS */}
-            <section className="grid grid-cols-1 sm:grid-cols-4 gap-3 studio-scroll-reveal">
-              {[
-                { id: 'the-god-cypher' as PageId, title: 'The God Cypher', subtitle: 'Album 14 tracce', icon: Disc },
-                { id: 'strumenti-online' as PageId, title: 'Strumenti Online', subtitle: 'Key & BPM Finder', icon: Sliders },
-                { id: 'chi-siamo' as PageId, title: 'Studio & Gear', subtitle: 'Hardware & Filosofia', icon: Users },
-                { id: 'il-mio-account' as PageId, title: 'Area Cliente', subtitle: 'Prenotazioni & File', icon: User },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
+                <div className="flex flex-wrap gap-3 pt-2">
                   <button
-                    key={item.id}
                     type="button"
-                    onClick={() => onNavigate(item.id)}
-                    onPointerMove={handleSpotlightPointerMove}
-                    className="group flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-white/10 hover:border-amber-400/40 transition-colors cursor-pointer text-left studio-spotlight-card"
+                    onClick={handleSpinningLogoToBooking}
+                    className="px-5 py-3 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Icon className="w-4 h-4 text-neutral-400 group-hover:text-amber-400 shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-sm font-heading font-bold text-white truncate">{item.title}</p>
-                        <p className="text-[11px] font-mono text-neutral-500 truncate">{item.subtitle}</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-neutral-600 group-hover:text-white shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
+                    <span>Calendario Sessioni</span>
                   </button>
-                );
-              })}
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('il-mio-account')}
+                    className="px-4 py-3 bg-[#0A0A0A] hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                  >
+                    Area Cliente
+                  </button>
+                </div>
+              </div>
+
+              {/* Essential Inline Mini-Form */}
+              <form
+                onSubmit={handleQuickContactSubmit}
+                className="lg:col-span-7 space-y-4 border-t lg:border-t-0 lg:border-l border-white/[0.12] pt-6 lg:pt-0 lg:pl-8"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <label className="block space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                      NOME / ARTISTA *
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={contactName}
+                      onChange={(e) => {
+                        setContactName(e.target.value);
+                        setContactSent(false);
+                      }}
+                      placeholder="Es. Marco / AK71"
+                      className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-sans"
+                    />
+                  </label>
+
+                  <label className="block space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                      TIPO DI PROGETTO
+                    </span>
+                    <select
+                      value={contactProjectType}
+                      onChange={(e) => {
+                        setContactProjectType(e.target.value);
+                        setContactSent(false);
+                      }}
+                      className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] font-sans"
+                    >
+                      <option value="Recording + Mix & Master">Recording + Mix &amp; Master</option>
+                      <option value="Solo Recording">Solo Recording</option>
+                      <option value="Mixing & Mastering Online">Mixing &amp; Mastering Online</option>
+                      <option value="Produzione Custom / Beat">Produzione Custom / Beat</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label className="block space-y-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                    LINK DEMO (SPOTIFY / DRIVE / SOUNDCLOUD)
+                  </span>
+                  <input
+                    type="url"
+                    value={contactDemoLink}
+                    onChange={(e) => {
+                      setContactDemoLink(e.target.value);
+                      setContactSent(false);
+                    }}
+                    placeholder="https://..."
+                    className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-mono"
+                  />
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                    MESSAGGIO / NOTE TECNICHE
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={contactMessage}
+                    onChange={(e) => {
+                      setContactMessage(e.target.value);
+                      setContactSent(false);
+                    }}
+                    placeholder="Numero di tracce, reference o disponibilità oraria..."
+                    className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-sans resize-none"
+                  />
+                </label>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="submit"
+                    className="px-6 py-3 bg-[#FF4D00] hover:bg-[#EDEDEB] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
+                  >
+                    Invia Richiesta Diretta
+                  </button>
+
+                  {contactSent && (
+                    <span role="status" className="font-mono text-xs text-[#EDEDEB]">
+                      ✓ Client email aperto. Oppure{' '}
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('prenota-sessione')}
+                        className="underline text-[#FF4D00] cursor-pointer"
+                      >
+                        prenota dal calendario
+                      </button>
+                      .
+                    </span>
+                  )}
+                </div>
+              </form>
             </section>
           </motion.div>
         )}
