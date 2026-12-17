@@ -177,12 +177,12 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       envScene.add(panel);
     };
 
-    // Grazing side strips (warm yellow + white) + cool silver front-top sheen (keeps black metal black!)
-    addPanel(5.5, 2.2, 1.3, 2.5, 6, 0xffe58f, 3.0);
-    addPanel(-5.5, 1.8, 1.1, 2.4, 6, 0xfff7dc, 2.8);
-    addPanel(3.8, -4.2, 0.9, 5, 1.8, 0xfbbf24, 2.4);
+    // Grazing side strips (Control Room VU orange #FF4D00 + REC red #E52521 + crisp silver-white #EDEDEB)
+    addPanel(5.5, 2.2, 1.3, 2.5, 6, 0xff5a1a, 3.1);
+    addPanel(-5.5, 1.8, 1.1, 2.4, 6, 0xededeb, 2.8);
+    addPanel(3.8, -4.2, 0.9, 5, 1.8, 0xe52521, 2.4);
     addPanel(-3.5, 4.5, 0.8, 5, 1.8, 0xffffff, 2.2);
-    addPanel(0.6, 3.4, 5.4, 5.0, 2.0, 0xdbe2ec, 1.35);
+    addPanel(0.6, 3.4, 5.4, 5.0, 2.0, 0xdbe2ec, 1.4);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(envScene, 0.04).texture;
@@ -195,29 +195,29 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       }
     });
 
-    // Cool neutral ambient + grazing ("di taglio") yellow-white rim lights
+    // Cool neutral ambient + grazing ("di taglio") Control Room VU orange & silver-white rim lights
     const ambient = new THREE.AmbientLight(0x2d3139, 1.9);
     scene.add(ambient);
 
-    const grazingKeyLight = new THREE.DirectionalLight(0xfff1c2, 6.8);
+    const grazingKeyLight = new THREE.DirectionalLight(0xff7733, 6.8);
     grazingKeyLight.position.set(5.4, 3.2, 1.8);
     scene.add(grazingKeyLight);
 
-    const grazingWhiteRim = new THREE.DirectionalLight(0xf8fafc, 5.2);
+    const grazingWhiteRim = new THREE.DirectionalLight(0xededeb, 5.6);
     grazingWhiteRim.position.set(-5.4, 2.6, 1.5);
     scene.add(grazingWhiteRim);
 
-    const goldSweepLight = new THREE.PointLight(0xffd24d, 32, 18);
-    goldSweepLight.position.set(-4.2, 1.8, 1.6);
-    scene.add(goldSweepLight);
+    const vuSweepLight = new THREE.PointLight(0xff4d00, 34, 18);
+    vuSweepLight.position.set(-4.2, 1.8, 1.6);
+    scene.add(vuSweepLight);
 
-    const goldSideRimLight = new THREE.PointLight(0xfff3cc, 28, 16);
-    goldSideRimLight.position.set(4.4, -1.8, 1.5);
-    scene.add(goldSideRimLight);
+    const recSideRimLight = new THREE.PointLight(0xe52521, 26, 16);
+    recSideRimLight.position.set(4.4, -1.8, 1.5);
+    scene.add(recSideRimLight);
 
-    // True glossy BLACK metal (cool obsidian-black body, high-contrast silver/gold edge sheen)
+    // True glossy BLACK metal (cool obsidian-black body, high-contrast silver/orange edge sheen)
     const reflectiveBlackMetal = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color(0x16181e),
+      color: new THREE.Color(0x111216),
       metalness: 0.92,
       roughness: 0.16,
       clearcoat: 1.0,
@@ -226,11 +226,11 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       reflectivity: 1.0,
     });
 
-    // Internal yellow neon material (recessed behind/inside the extrusion, never on the front face)
+    // Internal Control Room VU-orange neon material (recessed along straight side walls only)
     const innerYellowNeon = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(0xffe066),
-      emissive: new THREE.Color(0xffc400),
-      emissiveIntensity: 3.4,
+      color: new THREE.Color(0xff6a26),
+      emissive: new THREE.Color(0xff4d00),
+      emissiveIntensity: 3.6,
       roughness: 0.2,
       metalness: 0.05,
     });
@@ -238,16 +238,16 @@ export const Logo3D: React.FC<Logo3DProps> = ({
     const rootGroup = new THREE.Group();
     scene.add(rootGroup);
 
-    // Natural warm yellow lights emanating from inside/behind the letters onto the metal bevels
-    const innerGlowTop = new THREE.PointLight(0xffcf33, 18, 6, 2);
+    // Natural Control Room VU-orange lights emanating from inside/behind the letters onto the metal bevels
+    const innerGlowTop = new THREE.PointLight(0xff4d00, 18, 6, 2);
     innerGlowTop.position.set(0.0, 0.25, -0.18);
     rootGroup.add(innerGlowTop);
 
-    const innerGlowBottom = new THREE.PointLight(0xffcf33, 14, 5, 2);
+    const innerGlowBottom = new THREE.PointLight(0xe52521, 14, 5, 2);
     innerGlowBottom.position.set(0.1, -0.82, -0.18);
     rootGroup.add(innerGlowBottom);
 
-    const innerSpillFront = new THREE.PointLight(0xffe066, 8, 5, 2);
+    const innerSpillFront = new THREE.PointLight(0xededeb, 7, 5, 2);
     innerSpillFront.position.set(0, -0.1, 0.45);
     rootGroup.add(innerSpillFront);
 
@@ -449,13 +449,13 @@ export const Logo3D: React.FC<Logo3DProps> = ({
       }
 
       // Keep lights at steep grazing angles ("di taglio") across bevels and edges
-      goldSweepLight.position.x = -4.2 + Math.sin(t * 0.85) * 0.8 + pointerOffsetRef.current.x * 1.1;
-      goldSweepLight.position.y = Math.cos(t * 0.7) * 2.2 - pointerOffsetRef.current.y * 1.0;
-      goldSweepLight.position.z = 1.5;
+      vuSweepLight.position.x = -4.2 + Math.sin(t * 0.85) * 0.8 + pointerOffsetRef.current.x * 1.1;
+      vuSweepLight.position.y = Math.cos(t * 0.7) * 2.2 - pointerOffsetRef.current.y * 1.0;
+      vuSweepLight.position.z = 1.5;
 
-      goldSideRimLight.position.x = 4.4 + Math.cos(t * 0.65) * 0.7 - pointerOffsetRef.current.x * 0.9;
-      goldSideRimLight.position.y = -1.5 + Math.sin(t * 0.75) * 1.4;
-      goldSideRimLight.position.z = 1.4;
+      recSideRimLight.position.x = 4.4 + Math.cos(t * 0.65) * 0.7 - pointerOffsetRef.current.x * 0.9;
+      recSideRimLight.position.y = -1.5 + Math.sin(t * 0.75) * 1.4;
+      recSideRimLight.position.z = 1.4;
 
       renderer.render(scene, camera);
     };

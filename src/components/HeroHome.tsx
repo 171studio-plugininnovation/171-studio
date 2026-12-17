@@ -464,10 +464,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               />
             )}
 
-            {/* Giant GPU-accelerated 33 RPM vinyl strictly in z-0 background, centered on 171 STUDIO */}
+            {/* Realistic 33 RPM Control Room vinyl strictly in z-0 background, centered on 171 STUDIO */}
             <div
               className={`absolute inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-700 ${
-                isSpotifyPlaying ? 'opacity-55' : 'opacity-25'
+                isSpotifyPlaying ? 'opacity-80' : 'opacity-50'
               }`}
               aria-hidden="true"
             >
@@ -475,24 +475,67 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 className="absolute -translate-x-1/2 -translate-y-1/2"
                 style={{
                   left: vinylCenter ? `${vinylCenter.x}px` : '50%',
-                  top: vinylCenter ? `${vinylCenter.y}px` : '40%',
+                  top: vinylCenter ? `${vinylCenter.y}px` : '42%',
                 }}
               >
                 <div
-                  className="relative w-[170vmax] h-[170vmax] rounded-full will-change-transform animate-spin"
+                  className="relative w-[175vmax] h-[175vmax] rounded-full will-change-transform animate-spin border border-white/[0.08] shadow-[inset_0_0_120px_rgba(0,0,0,0.95)]"
                   style={{
-                    animationDuration: '24s',
+                    animationDuration: '18s',
                     animationTimingFunction: 'linear',
                     animationPlayState: isSpotifyPlaying ? 'running' : 'paused',
+                    backgroundColor: '#09090B',
                     backgroundImage: `
-                      conic-gradient(from 25deg, transparent 0deg, rgba(255,77,0,0.12) 38deg, rgba(237,237,235,0.04) 55deg, transparent 92deg, transparent 180deg, rgba(229,37,33,0.09) 218deg, rgba(237,237,235,0.03) 235deg, transparent 272deg),
-                      repeating-radial-gradient(circle at center, rgba(237,237,235,0.035) 0px, rgba(237,237,235,0.035) 1px, rgba(10,10,10,0.95) 1px, rgba(10,10,10,0.95) 4px)
+                      conic-gradient(
+                        from 32deg,
+                        transparent 0deg,
+                        rgba(237,237,235,0.13) 14deg,
+                        rgba(255,77,0,0.22) 30deg,
+                        rgba(237,237,235,0.06) 48deg,
+                        transparent 74deg,
+                        transparent 180deg,
+                        rgba(229,37,33,0.18) 202deg,
+                        rgba(237,237,235,0.11) 220deg,
+                        rgba(255,77,0,0.08) 238deg,
+                        transparent 265deg
+                      ),
+                      radial-gradient(circle at center,
+                        rgba(20,20,20,0) 0%,
+                        rgba(20,20,20,0) 14.5%,
+                        rgba(255,77,0,0.14) 14.7%,
+                        rgba(10,10,11,0.95) 15.1%,
+                        rgba(10,10,11,0.92) 23.8%,
+                        rgba(237,237,235,0.09) 24.0%,
+                        rgba(10,10,11,0.92) 24.3%,
+                        rgba(10,10,11,0.92) 32.8%,
+                        rgba(255,77,0,0.08) 33.0%,
+                        rgba(10,10,11,0.92) 33.3%,
+                        rgba(10,10,11,0.92) 41.8%,
+                        rgba(237,237,235,0.08) 42.0%,
+                        rgba(10,10,11,0.92) 42.3%,
+                        rgba(10,10,11,0.98) 50%
+                      ),
+                      repeating-radial-gradient(
+                        circle at center,
+                        rgba(237,237,235,0.055) 0px,
+                        rgba(237,237,235,0.055) 1px,
+                        rgba(10,10,11,0.96) 1px,
+                        rgba(10,10,11,0.96) 3.5px
+                      )
                     `,
                   }}
                 >
-                  <div className="absolute inset-[18%] rounded-full border border-white/[0.05]" />
-                  <div className="absolute inset-[30%] rounded-full border border-[#FF4D00]/15" />
-                  <div className="absolute inset-[40%] rounded-full border border-[#E52521]/20" />
+                  {/* Realistic track breaks (matte bands) & run-out groove */}
+                  <div className="absolute inset-[14%] rounded-full border border-[#FF4D00]/25" />
+                  <div className="absolute inset-[22%] rounded-full border border-white/[0.08]" />
+                  <div className="absolute inset-[31%] rounded-full border border-white/[0.07]" />
+                  <div className="absolute inset-[39%] rounded-full border border-[#E52521]/25" />
+                  {/* Center Vinyl Label in Control Room palette */}
+                  <div className="absolute inset-[43.5%] rounded-full bg-[#141414] border border-white/[0.14] flex items-center justify-center shadow-[inset_0_0_24px_rgba(0,0,0,0.85)]">
+                    <div className="w-[74%] h-[74%] rounded-full border border-[#FF4D00]/35 flex items-center justify-center">
+                      <div className="w-3 h-3 rounded-full bg-[#0A0A0A] border border-white/25" />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
