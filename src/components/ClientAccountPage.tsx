@@ -1624,14 +1624,14 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  <span className="px-2.5 py-0.5 rounded-full bg-[#1A1A1A] text-[#FF4D00] border border-[#FF4D00]/50 text-[10px] font-mono font-bold uppercase">
  Pass Non Ancora Sbloccato
  </span>
- <span className="text-[11px] font-mono text-[#888885]">
+ <span className="text-[11px] font-mono text-[#0A0A0A] font-semibold">
  Soglia per Lifetime Pass: <strong>20$ / 20€</strong>
  </span>
  </div>
- <h4 className="text-base sm:text-lg font-display font-bold text-[#EDEDEB]">
+ <h4 className="text-base sm:text-lg font-display font-bold text-[#0A0A0A]">
  Grazie per il supporto, le donazioni sono cumulabili: quando arriverai a 20 dollari sbloccherai tutti i plugin
  </h4>
- <p className="text-xs text-[#B5B5B0] font-sans leading-relaxed">
+ <p className="text-xs text-[#0A0A0A] font-sans font-medium leading-relaxed">
  La suite è attualmente in <strong>Early Access gratuito</strong> per permettere lo sviluppo di plugin sempre più precisi e potenti. Con una o più donazioni cumulabili fino a raggiungere 20$ (o 20€) ti garantisci l'<strong>Accesso a Vita</strong> e copie gratuite di tutti i futuri plugin commerciali sviluppati da 171PluginInnovation!
  </p>
  </div>
