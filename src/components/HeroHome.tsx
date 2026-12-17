@@ -151,6 +151,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
   const nextSlide = () => setActiveSlide((i) => (i + 1) % STUDIO_PHOTOS.length);
   const prevSlide = () => setActiveSlide((i) => (i - 1 + STUDIO_PHOTOS.length) % STUDIO_PHOTOS.length);
 
+  const handleSpotlightPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   const cleanSpotifyId = (raw?: string) => {
     if (!raw) return '2nLiKk1RIeFhbMabi9iQ34';
     const trimmed = raw.trim();
@@ -327,7 +333,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* 01 · IL NOSTRO STUDIO (UNIQUE SWIPEABLE PHOTO CAROUSEL — ZERO DUPLICATES) */}
-            <section className="space-y-5" aria-label="Il Nostro Studio">
+            <section className="space-y-5 studio-scroll-reveal" aria-label="Il Nostro Studio">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
                 <div>
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block mb-1">
@@ -415,7 +421,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </section>
 
             {/* 02 · I NOSTRI LAVORI (SPOTIFY & YOUTUBE) */}
-            <section className="space-y-6" aria-label="I Nostri Lavori su YouTube e Spotify">
+            <section className="space-y-6 studio-scroll-reveal" aria-label="I Nostri Lavori su YouTube e Spotify">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-4">
                 <div>
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block mb-1">
@@ -484,7 +490,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
               <div className={`grid gap-6 ${activePlayerTab === 'both' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'}`}>
                 {(activePlayerTab === 'both' || activePlayerTab === 'spotify') && (
-                  <div className="rounded-2xl bg-[#111113] border border-white/10 p-5 space-y-4">
+                  <div
+                    onPointerMove={handleSpotlightPointerMove}
+                    className="rounded-2xl bg-[#111113] border border-white/10 p-5 space-y-4 studio-spotlight-card"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <Disc className="w-5 h-5 text-emerald-400" />
@@ -517,7 +526,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 )}
 
                 {(activePlayerTab === 'both' || activePlayerTab === 'youtube') && (
-                  <div className="rounded-2xl bg-[#111113] border border-white/10 p-5 space-y-4">
+                  <div
+                    onPointerMove={handleSpotlightPointerMove}
+                    className="rounded-2xl bg-[#111113] border border-white/10 p-5 space-y-4 studio-spotlight-card"
+                  >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
                         <Youtube className="w-5 h-5 text-red-500" />
@@ -555,10 +567,15 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </section>
 
             {/* 03 · MIX PRIMA & DOPO (3 EXAMPLES: PRIMA / DOPO) */}
-            <MixBeforeAfterSection />
+            <div className="studio-scroll-reveal">
+              <MixBeforeAfterSection />
+            </div>
 
             {/* 04 · CONVERSION CTA WITH SPINNING LOGO TO BOOKING */}
-            <section className="rounded-2xl bg-[#111113] border border-amber-500/30 p-8 sm:p-12 text-center space-y-6">
+            <section
+              onPointerMove={handleSpotlightPointerMove}
+              className="rounded-2xl bg-[#111113] border border-amber-500/30 p-8 sm:p-12 text-center space-y-6 studio-scroll-reveal studio-spotlight-card"
+            >
               <span className="text-xs font-mono uppercase tracking-[0.25em] text-amber-400 block">
                 171 STUDIO • MESSINA &amp; ONLINE
               </span>
@@ -583,7 +600,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </section>
 
             {/* 05 · QUICK ACCESS TO DEDICATED SECTIONS */}
-            <section className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <section className="grid grid-cols-1 sm:grid-cols-4 gap-3 studio-scroll-reveal">
               {[
                 { id: 'the-god-cypher' as PageId, title: 'The God Cypher', subtitle: 'Album 14 tracce', icon: Disc },
                 { id: 'strumenti-online' as PageId, title: 'Strumenti Online', subtitle: 'Key & BPM Finder', icon: Sliders },
@@ -596,7 +613,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigate(item.id)}
-                    className="group flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-white/10 hover:border-amber-400/40 transition-colors cursor-pointer text-left"
+                    onPointerMove={handleSpotlightPointerMove}
+                    className="group flex items-center justify-between p-4 rounded-xl bg-[#111113] border border-white/10 hover:border-amber-400/40 transition-colors cursor-pointer text-left studio-spotlight-card"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Icon className="w-4 h-4 text-neutral-400 group-hover:text-amber-400 shrink-0" />

@@ -937,7 +937,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
         )}
 
         {/* Plugin Suite Catalog with Free .ZIP Download */}
-        <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-950/85 border border-amber-500/30 backdrop-blur-xl shadow-2xl relative">
+        <div className="studio-scroll-reveal p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-950/85 border border-amber-500/25 hover:border-amber-500/40 transition-[border-color] duration-300 backdrop-blur-xl shadow-2xl relative">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-6 border-b border-neutral-800">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
@@ -1124,7 +1124,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                       return (
                         <div
                           key={p.id}
-                          className={`p-4 sm:p-5 rounded-2xl bg-black/75 border transition-all space-y-3.5 flex flex-col justify-between ${
+                          className={`p-4 sm:p-5 rounded-2xl bg-black/75 border transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5 space-y-3.5 flex flex-col justify-between ${
                             announcementPluginId === p.id
                               ? 'border-amber-500/80 shadow-[0_0_25px_rgba(245,158,11,0.25)] ring-1 ring-amber-500/50'
                               : 'border-neutral-800 hover:border-amber-500/40 hover:bg-neutral-950/80'
@@ -1383,7 +1383,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+            <div className="studio-scroll-reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredPlugins.map((plugin) => {
                 const countdown = null;
                 const isLocked = false;
@@ -1398,18 +1398,22 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                   : null;
 
                 return (
-                  <RackPluginCard
+                  <div
                     key={plugin.id}
-                    plugin={plugin}
-                    countdown={countdown}
-                    isLocked={isLocked}
-                    isFavorite={isPluginFavorite(plugin.id)}
-                    onToggleFavorite={toggleFavoritePlugin}
-                    onSelectPlugin={handleSelectPlugin}
-                    onOpenPreviewModal={(url) => setPreviewModalImage(url)}
-                    reviewCount={reviewCount}
-                    averageRating={averageRating}
-                  />
+                    className="studio-scroll-reveal transition-transform duration-300 hover:-translate-y-1 rounded-3xl"
+                  >
+                    <RackPluginCard
+                      plugin={plugin}
+                      countdown={countdown}
+                      isLocked={isLocked}
+                      isFavorite={isPluginFavorite(plugin.id)}
+                      onToggleFavorite={toggleFavoritePlugin}
+                      onSelectPlugin={handleSelectPlugin}
+                      onOpenPreviewModal={(url) => setPreviewModalImage(url)}
+                      reviewCount={reviewCount}
+                      averageRating={averageRating}
+                    />
+                  </div>
                 );
               })}
             </div>
@@ -1417,7 +1421,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
         </div>
 
         {/* Early Access / Support Card - Optimized for Desktop Full Screen and Mobile */}
-        <div className="rounded-3xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-amber-950/40 border-2 border-amber-500/40 backdrop-blur-xl shadow-2xl p-6 sm:p-8 lg:p-10">
+        <div className="studio-scroll-reveal rounded-3xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-amber-950/40 border-2 border-amber-500/40 hover:border-amber-500/60 transition-[border-color] duration-300 backdrop-blur-xl shadow-2xl p-6 sm:p-8 lg:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             
             {/* Left Column: Context, Benefits & Value Proposition */}

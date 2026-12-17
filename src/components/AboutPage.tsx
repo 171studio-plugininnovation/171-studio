@@ -21,7 +21,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
     : DEFAULT_PAGE_VALUES;
 
   return (
-    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-28 pb-16 px-4 sm:px-8 max-w-6xl mx-auto">
+    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
       
       {/* Top Header / Breadcrumbs */}
       <div className="flex items-center justify-between gap-4 mb-8">
@@ -60,7 +60,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Studio Philosophy Block: "No-Glass / Big Room" Open Acoustic Concept */}
-        <div className="p-8 sm:p-10 rounded-xl bg-[#111113] border border-white/10 relative space-y-6">
+        <div className="studio-scroll-reveal p-6 sm:p-8 lg:p-10 rounded-2xl bg-[#111113]/90 backdrop-blur-md border border-white/10 hover:border-amber-500/25 transition-[border-color] duration-300 relative space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-center text-amber-400">
@@ -91,8 +91,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* 3 Hotspots of 171 Studio */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs font-mono">
-            <div className="p-4 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-1.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 pt-2 text-xs font-mono">
+            <div className="p-4 rounded-xl bg-[#0A0A0B]/90 border border-white/10 hover:border-amber-500/30 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 space-y-1.5">
               <span className="text-amber-400 font-bold flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>Sweet-Spot Vocale</span>
@@ -101,7 +101,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 Asse acustico calibrato con riflessioni primarie azzerate: cattura il segnale puro della capsula RØDE, Warm Audio, Lewitt o Shure.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#0A0A0B]/90 border border-white/10 hover:border-emerald-500/30 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 space-y-1.5">
               <span className="text-emerald-400 font-bold flex items-center gap-1.5">
                 <Radio className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Doppio Ascolto di Regia</span>
@@ -110,7 +110,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 Monitor nearfield Kali Audio LP-6 2nd Wave con guida d'onda 3D affiancati ai leggendari cubi Auratone C5A (o 5C Super Sound Cube) pilotati dal controller passivo Palmer Monicon.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-1.5">
+            <div className="p-4 rounded-xl bg-[#0A0A0B]/90 border border-white/10 hover:border-blue-500/30 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 space-y-1.5">
               <span className="text-blue-400 font-bold flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-blue-400 shrink-0" />
                 <span>Catena Ibrida 192 kHz</span>
@@ -123,7 +123,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Real Audio Signal Chain Flowchart */}
-        <div className="p-6 sm:p-8 rounded-xl bg-[#111113] border border-white/10 space-y-4">
+        <div className="studio-scroll-reveal p-5 sm:p-8 rounded-2xl bg-[#111113]/90 backdrop-blur-md border border-white/10 hover:border-amber-500/25 transition-[border-color] duration-300 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
             <span className="text-xs font-mono uppercase tracking-widest text-neutral-300 font-bold flex items-center gap-1.5">
               <Activity className="w-4 h-4 text-amber-400" />
@@ -169,10 +169,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Embedding The 171 Gear Locker Section */}
-        <GearLockerSection onNavigate={onNavigate} />
+        <div className="studio-scroll-reveal">
+          <GearLockerSection onNavigate={onNavigate} />
+        </div>
 
         {/* 4 Core Values Grid */}
-        <div>
+        <div className="studio-scroll-reveal">
           <div className="text-center mb-6">
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-neutral-400">
               I NOSTRI PILASTRI
@@ -188,7 +190,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
               return (
                 <div
                   key={val.id || idx}
-                  className="p-6 sm:p-8 rounded-xl bg-[#111113] border border-white/10 hover:border-amber-400/40 transition-colors duration-200 group"
+                  className="p-6 sm:p-8 rounded-2xl bg-[#111113]/90 backdrop-blur-md border border-white/10 hover:border-amber-400/40 transition-[border-color,transform] duration-300 hover:-translate-y-1 group"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div className="w-11 h-11 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-center text-amber-400 group-hover:border-amber-400/50 transition-colors">
@@ -213,7 +215,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Action Footnote CTA */}
-        <div className="p-6 rounded-xl bg-[#111113] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="studio-scroll-reveal p-6 sm:p-7 rounded-2xl bg-[#111113]/90 backdrop-blur-md border border-white/10 hover:border-amber-500/30 transition-[border-color] duration-300 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <span className="text-xs font-mono text-amber-400 uppercase tracking-wider block">
               {siteContent.aboutCtaTitle || 'VUOI REGISTRARE O PARLARE DEL TUO PROGETTO?'}
@@ -244,7 +246,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
 
         {/* Real Studio Photo Gallery */}
-        <section className="space-y-4 pt-2" aria-label="Galleria Fotografica 171 Studio Messina">
+        <section className="studio-scroll-reveal space-y-4 pt-2" aria-label="Galleria Fotografica 171 Studio Messina">
           <div>
             <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 font-bold">
               GALLERIA REALE • MESSINA
@@ -265,7 +267,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             ].map((item) => (
               <figure
                 key={item.src}
-                className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 bg-[#111113]"
+                className="group relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10 hover:border-amber-500/40 transition-[border-color] duration-300 bg-[#111113]"
               >
                 <img
                   src={getAssetUrl(item.src)}

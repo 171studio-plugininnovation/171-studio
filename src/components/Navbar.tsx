@@ -21,6 +21,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const { currentUser, isMaster, logout, openAuthModal, siteContent, visitorCount, liveOnlineCount } = useStudio();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [isIslandOpen, setIsIslandOpen] = useState(false);
   const islandTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const islandContainerRef = useRef<HTMLDivElement | null>(null);
@@ -83,6 +84,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (islandContainerRef.current && !islandContainerRef.current.contains(e.target as Node)) {
         setIsIslandOpen(false);
@@ -118,7 +128,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="fixed top-0 left-0 right-0 z-50">
       {/* Main Single-Row Architectural Header */}
       <nav 
-        className="relative bg-[#0A0A0B]/92 border-b border-white/10 backdrop-blur-md px-4 sm:px-8 py-2.5 transition-all duration-200"
+        className={`relative px-4 sm:px-8 py-2.5 transition-[background-color,border-color,box-shadow] duration-300 ${
+          isScrolled
+            ? 'bg-[#0A0A0B]/95 border-b border-amber-500/20 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.65)]'
+            : 'bg-[#0A0A0B]/85 border-b border-white/10 backdrop-blur-md shadow-none'
+        }`}
         aria-label="Navigazione principale"
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -130,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg p-0.5 cursor-pointer"
             aria-label="Torna alla Home di 171 Studio"
           >
-            <div className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg bg-[#111113] border border-white/10 group-hover:border-amber-500/50 p-1 flex items-center justify-center transition-colors overflow-hidden shrink-0">
+            <div className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg bg-[#111113] border border-white/10 group-hover:border-amber-500/50 group-hover:scale-105 p-1 flex items-center justify-center transition-[border-color,transform] duration-200 overflow-hidden shrink-0">
               <img
                 src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
                 alt="171 Logo"
@@ -166,9 +180,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsPluginsMegaMenuOpen(false);
                     }
                   }}
-                  className={`relative px-3 py-1.5 rounded-lg text-xs font-heading font-semibold tracking-wide transition-colors duration-150 cursor-pointer flex items-center gap-1.5 ${
+                  className={`relative px-3 py-1.5 rounded-lg text-xs font-heading font-semibold tracking-wide transition-[color,background-color,transform] duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer flex items-center gap-1.5 ${
                     isActive
-                      ? 'text-white bg-white/[0.06]'
+                      ? 'text-white bg-white/[0.08]'
                       : 'text-neutral-400 hover:text-white hover:bg-white/[0.04]'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
@@ -187,7 +201,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   )}
                   {isActive && (
                     <span
-                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-amber-400 rounded-full"
+                      className="absolute bottom-0 left-3 right-3 h-[2px] bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 rounded-full shadow-[0_0_8px_rgba(251,191,36,0.65)]"
                       aria-hidden="true"
                     />
                   )}
@@ -203,7 +217,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={onOpenMasterDashboard}
-                className="px-2.5 py-1.5 rounded-lg bg-[#111113] hover:bg-amber-500/15 border border-amber-500/40 hover:border-amber-400 text-amber-400 font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-[#111113] hover:bg-amber-500/15 border border-amber-500/40 hover:border-amber-400 text-amber-400 font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
                 title="Pannello di Amministrazione Master"
               >
                 <Shield className="w-3 h-3 text-amber-400" />
@@ -216,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handleNavClick('il-mio-account')}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer ${
                     currentPage === 'il-mio-account'
                       ? 'bg-amber-500 text-[#0A0A0B] border-amber-400 font-bold'
                       : 'bg-[#111113] hover:bg-white/[0.06] text-neutral-200 border-white/10'
@@ -228,7 +242,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/[0.04] border border-transparent hover:border-white/10 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-white/[0.04] border border-transparent hover:border-white/10 transition-[color,background-color,border-color,transform] duration-200 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
                   title="Disconnetti"
                   aria-label="Disconnetti"
                 >
@@ -239,7 +253,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => openAuthModal('Accedi per gestire prenotazioni, scaricare i plugin e usare il Key & BPM Finder')}
-                className="px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-white/[0.06] border border-white/10 text-neutral-200 hover:text-white text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#111113] hover:bg-white/[0.06] border border-white/10 hover:border-white/20 text-neutral-200 hover:text-white text-xs font-mono flex items-center gap-1.5 transition-[color,background-color,border-color,transform] duration-200 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5 text-amber-400" />
                 <span>Accedi</span>
@@ -253,7 +267,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleNavClick('prenota-sessione')}
-              className="whitespace-nowrap px-4 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-amber-400 text-[#0A0A0B] font-heading font-bold text-xs tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
+              className="whitespace-nowrap px-4 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-amber-400 text-[#0A0A0B] font-heading font-bold text-xs tracking-wide transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.98] hover:shadow-[0_4px_16px_rgba(245,158,11,0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
             >
               Prenota Ora
             </button>

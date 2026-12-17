@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { PageId } from './types';
 import { isValidPageId } from './utils/navigation';
@@ -48,8 +49,41 @@ function MainApp() {
   const [hasEnteredSite, setHasEnteredSite] = useState(false);
   const [selectedPluginId, setSelectedPluginId] = useState<string | null>(null);
   const [isMasterDashboardOpen, setIsMasterDashboardOpen] = useState(false);
+  const scrollProgressRef = useRef<HTMLDivElement | null>(null);
   const { isMaster } = useStudio();
   const showShellChrome = currentPage !== 'home' || hasEnteredSite;
+
+  // Lightweight scroll progress fallback only when CSS animation-timeline: scroll() is unsupported
+  useEffect(() => {
+    if (!showShellChrome) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline', 'scroll()')) return;
+
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const el = scrollProgressRef.current;
+      if (!el) return;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      el.style.setProperty('--scroll-progress', String(progress));
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [showShellChrome]);
 
   // Dynamic SEO document.title per active view
   useEffect(() => {
@@ -116,16 +150,32 @@ function MainApp() {
   }, [isMaster]);
 
   const navigateTo = (page: PageId, pluginId?: string | null) => {
-    setIsMasterDashboardOpen(false);
-    setCurrentPage(page);
-    if (page === 'plugin-innovation' && pluginId) {
-      setSelectedPluginId(pluginId);
-      window.location.hash = `plugin/${pluginId}`;
+    const applyRouteUpdate = () => {
+      setIsMasterDashboardOpen(false);
+      setCurrentPage(page);
+      if (page === 'plugin-innovation' && pluginId) {
+        setSelectedPluginId(pluginId);
+        window.location.hash = `plugin/${pluginId}`;
+      } else {
+        setSelectedPluginId(null);
+        window.location.hash = page === 'home' ? '' : page;
+      }
+    };
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+
+    if (!prefersReducedMotion && typeof docWithVT.startViewTransition === 'function') {
+      docWithVT.startViewTransition(() => {
+        flushSync(applyRouteUpdate);
+      });
     } else {
-      setSelectedPluginId(null);
-      window.location.hash = page === 'home' ? '' : page;
+      applyRouteUpdate();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   const openMasterDashboard = () => {
@@ -190,6 +240,11 @@ function MainApp() {
     <div className="relative min-h-screen flex flex-col bg-neutral-950 text-white selection:bg-amber-400 selection:text-black">
       {/* Persistent Background Layer using user's image */}
       <BackgroundLayer currentPage={currentPage} />
+
+      {/* 2026 CSS Scroll Progress Bar */}
+      {showShellChrome && (
+        <div ref={scrollProgressRef} className="studio-scroll-progress" aria-hidden="true" />
+      )}
 
       {/* Main Top Header & Navigation (hidden on initial landing gate) */}
       {showShellChrome && (
