@@ -35,6 +35,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     loginWithGoogle,
     createBooking,
     bookings,
+    bookedSlots,
     siteContent,
     lastSentEmail,
     isGmailConnected,
@@ -238,12 +239,20 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     const allDayBlock = blockedCommitments.find(b => b.date === dataPreferita && b.allDay);
     if (allDayBlock) return true;
 
-    // Check conflict with other bookings on this date
-    const dateBookings = bookings.filter(b => b.date === dataPreferita && b.status !== 'annullata');
-    const hasBookingConflict = dateBookings.some(b => {
-      const { start: bStart, end: bEnd } = getBookingInterval(b);
-      return isRangeOverlapping(oraPreferita, calculatedEndTime, bStart, bEnd);
-    });
+    // Check conflict with other bookings / public booked_slots on this date
+    const slotIds = new Set(bookedSlots.map(s => s.id));
+    const mergedDateSlots = [
+      ...bookedSlots.filter(s => s.date === dataPreferita && s.status !== 'annullata'),
+      ...bookings
+        .filter(b => !slotIds.has(b.id) && b.date === dataPreferita && b.status !== 'annullata')
+        .map(b => {
+          const { start, end } = getBookingInterval(b);
+          return { id: b.id, date: b.date, startTime: start, endTime: end, status: b.status };
+        }),
+    ];
+    const hasBookingConflict = mergedDateSlots.some(slot =>
+      isRangeOverlapping(oraPreferita, calculatedEndTime, slot.startTime, slot.endTime)
+    );
     if (hasBookingConflict) return true;
 
     // Check conflict with specific Master slot blocks
@@ -256,7 +265,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
     });
 
     return hasBlockConflict;
-  }, [bookings, siteContent.calendarSettings?.blockedCommitments, dataPreferita, oraPreferita, calculatedEndTime]);
+  }, [bookedSlots, bookings, siteContent.calendarSettings?.blockedCommitments, dataPreferita, oraPreferita, calculatedEndTime]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

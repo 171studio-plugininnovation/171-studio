@@ -57,57 +57,57 @@ export const PlaceholderPage: React.FC<PlaceholderPageProps> = ({ pageId, onNavi
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900/80 border border-neutral-800 text-neutral-300 hover:text-white hover:border-amber-500/40 text-xs font-mono uppercase tracking-wider transition-all duration-200 backdrop-blur-md group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-[#EDEDEB] hover:text-white hover:border-[#FF4D00]/50 text-xs font-mono uppercase tracking-wider transition-all duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00]"
           aria-label="Ritorna alla Frontpage"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
           <span>Torna alla Frontpage</span>
         </button>
 
-        <span className="text-xs font-mono text-neutral-400">
-          <span className="text-amber-400">171 STUDIO</span> / {page.title}
+        <span className="text-xs font-mono text-[#888885]">
+          <span className="text-[#FF4D00]">171 STUDIO</span> / {page.title}
         </span>
       </div>
 
-      {/* Main Glass Card container */}
-      <div className="relative flex flex-col items-center text-center p-8 sm:p-14 rounded-3xl bg-neutral-950/80 border border-amber-500/30 backdrop-blur-2xl shadow-2xl shadow-black/80 my-auto">
+      {/* Main Control Room Card container */}
+      <div className="relative flex flex-col items-center text-center p-8 sm:p-14 rounded-sm bg-[#0A0A0A] border border-white/[0.12] shadow-2xl shadow-black/80 my-auto">
         
-        {/* Subtle decorative glowing corner dots */}
-        <div className="absolute top-4 left-4 w-2 h-2 rounded-full bg-amber-400/40" />
-        <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-amber-400/40" />
-        <div className="absolute bottom-4 left-4 w-2 h-2 rounded-full bg-amber-400/40" />
-        <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full bg-amber-400/40" />
+        {/* Subtle decorative corner dots */}
+        <div className="absolute top-4 left-4 w-2 h-2 rounded-full bg-[#FF4D00]/45" />
+        <div className="absolute top-4 right-4 w-2 h-2 rounded-full bg-[#FF4D00]/45" />
+        <div className="absolute bottom-4 left-4 w-2 h-2 rounded-full bg-[#FF4D00]/45" />
+        <div className="absolute bottom-4 right-4 w-2 h-2 rounded-full bg-[#FF4D00]/45" />
 
         {/* Studio Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-mono tracking-widest uppercase mb-6">
-          <Sparkles className="w-3 h-3 text-amber-400" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-[#FF4D00]/10 border border-[#FF4D00]/30 text-[#FF4D00] text-xs font-mono tracking-widest uppercase mb-6">
+          <Sparkles className="w-3 h-3 text-[#FF4D00]" />
           <span>{details.category}</span>
         </div>
 
         {/* Page Title */}
-        <h1 className="font-heading font-black text-4xl sm:text-6xl md:text-7xl text-white tracking-tight mb-4">
+        <h1 className="font-heading font-black text-4xl sm:text-6xl md:text-7xl text-[#EDEDEB] tracking-tight mb-4">
           {page.title}
         </h1>
 
-        <p className="text-lg sm:text-xl text-amber-400/90 font-medium max-w-xl mb-6">
+        <p className="text-lg sm:text-xl text-[#FF4D00] font-medium max-w-xl mb-6">
           {page.subtitle}
         </p>
 
-        <p className="text-neutral-300 text-sm sm:text-base font-light max-w-lg mb-10 leading-relaxed">
+        <p className="text-[#888885] text-sm sm:text-base font-light max-w-lg mb-10 leading-relaxed">
           {page.description}
         </p>
 
         {/* Clean Modern Status indicator box */}
-        <div className="w-full max-w-md p-6 rounded-2xl bg-neutral-900/60 border border-neutral-800/80 backdrop-blur-sm mb-8 flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+        <div className="w-full max-w-md p-6 rounded-sm bg-[#141414] border border-white/[0.12] mb-8 flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00]">
             <Wrench className="w-5 h-5 animate-spin" style={{ animationDuration: '6s' }} />
           </div>
 
-          <div className="text-xs font-mono font-bold tracking-widest uppercase text-amber-400">
+          <div className="text-xs font-mono font-bold tracking-widest uppercase text-[#FF4D00]">
             {details.status}
           </div>
 
-          <p className="text-xs text-neutral-400 font-mono">
+          <p className="text-xs text-[#888885] font-mono">
             Questa sezione verrà configurata prossimamente. Puoi contattare direttamente lo studio per informazioni e prenotazioni anticipate.
           </p>
         </div>
@@ -116,7 +116,7 @@ export const PlaceholderPage: React.FC<PlaceholderPageProps> = ({ pageId, onNavi
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a
             href="mailto:171studiomessina@gmail.com"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-amber-500/20 hover:scale-105"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#FF4D00] hover:bg-[#FF6A2B] text-[#0A0A0A] font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-[#FF4D00]/20"
           >
             <Mail className="w-4 h-4" />
             <span>Contatta 171studiomessina@gmail.com</span>
@@ -125,7 +125,7 @@ export const PlaceholderPage: React.FC<PlaceholderPageProps> = ({ pageId, onNavi
           <button
             type="button"
             onClick={() => onNavigate(details.nextPage)}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-200 hover:text-white border border-neutral-700/80 text-xs uppercase tracking-wider font-semibold transition-all duration-300"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-[#141414] hover:bg-[#1C1C1C] text-[#EDEDEB] hover:text-white border border-white/[0.12] text-xs uppercase tracking-wider font-semibold transition-all duration-300"
           >
             <span>Passa a {details.nextLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -135,7 +135,7 @@ export const PlaceholderPage: React.FC<PlaceholderPageProps> = ({ pageId, onNavi
       </div>
 
       {/* Bottom studio footnote */}
-      <div className="flex items-center justify-center gap-4 text-xs font-mono text-neutral-500 mt-8">
+      <div className="flex items-center justify-center gap-4 text-xs font-mono text-[#888885] mt-8">
         <span>171 STUDIO</span>
         <span>•</span>
         <span>MESSINA (ITALY)</span>

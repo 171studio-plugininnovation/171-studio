@@ -26,7 +26,7 @@ import {
   updateProfile,
   User as FirebaseUser,
 } from 'firebase/auth';
-import { doc, setDoc, onSnapshot, deleteDoc, collection, query, orderBy, getDocs, getDoc, increment } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot, deleteDoc, collection, query, where, orderBy, getDocs, getDoc, increment } from 'firebase/firestore';
 import { 
   generateOrderCode, getPayPalPaymentUrl, triggerPluginZipFileDownload,
   dispatchBookingReceivedEmail, dispatchBookingConfirmedEmail, resendEmailViaGmail,
@@ -51,6 +51,14 @@ import {
   PendingVerificationSession,
 } from '../utils/emailVerification';
 import { dispatchAccountVerificationEmail } from '../utils/emailService';
+
+export interface BookedSlot {
+  id: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+}
 
 interface StudioContextType {
   currentUser: UserAccount | null;
@@ -86,6 +94,7 @@ interface StudioContextType {
   deletePlugin: (id: string) => void;
   downloadPlugin: (pluginId: string, platform?: 'win' | 'mac') => boolean;
   bookings: BookingRecord[];
+  bookedSlots: BookedSlot[];
   createBooking: (booking: Omit<BookingRecord, 'id' | 'createdAt' | 'status' | 'userId' | 'userEmail' | 'orderCode' | 'paymentStatus'> & {
     userEmail?: string;
     userName?: string;
@@ -1126,6 +1135,32 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   });
 
+  const [bookedSlots, setBookedSlots] = useState<BookedSlot[]>([]);
+  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(() => auth.currentUser);
+
+  const syncBookedSlot = (booking: BookingRecord) => {
+    if (!booking?.id || !booking?.date) return;
+    const startTime = booking.time || '15:00';
+    const endTime = booking.endTime || calculateEndTime(startTime, booking.hours || 1);
+    setDoc(
+      doc(db, 'booked_slots', booking.id),
+      {
+        id: booking.id,
+        date: booking.date,
+        startTime,
+        endTime,
+        status: booking.status,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true }
+    ).catch(() => {});
+  };
+
+  const deleteBookedSlot = (bookingId: string) => {
+    if (!bookingId) return;
+    deleteDoc(doc(db, 'booked_slots', bookingId)).catch(() => {});
+  };
+
   // Email outbox state - filter any old mock logs
   const [emailLogs, setEmailLogs] = useState<EmailLog[]>(() => {
     try {
@@ -1300,6 +1335,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Listen to Firebase auth state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (fbUser: FirebaseUser | null) => {
+      setFirebaseUser(fbUser);
       if (fbUser) {
         const cleanEmail = (fbUser.email || '').toLowerCase().trim();
         const isMasterUser = isOfficialMasterEmail(cleanEmail);
@@ -1462,8 +1498,9 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     currentUser.role === 'master'
   );
 
-  // Cross-device real-time sync for Bookings, Album Orders, Plugin Donations and Users
+  // Cross-device real-time sync: public booked_slots always; PII collections strictly gated by Firebase Auth
   useEffect(() => {
+    let unsubBookedSlots: (() => void) | undefined;
     let unsubBookings: (() => void) | undefined;
     let unsubAlbumOrders: (() => void) | undefined;
     let unsubDonations: (() => void) | undefined;
@@ -1471,102 +1508,144 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let unsubActivities: (() => void) | undefined;
     let unsubSupportThreads: (() => void) | undefined;
 
+    // Public zero-PII booked slots projection (always subscribed for calendar availability)
     try {
-      unsubBookings = onSnapshot(collection(db, 'bookings'), (snap) => {
-        const remote: BookingRecord[] = snap.docs.map((d) => d.data() as BookingRecord);
-        setBookings((prev) => {
-          const remoteIds = new Set(remote.map((b) => b.id));
-          const localOnly = prev.filter((b) => !remoteIds.has(b.id) && b.id.startsWith('local-'));
-          const combined = [...remote, ...localOnly];
-          return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      unsubBookedSlots = onSnapshot(collection(db, 'booked_slots'), (snap) => {
+        const remote: BookedSlot[] = snap.docs.map((d) => {
+          const data = d.data() as Partial<BookedSlot>;
+          return {
+            id: data.id || d.id,
+            date: data.date || '',
+            startTime: data.startTime || '15:00',
+            endTime: data.endTime || '16:00',
+            status: data.status || 'in_attesa',
+          };
         });
+        setBookedSlots(remote);
       }, () => {});
     } catch {}
 
-    try {
-      unsubAlbumOrders = onSnapshot(collection(db, 'album_orders'), (snap) => {
-        if (!snap.empty) {
-          const remote: AlbumOrderRecord[] = snap.docs.map((d) => d.data() as AlbumOrderRecord);
-          setAlbumOrders((prev) => {
-            const remoteIds = new Set(remote.map((o) => o.id));
-            const localOnly = prev.filter((o) => !remoteIds.has(o.id));
+    const activeFbUser = firebaseUser || auth.currentUser;
+    const authEmail = (activeFbUser?.email || '').trim().toLowerCase();
+    const isMasterSession = Boolean(activeFbUser && isOfficialMasterEmail(authEmail));
+
+    if (!activeFbUser) {
+      setBookings([]);
+      setAlbumOrders([]);
+      setPluginDonations([]);
+      setSupportThreads([]);
+      setActivities([]);
+      return () => {
+        if (unsubBookedSlots) unsubBookedSlots();
+      };
+    }
+
+    const scopedQuery = (colName: string) =>
+      isMasterSession
+        ? collection(db, colName)
+        : query(collection(db, colName), where('userEmail', '==', authEmail));
+
+    if (isMasterSession || authEmail) {
+      try {
+        unsubBookings = onSnapshot(scopedQuery('bookings'), (snap) => {
+          const remote: BookingRecord[] = snap.docs.map((d) => d.data() as BookingRecord);
+          setBookings((prev) => {
+            const remoteIds = new Set(remote.map((b) => b.id));
+            const localOnly = prev.filter((b) => !remoteIds.has(b.id) && b.id.startsWith('local-'));
             const combined = [...remote, ...localOnly];
             return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
           });
-        }
-      }, () => {});
-    } catch {}
+        }, () => {});
+      } catch {}
 
-    try {
-      unsubDonations = onSnapshot(collection(db, 'plugin_donations'), (snap) => {
-        if (!snap.empty) {
-          const remote: PluginDonationRecord[] = snap.docs.map((d) => d.data() as PluginDonationRecord);
-          setPluginDonations((prev) => {
-            const remoteIds = new Set(remote.map((d) => d.id));
-            const localOnly = prev.filter((d) => !remoteIds.has(d.id));
-            const combined = [...remote, ...localOnly];
-            return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-          });
-        }
-      }, () => {});
-    } catch {}
-
-    try {
-      unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
-        if (!snap.empty) {
-          try {
-            const firestoreUsersMap: Record<string, UserAccount> = {};
-            snap.docs.forEach((d) => {
-              if (d.id === 'system_stats' || d.id === 'master-171-studio') {
-                return; // NEVER purge system metadata or master from users collection
-              }
-              const u = d.data() as UserAccount;
-              const email = (u?.email || '').trim().toLowerCase();
-              if (!email || isIgnoredUserEmail(email) || isDisposableOrSpamEmail(email) || !validateEmailQuality(email).isValid) {
-                // Auto-purge invalid / fake / non-existent domain document from Firestore
-                deleteDoc(doc(db, 'users', d.id)).catch(() => {});
-              } else {
-                firestoreUsersMap[email] = u;
-              }
+      try {
+        unsubAlbumOrders = onSnapshot(scopedQuery('album_orders'), (snap) => {
+          if (!snap.empty) {
+            const remote: AlbumOrderRecord[] = snap.docs.map((d) => d.data() as AlbumOrderRecord);
+            setAlbumOrders((prev) => {
+              const remoteIds = new Set(remote.map((o) => o.id));
+              const localOnly = prev.filter((o) => !remoteIds.has(o.id));
+              const combined = [...remote, ...localOnly];
+              return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
             });
-            // Merge into localStorage registered users map
-            const existing = getSavedRegisteredUsers();
-            const merged = { ...existing, ...firestoreUsersMap };
-            localStorage.setItem('171_registered_users_map', JSON.stringify(merged));
-            setRegisteredUsersMap(merged);
-          } catch {}
-        }
-      }, () => {});
-    } catch {}
+          }
+        }, () => {});
+      } catch {}
 
-    try {
-      unsubActivities = onSnapshot(collection(db, 'activities'), (snap) => {
-        if (!snap.empty) {
-          const remote: UserActivity[] = snap.docs.map((d) => d.data() as UserActivity);
-          setActivities((prev) => {
-            const remoteIds = new Set(remote.map((a) => a.id));
-            const localOnly = prev.filter((a) => !remoteIds.has(a.id));
-            const combined = [...remote, ...localOnly];
-            return combined.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
-          });
-        }
-      }, () => {});
-    } catch {}
+      try {
+        unsubDonations = onSnapshot(scopedQuery('plugin_donations'), (snap) => {
+          if (!snap.empty) {
+            const remote: PluginDonationRecord[] = snap.docs.map((d) => d.data() as PluginDonationRecord);
+            setPluginDonations((prev) => {
+              const remoteIds = new Set(remote.map((d) => d.id));
+              const localOnly = prev.filter((d) => !remoteIds.has(d.id));
+              const combined = [...remote, ...localOnly];
+              return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+            });
+          }
+        }, () => {});
+      } catch {}
 
-    try {
-      unsubSupportThreads = onSnapshot(collection(db, 'support_threads'), (snap) => {
-        if (!snap.empty) {
-          const remote: SupportThread[] = snap.docs.map((d) => d.data() as SupportThread);
-          setSupportThreads((prev) => {
-            const remoteIds = new Set(remote.map((t) => t.id));
-            const localOnly = prev.filter((t) => !remoteIds.has(t.id));
-            return [...remote, ...localOnly].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-          });
-        }
-      }, () => {});
-    } catch {}
+      try {
+        unsubSupportThreads = onSnapshot(scopedQuery('support_threads'), (snap) => {
+          if (!snap.empty) {
+            const remote: SupportThread[] = snap.docs.map((d) => d.data() as SupportThread);
+            setSupportThreads((prev) => {
+              const remoteIds = new Set(remote.map((t) => t.id));
+              const localOnly = prev.filter((t) => !remoteIds.has(t.id));
+              return [...remote, ...localOnly].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+            });
+          }
+        }, () => {});
+      } catch {}
+    }
+
+    if (isMasterSession) {
+      try {
+        unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
+          if (!snap.empty) {
+            try {
+              const firestoreUsersMap: Record<string, UserAccount> = {};
+              snap.docs.forEach((d) => {
+                if (d.id === 'system_stats' || d.id === 'master-171-studio') {
+                  return; // NEVER purge system metadata or master from users collection
+                }
+                const u = d.data() as UserAccount;
+                const email = (u?.email || '').trim().toLowerCase();
+                if (!email || isIgnoredUserEmail(email) || isDisposableOrSpamEmail(email) || !validateEmailQuality(email).isValid) {
+                  // Auto-purge invalid / fake / non-existent domain document from Firestore
+                  deleteDoc(doc(db, 'users', d.id)).catch(() => {});
+                } else {
+                  firestoreUsersMap[email] = u;
+                }
+              });
+              // Merge into localStorage registered users map
+              const existing = getSavedRegisteredUsers();
+              const merged = { ...existing, ...firestoreUsersMap };
+              localStorage.setItem('171_registered_users_map', JSON.stringify(merged));
+              setRegisteredUsersMap(merged);
+            } catch {}
+          }
+        }, () => {});
+      } catch {}
+
+      try {
+        unsubActivities = onSnapshot(collection(db, 'activities'), (snap) => {
+          if (!snap.empty) {
+            const remote: UserActivity[] = snap.docs.map((d) => d.data() as UserActivity);
+            setActivities((prev) => {
+              const remoteIds = new Set(remote.map((a) => a.id));
+              const localOnly = prev.filter((a) => !remoteIds.has(a.id));
+              const combined = [...remote, ...localOnly];
+              return combined.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+            });
+          }
+        }, () => {});
+      } catch {}
+    }
 
     return () => {
+      if (unsubBookedSlots) unsubBookedSlots();
       if (unsubBookings) unsubBookings();
       if (unsubAlbumOrders) unsubAlbumOrders();
       if (unsubDonations) unsubDonations();
@@ -1574,7 +1653,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (unsubActivities) unsubActivities();
       if (unsubSupportThreads) unsubSupportThreads();
     };
-  }, []);
+  }, [firebaseUser]);
 
   // Reconcile and dynamically preserve plugin downloads with activity logs
   useEffect(() => {
@@ -1794,6 +1873,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
     }
 
+    if (!password && !auth.currentUser) {
+      throw new Error('Inserisci la password oppure accedi con Google per continuare.');
+    }
+
     // Verify password with Firebase Auth whenever a password is supplied
     if (password && auth.currentUser?.email?.toLowerCase() !== cleanEmail) {
       try {
@@ -1807,9 +1890,16 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ) {
           throw new Error('Password non corretta o credenziali non valide.');
         }
+        if (code === 'auth/user-not-found') {
+          throw new Error('Nessun account trovato con questa email. Registrati prima di accedere.');
+        }
+        if (code === 'auth/invalid-email') {
+          throw new Error('Indirizzo email non valido.');
+        }
         if (code === 'auth/too-many-requests') {
           throw new Error('Troppi tentativi falliti. Riprova tra qualche minuto.');
         }
+        throw new Error('Accesso non riuscito. Verifica le credenziali e riprova.');
       }
     }
 
@@ -1897,13 +1987,32 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
         await updateProfile(cred.user, { displayName: name.trim() });
       } catch (authErr: any) {
-        console.warn('[StudioContext.register] Firebase Auth error:', authErr?.code, authErr?.message);
-        if (authErr?.code === 'auth/email-already-in-use') {
+        const code = authErr?.code || '';
+        if (code === 'auth/email-already-in-use') {
           try {
             await signInWithEmailAndPassword(auth, cleanEmail, password);
           } catch (signInErr: any) {
-            console.warn('[StudioContext.register] fallback signIn error:', signInErr?.code, signInErr?.message);
+            const signInCode = signInErr?.code || '';
+            if (
+              signInCode === 'auth/wrong-password' ||
+              signInCode === 'auth/invalid-credential' ||
+              signInCode === 'auth/invalid-login-credentials'
+            ) {
+              throw new Error('Questa email è già registrata. Password non corretta per accedere.');
+            }
+            if (signInCode === 'auth/too-many-requests') {
+              throw new Error('Troppi tentativi falliti. Riprova tra qualche minuto.');
+            }
+            throw new Error('Questa email è già registrata ma non è stato possibile accedere. Riprova.');
           }
+        } else if (code === 'auth/weak-password') {
+          throw new Error('La password deve contenere almeno 6 caratteri.');
+        } else if (code === 'auth/invalid-email') {
+          throw new Error('Indirizzo email non valido.');
+        } else if (code === 'auth/too-many-requests') {
+          throw new Error('Troppi tentativi falliti. Riprova tra qualche minuto.');
+        } else {
+          throw new Error('Errore durante la registrazione dell\'account. Riprova.');
         }
       }
     }
@@ -3137,6 +3246,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     try {
       setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true }).catch(() => {});
+      syncBookedSlot(updatedBooking);
     } catch {}
   };
 
@@ -3179,6 +3289,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       try {
         setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updated), { merge: true }).catch(() => {});
+        syncBookedSlot(updated);
       } catch {}
 
       return { success: true, booking: updated, message: 'Download confermato.' };
@@ -3293,6 +3404,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     try {
       await setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updatedBooking), { merge: true });
+      syncBookedSlot(updatedBooking);
     } catch (err: any) {
       console.error(
         'cancelClientBooking Firestore error:',
@@ -3409,6 +3521,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setDoc(doc(db, 'bookings', newBooking.id), sanitizeForFirestore(newBooking)).catch((err) => {
         handleFirestoreError(err, OperationType.WRITE, `bookings/${newBooking.id}`);
       });
+      syncBookedSlot(newBooking);
     } catch {}
 
     // Record Voucher Redemption if a discount was applied
@@ -3568,6 +3681,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     try {
       await setDoc(doc(db, 'bookings', id), sanitizeForFirestore(updatedBooking), { merge: true });
+      syncBookedSlot(updatedBooking);
     } catch (err: any) {
       console.error('updateBookingStatus Firestore error:', err);
       setBookings((prev) => prev.map((b) => (b.id === id ? targetBooking : b)));
@@ -3617,6 +3731,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setBookings((prev) => prev.map((b) => (b.id === bookingId ? updated : b)));
     try {
       setDoc(doc(db, 'bookings', bookingId), sanitizeForFirestore(updated), { merge: true }).catch(() => {});
+      syncBookedSlot(updated);
     } catch {}
 
     // Open direct Google Calendar 1-click web interface in a new tab!
@@ -3651,6 +3766,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setDoc(doc(db, 'bookings', id), sanitizeForFirestore(updated), { merge: true }).catch((err) => {
         handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
       });
+      syncBookedSlot(updated);
     } catch {}
   };
 
@@ -3668,6 +3784,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       deleteDoc(doc(db, 'bookings', id)).catch((err) => {
         handleFirestoreError(err, OperationType.DELETE, `bookings/${id}`);
       });
+      deleteBookedSlot(id);
     } catch {}
   };
 
@@ -3715,6 +3832,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     try {
       await setDoc(doc(db, 'bookings', id), sanitizeForFirestore(patch), { merge: true });
+      if (updatedBooking) syncBookedSlot(updatedBooking);
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `bookings/${id}`);
     }
@@ -3984,6 +4102,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     try {
       setDoc(doc(db, 'bookings', dummyBooking.id), dummyBooking, { merge: true }).catch(() => {});
+      syncBookedSlot(dummyBooking);
     } catch {}
 
     const receiptEmail = await dispatchBookingReceivedEmail(dummyBooking, effectivePaypalEmail, token);
@@ -4157,6 +4276,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setDoc(doc(db, 'bookings', newRecord.id), sanitizeForFirestore(newRecord)).catch((err) => {
         handleFirestoreError(err, OperationType.WRITE, `bookings/${newRecord.id}`);
       });
+      syncBookedSlot(newRecord);
     } catch {}
 
     return newRecord;
@@ -4772,6 +4892,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         deletePlugin,
         downloadPlugin,
         bookings,
+        bookedSlots,
         createBooking,
         updateBookingStatus,
         updateBookingPayment,

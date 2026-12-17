@@ -20,12 +20,12 @@ export const StudioInput = forwardRef<HTMLInputElement, StudioInputProps>(
         {(label || telemetryBadge) && (
           <div className="flex items-center justify-between">
             {label && (
-              <label htmlFor={inputId} className="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-300">
+              <label htmlFor={inputId} className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#EDEDEB]">
                 {label}
               </label>
             )}
             {telemetryBadge && (
-              <span className="font-mono text-[9px] uppercase tracking-widest text-neutral-500 bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-800">
+              <span className="font-mono text-[9px] uppercase tracking-widest text-[#888885] bg-[#141414] px-1.5 py-0.5 rounded-sm border border-white/[0.12]">
                 {telemetryBadge}
               </span>
             )}
@@ -34,7 +34,7 @@ export const StudioInput = forwardRef<HTMLInputElement, StudioInputProps>(
 
         <div className="relative group">
           {leftIcon && (
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 group-focus-within:text-amber-400 transition-colors pointer-events-none flex items-center justify-center">
+            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#888885] group-focus-within:text-[#FF4D00] transition-colors pointer-events-none flex items-center justify-center">
               {leftIcon}
             </div>
           )}
@@ -43,12 +43,12 @@ export const StudioInput = forwardRef<HTMLInputElement, StudioInputProps>(
             id={inputId}
             ref={ref}
             className={cn(
-              'h-11 w-full rounded-xl bg-neutral-950/90 text-neutral-100 placeholder:text-neutral-600',
-              'border border-neutral-800 font-sans text-sm tracking-wide px-3.5 shadow-inner',
+              'h-11 w-full rounded-sm bg-[#0A0A0A] text-[#EDEDEB] placeholder:text-[#888885]/60',
+              'border border-white/[0.12] font-sans text-sm tracking-wide px-3.5 shadow-inner',
               'transition-all duration-200 outline-none',
               leftIcon ? 'pl-10' : 'pl-3.5',
               rightIcon ? 'pr-10' : 'pr-3.5',
-              'focus:border-amber-400/90 focus:ring-1 focus:ring-amber-400/80 focus:shadow-[0_0_18px_rgba(245,158,11,0.2)] focus:bg-neutral-900/95',
+              'focus:border-[#FF4D00] focus:ring-1 focus:ring-[#FF4D00]/70 focus:shadow-[0_0_18px_rgba(255,77,0,0.18)] focus:bg-[#141414]',
               error && 'border-red-500/80 focus:border-red-400 focus:ring-red-400/80 focus:shadow-[0_0_16px_rgba(239,68,68,0.25)]',
               className
             )}
@@ -56,7 +56,7 @@ export const StudioInput = forwardRef<HTMLInputElement, StudioInputProps>(
           />
 
           {rightIcon && (
-            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 group-focus-within:text-amber-400 transition-colors pointer-events-none flex items-center justify-center">
+            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#888885] group-focus-within:text-[#FF4D00] transition-colors pointer-events-none flex items-center justify-center">
               {rightIcon}
             </div>
           )}
@@ -68,7 +68,7 @@ export const StudioInput = forwardRef<HTMLInputElement, StudioInputProps>(
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p className="font-mono text-[10px] text-neutral-500 mt-1">{helperText}</p>
+          <p className="font-mono text-[10px] text-[#888885] mt-1">{helperText}</p>
         ) : null}
       </div>
     );

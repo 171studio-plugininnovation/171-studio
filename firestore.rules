@@ -6,6 +6,16 @@ service cloud.firestore {
     // Assumed Data Model
     // ===============================================================
     //
+    // Collection: booked_slots
+    // Document ID: slotId
+    // Fields:
+    //   - id: string (required, <= 100)
+    //   - date: string (required, <= 30)
+    //   - startTime: string (required, <= 30)
+    //   - endTime: string (required, <= 30)
+    //   - status: string (required, <= 40)
+    //   - updatedAt: string (optional, <= 50)
+    //
     // Collection: settings/cms
     // Document ID: 'cms'
     // Fields: Dynamic CMS configuration (texts, playlists, plugins, vouchers, pricing, fiscal settings)
@@ -186,7 +196,11 @@ service cloud.firestore {
     function noUserPrivilegeFlagEscalationOnCreate(data) {
       return (!('isEarlySupporter' in data) || data.isEarlySupporter == false) &&
         (!('isVerifiedBugHunter' in data) || data.isVerifiedBugHunter == false) &&
-        (!('lifetimeCommercialPluginsFree' in data) || data.lifetimeCommercialPluginsFree == false);
+        (!('lifetimeCommercialPluginsFree' in data) || data.lifetimeCommercialPluginsFree == false) &&
+        (!('earlySupporterUnlockedAt' in data) || data.earlySupporterUnlockedAt == null) &&
+        (!('earlySupporterTxId' in data) || data.earlySupporterTxId == null) &&
+        (!('earlySupporterAmount' in data) || data.earlySupporterAmount == null) &&
+        (!('verifiedBugHunterUnlockedAt' in data) || data.verifiedBugHunterUnlockedAt == null);
     }
 
     function noUserPrivilegeFlagEscalationOnUpdate() {
@@ -201,6 +215,19 @@ service cloud.firestore {
     // ===============================================================
     // Domain Validators (Called on BOTH create and update)
     // ===============================================================
+
+    function isValidBookedSlot(data) {
+      return data.keys().hasOnly([
+          'id', 'date', 'startTime', 'endTime', 'status', 'updatedAt'
+        ]) &&
+        data.keys().hasAll(['id', 'date', 'startTime', 'endTime', 'status']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.date, 1, 30) &&
+        validString(data.startTime, 1, 30) &&
+        validString(data.endTime, 1, 30) &&
+        validString(data.status, 1, 40) &&
+        validOptionalString(data, 'updatedAt', 50);
+    }
 
     function isValidCmsSettings(data) {
       return data is map &&
@@ -353,8 +380,13 @@ service cloud.firestore {
       return data.keys().hasOnly([
           'id', 'voucherCode', 'userEmail', 'bookingId', 'orderCode', 'discountAmount', 'redeemedAt'
         ]) &&
-        validOptionalString(data, 'voucherCode', 60) &&
-        validOptionalString(data, 'userEmail', 120) &&
+        data.keys().hasAll(['id', 'voucherCode', 'userEmail']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.voucherCode, 1, 60) &&
+        validString(data.userEmail, 1, 120) &&
+        validOptionalString(data, 'bookingId', 100) &&
+        validOptionalString(data, 'orderCode', 50) &&
+        validOptionalString(data, 'redeemedAt', 50) &&
         (!('discountAmount' in data) || (data.discountAmount is number && data.discountAmount >= 0 && data.discountAmount <= 100000));
     }
 
@@ -397,10 +429,16 @@ service cloud.firestore {
           'httpStatusCode', 'errorCode', 'error', 'latencyMs',
           'oauthTokenPresent', 'summary', 'to', 'body'
         ]) &&
-        validOptionalString(data, 'to', 120) &&
-        validOptionalString(data, 'recipientEmail', 120) &&
-        validOptionalString(data, 'subject', 250) &&
-        validOptionalString(data, 'body', 10000) &&
+        data.keys().hasAll(['id', 'subject', 'type']) &&
+        validString(data.id, 1, 100) &&
+        validString(data.subject, 1, 320) &&
+        validString(data.type, 1, 80) &&
+        (('recipientEmail' in data && validString(data.recipientEmail, 1, 320)) ||
+         ('to' in data && validString(data.to, 1, 320))) &&
+        validOptionalString(data, 'to', 320) &&
+        validOptionalString(data, 'recipientEmail', 320) &&
+        validOptionalString(data, 'body', 5000) &&
+        validOptionalString(data, 'summary', 5000) &&
         validOptionalString(data, 'status', 40);
     }
 
@@ -444,11 +482,20 @@ service cloud.firestore {
       allow delete: if isMaster();
     }
 
-    // Bookings collection: public slot availability read; validated guest create; owner/master update & delete
-    match /bookings/{bookingId} {
+    // Public calendar slot availability (no PII)
+    match /booked_slots/{slotId} {
       allow read: if true;
+      allow create, update: if isValidBookedSlot(request.resource.data) && (isMaster() || isSignedIn());
+      allow delete: if isMaster();
+    }
+
+    // Bookings collection: owner/master read; authenticated owner create; owner/master update & delete
+    match /bookings/{bookingId} {
+      allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create: if isValidBooking(request.resource.data) && (
         isMaster() || (
+          isSignedIn() &&
+          isTokenEmailOwner(request.resource.data.userEmail) &&
           request.resource.data.status == 'in_attesa' &&
           (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'in_attesa')
         )
@@ -456,7 +503,11 @@ service cloud.firestore {
       allow update: if isValidBooking(request.resource.data) && (
         isMaster() || (
           isTokenEmailOwner(resource.data.userEmail) &&
-          areImmutableFieldsUnchanged(['id', 'userEmail', 'estimatedPrice', 'originalPrice', 'paymentStatus', 'orderCode']) &&
+          areImmutableFieldsUnchanged([
+            'id', 'userEmail', 'estimatedPrice', 'originalPrice', 'paymentStatus', 'orderCode',
+            'discountCode', 'discountAmount', 'discountPercent', 'netPrice', 'vatRatePercent',
+            'vatAmount', 'selectedMicFee', 'driveDeliveryUrl', 'driveDeliveryStatus'
+          ]) &&
           (request.resource.data.status == resource.data.status || request.resource.data.status == 'annullata')
         )
       );
@@ -509,6 +560,8 @@ service cloud.firestore {
       allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create: if isValidAlbumOrder(request.resource.data) && (
         isMaster() || (
+          isSignedIn() &&
+          isTokenEmailOwner(request.resource.data.userEmail) &&
           (!('status' in request.resource.data) || request.resource.data.status == 'in_attesa_pagamento') &&
           (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'in_attesa')
         )
@@ -521,7 +574,9 @@ service cloud.firestore {
             'basePrice', 'shippingFee', 'totalAmount',
             'status', 'paymentStatus',
             'paypalTransactionId', 'paypalAmountPaid', 'paypalPaidAt',
-            'emailValidationStatus', 'emailValidatedAt', 'pickupStatus'
+            'emailValidationStatus', 'emailValidatedAt', 'pickupStatus',
+            'trackingNumber', 'trackingCarrier', 'trackingUrl',
+            'pickupReadyDate', 'pickupSlot'
           ])
         )
       );
@@ -533,6 +588,8 @@ service cloud.firestore {
       allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create: if isValidPluginDonation(request.resource.data) && (
         isMaster() || (
+          isSignedIn() &&
+          isTokenEmailOwner(request.resource.data.userEmail) &&
           (!('status' in request.resource.data) || request.resource.data.status == 'in_attesa_pagamento') &&
           (!('paymentStatus' in request.resource.data) || request.resource.data.paymentStatus == 'in_attesa')
         )
@@ -560,7 +617,9 @@ service cloud.firestore {
     // Dedicated voucher redemptions audit
     match /voucher_redemptions/{redemptionId} {
       allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
-      allow create: if isValidVoucherRedemption(request.resource.data);
+      allow create: if isValidVoucherRedemption(request.resource.data) && (
+        isMaster() || (isSignedIn() && isTokenEmailOwner(request.resource.data.userEmail))
+      );
       allow update: if false;
       allow delete: if isMaster();
     }
@@ -570,6 +629,8 @@ service cloud.firestore {
       allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
       allow create: if isValidPluginBugReport(request.resource.data) && (
         isMaster() || (
+          isSignedIn() &&
+          isTokenEmailOwner(request.resource.data.userEmail) &&
           (!('status' in request.resource.data) || request.resource.data.status == 'aperto') &&
           !request.resource.data.keys().hasAny([
             'adminNotes', 'isVerifiedRealProblem', 'rewardGranted',
@@ -584,14 +645,14 @@ service cloud.firestore {
     // Activity Audit Log (activities tracked on site)
     match /activities/{activityId} {
       allow read: if isMaster();
-      allow create: if isValidActivity(request.resource.data);
+      allow create: if isValidActivity(request.resource.data) && (isMaster() || isSignedIn());
       allow update, delete: if false;
     }
 
     // Automated emails outbox & logs
     match /emails/{emailId} {
       allow read, delete: if isMaster();
-      allow create: if isValidEmailLog(request.resource.data);
+      allow create: if isValidEmailLog(request.resource.data) && (isMaster() || isSignedIn());
       allow update: if isMaster() && isValidEmailLog(request.resource.data);
     }
 
@@ -610,7 +671,8 @@ service cloud.firestore {
           isTokenEmailOwner(resource.data.userEmail) &&
           areImmutableFieldsUnchanged([
             'id', 'ticketCode', 'userId', 'userEmail', 'userName',
-            'reason', 'subject', 'escalatedFromGroot', 'grootTranscript', 'createdAt'
+            'reason', 'subject', 'status', 'unreadByClient',
+            'escalatedFromGroot', 'grootTranscript', 'createdAt'
           ])
         )
       );

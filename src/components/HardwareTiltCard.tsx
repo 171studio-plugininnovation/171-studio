@@ -168,8 +168,8 @@ export const HardwareTiltCard: React.FC<HardwareTiltCardProps> = ({
 
   // Specular Glare Gradients
   const glareGradients: Record<string, string> = {
-    gold: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(251, 191, 36, 0.22) 0%, rgba(245, 158, 11, 0.08) 35%, rgba(254, 240, 138, 0.02) 65%, transparent 80%)`,
-    amber: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(245, 158, 11, 0.25) 0%, rgba(217, 119, 6, 0.09) 35%, transparent 75%)`,
+    gold: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(255, 77, 0, 0.22) 0%, rgba(255, 77, 0, 0.08) 35%, rgba(255, 255, 255, 0.02) 65%, transparent 80%)`,
+    amber: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(255, 77, 0, 0.25) 0%, rgba(255, 77, 0, 0.09) 35%, transparent 75%)`,
     emerald: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.08) 35%, transparent 75%)`,
     cyan: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(6, 182, 212, 0.22) 0%, rgba(14, 116, 144, 0.08) 35%, transparent 75%)`,
     ruby: `radial-gradient(circle 350px at ${glare.x}% ${glare.y}%, rgba(244, 63, 94, 0.22) 0%, rgba(190, 18, 60, 0.08) 35%, transparent 75%)`,
@@ -197,10 +197,10 @@ export const HardwareTiltCard: React.FC<HardwareTiltCardProps> = ({
         ...style,
       }}
       className={`relative group/tilt isolation-auto ${
-        showSerigraphRim ? 'border border-neutral-800/90 hover:border-amber-500/50' : ''
+        showSerigraphRim ? 'border border-white/[0.12] hover:border-[#FF4D00]/50' : ''
       } ${
         isSelected
-          ? 'shadow-2xl shadow-amber-500/20 ring-1 ring-amber-400'
+          ? 'shadow-2xl shadow-[#FF4D00]/20 ring-1 ring-[#FF4D00]'
           : isHovered
           ? 'shadow-2xl shadow-black/80'
           : 'shadow-xl'
@@ -212,11 +212,11 @@ export const HardwareTiltCard: React.FC<HardwareTiltCardProps> = ({
         <div
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
           style={{
-            background: `linear-gradient(${135 + tilt.y * 2}deg, rgba(251, 191, 36, ${
+            background: `linear-gradient(${135 + tilt.y * 2}deg, rgba(255, 77, 0, ${
               isHovered ? 0.35 : 0.08
             }) 0%, transparent 40%, rgba(255, 255, 255, ${
               isHovered ? 0.08 : 0.02
-            }) 60%, rgba(217, 119, 6, ${isHovered ? 0.25 : 0.04}) 100%)`,
+            }) 60%, rgba(255, 77, 0, ${isHovered ? 0.25 : 0.04}) 100%)`,
             mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
             maskComposite: 'exclude',
             WebkitMaskComposite: 'xor',
@@ -241,34 +241,34 @@ export const HardwareTiltCard: React.FC<HardwareTiltCardProps> = ({
         <>
           {/* Top-Left Rivet */}
           <div
-            className="pointer-events-none absolute top-3 left-3 w-2 h-2 rounded-full border border-neutral-700/80 bg-neutral-900/90 shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
+            className="pointer-events-none absolute top-3 left-3 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
             title="Studio Hardware Rivet"
           >
-            <div className="w-1 h-0.5 bg-neutral-500/80 rounded-full" />
+            <div className="w-1 h-0.5 bg-[#888885] rounded-full" />
           </div>
 
           {/* Top-Right Rivet */}
           <div
-            className="pointer-events-none absolute top-3 right-3 w-2 h-2 rounded-full border border-neutral-700/80 bg-neutral-900/90 shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
+            className="pointer-events-none absolute top-3 right-3 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
             title="Studio Hardware Rivet"
           >
-            <div className="w-1 h-0.5 bg-neutral-500/80 rounded-full" />
+            <div className="w-1 h-0.5 bg-[#888885] rounded-full" />
           </div>
 
           {/* Bottom-Left Rivet */}
           <div
-            className="pointer-events-none absolute bottom-3 left-3 w-2 h-2 rounded-full border border-neutral-700/80 bg-neutral-900/90 shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
+            className="pointer-events-none absolute bottom-3 left-3 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
             title="Studio Hardware Rivet"
           >
-            <div className="w-1 h-0.5 bg-neutral-500/80 rounded-full" />
+            <div className="w-1 h-0.5 bg-[#888885] rounded-full" />
           </div>
 
           {/* Bottom-Right Rivet */}
           <div
-            className="pointer-events-none absolute bottom-3 right-3 w-2 h-2 rounded-full border border-neutral-700/80 bg-neutral-900/90 shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
+            className="pointer-events-none absolute bottom-3 right-3 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] shadow-inner flex items-center justify-center opacity-30 group-hover/tilt:opacity-85 transition-opacity z-10"
             title="Studio Hardware Rivet"
           >
-            <div className="w-1 h-0.5 bg-neutral-500/80 rounded-full" />
+            <div className="w-1 h-0.5 bg-[#888885] rounded-full" />
           </div>
         </>
       )}

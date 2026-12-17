@@ -32,19 +32,30 @@ test('isValidPageId validates allowed pages properly', () => {
   assert.equal(isValidPageId(''), false);
 });
 
-test('getAllPageList returns all 5 main studio sections', () => {
+test('getAllPageList returns all 8 studio pages', () => {
   const list = getAllPageList();
-  assert.equal(list.length, 5);
+  assert.equal(list.length, 8);
   const ids = list.map(p => p.id);
-  assert.deepEqual(ids, ['home', 'chi-siamo', 'prenota-sessione', 'plugin-innovation', 'strumenti-online']);
+  assert.deepEqual(ids, [
+    'home',
+    'the-god-cypher',
+    'chi-siamo',
+    'prenota-sessione',
+    'plugin-innovation',
+    'strumenti-online',
+    'il-mio-account',
+    'privacy-termini',
+  ]);
 });
 
 test('getNextPage cycles through views cyclically', () => {
-  assert.equal(getNextPage('home'), 'chi-siamo');
+  assert.equal(getNextPage('home'), 'the-god-cypher');
+  assert.equal(getNextPage('the-god-cypher'), 'chi-siamo');
   assert.equal(getNextPage('chi-siamo'), 'prenota-sessione');
   assert.equal(getNextPage('prenota-sessione'), 'plugin-innovation');
   assert.equal(getNextPage('plugin-innovation'), 'strumenti-online');
-  assert.equal(getNextPage('strumenti-online'), 'home');
+  assert.equal(getNextPage('strumenti-online'), 'il-mio-account');
+  assert.equal(getNextPage('il-mio-account'), 'home');
 });
 
 test('formatStudioBadge normalizes to uppercase', () => {

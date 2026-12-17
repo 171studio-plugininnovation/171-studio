@@ -4,37 +4,37 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../lib/utils';
 
 export const buttonVariants = cva(
-  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-mono text-xs font-semibold tracking-wider uppercase transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-amber-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] cursor-pointer',
+  'relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm font-mono text-xs font-semibold tracking-wider uppercase transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00]/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0A] disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98] cursor-pointer',
   {
     variants: {
       variant: {
         primary: [
-          'bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 text-neutral-950 font-bold',
-          'border border-amber-300/40 shadow-[0_2px_12px_rgba(217,119,6,0.25),inset_0_1px_0_rgba(255,255,255,0.3)]',
-          'hover:from-amber-300 hover:to-amber-500 hover:shadow-[0_0_24px_rgba(245,158,11,0.45)] hover:brightness-105',
+          'bg-[#FF4D00] text-[#0A0A0A] font-bold',
+          'border border-[#FF4D00]/60 shadow-[0_2px_12px_rgba(255,77,0,0.25),inset_0_1px_0_rgba(255,255,255,0.2)]',
+          'hover:bg-[#FF6A2B] hover:shadow-[0_0_24px_rgba(255,77,0,0.4)]',
         ],
         rack: [
-          'bg-neutral-900/90 text-neutral-200 border border-neutral-800',
+          'bg-[#141414] text-[#EDEDEB] border border-white/[0.12]',
           'shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_2px_6px_rgba(0,0,0,0.5)]',
-          'hover:bg-neutral-850 hover:border-amber-500/40 hover:text-amber-300 hover:shadow-[0_0_16px_rgba(245,158,11,0.2)]',
+          'hover:bg-[#1C1C1C] hover:border-[#FF4D00]/50 hover:text-[#FF4D00] hover:shadow-[0_0_16px_rgba(255,77,0,0.18)]',
         ],
         recording: [
           'bg-red-950/80 text-red-200 border border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.25)]',
           'hover:bg-red-900 hover:border-red-400 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:text-white',
         ],
         outlineGold: [
-          'bg-transparent text-amber-300 border border-amber-500/40',
-          'hover:bg-amber-500/10 hover:border-amber-400 hover:shadow-[0_0_18px_rgba(245,158,11,0.25)]',
+          'bg-transparent text-[#FF4D00] border border-[#FF4D00]/45',
+          'hover:bg-[#FF4D00]/10 hover:border-[#FF4D00] hover:shadow-[0_0_18px_rgba(255,77,0,0.22)]',
         ],
         ghost: [
-          'bg-transparent text-neutral-400 border border-transparent hover:text-amber-400 hover:bg-neutral-900/60',
+          'bg-transparent text-[#888885] border border-transparent hover:text-[#FF4D00] hover:bg-[#141414]',
         ],
       },
       size: {
-        sm: 'h-9 px-3.5 text-[11px] rounded-lg',
-        md: 'h-11 px-5 text-xs rounded-xl',
-        lg: 'h-12 px-7 text-sm rounded-2xl',
-        icon: 'h-11 w-11 p-0 rounded-xl',
+        sm: 'h-9 px-3.5 text-[11px] rounded-sm',
+        md: 'h-11 px-5 text-xs rounded-sm',
+        lg: 'h-12 px-7 text-sm rounded-sm',
+        icon: 'h-11 w-11 p-0 rounded-sm',
       },
     },
     defaultVariants: {
@@ -69,7 +69,7 @@ export const StudioButton = forwardRef<HTMLButtonElement, StudioButtonProps>(
               'h-2 w-2 rounded-full inline-block shrink-0 transition-all duration-300',
               ledIndicator === 'active' && 'bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse',
               ledIndicator === 'rec' && 'bg-red-500 shadow-[0_0_8px_#ef4444] animate-ping',
-              ledIndicator === 'standby' && 'bg-amber-400 shadow-[0_0_6px_#fbbf24]'
+              ledIndicator === 'standby' && 'bg-[#FF4D00] shadow-[0_0_6px_#FF4D00]'
             )}
           />
         )}
