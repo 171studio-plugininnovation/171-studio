@@ -348,16 +348,21 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                       Clicca per Ingrandire
                     </span>
                   </div>
-
-                  {/* Corner Badge in Godfather font */}
-                  <div className="absolute top-4 left-4 px-3 py-1 bg-[#0A0A0A]/90 border border-[#E52521]/60 text-[10px] font-['Cinzel_Decorative',serif] uppercase tracking-widest text-[#E52521] font-bold">
-                    {activeCover === 'front' ? '1. Copertina Fronte' : activeCover === 'back' ? '2. Retro & Tracklist (171 Studio)' : '3. Locandina Poster vol. 1'}
-                  </div>
                 </div>
               </div>
 
+              {/* Caption Bar below the album cover frame */}
+              <div className="mt-3 w-full max-w-md sm:max-w-lg px-3 py-1.5 bg-[#0A0A0A]/90 border border-[#E52521]/40 flex items-center justify-between gap-2">
+                <span className="text-[10px] font-['Cinzel_Decorative',serif] uppercase tracking-widest text-[#E52521] font-bold">
+                  {activeCover === 'front' ? '1. Copertina Fronte' : activeCover === 'back' ? '2. Retro & Tracklist (171 Studio)' : '3. Locandina Poster vol. 1'}
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-[#888885]">
+                  Artwork Ufficiale
+                </span>
+              </div>
+
               {/* Cover Switcher Controls in exact order */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-6">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-4">
                 <button
                   type="button"
                   onClick={() => setActiveCover('front')}

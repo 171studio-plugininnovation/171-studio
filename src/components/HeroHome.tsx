@@ -82,6 +82,7 @@ interface EditorialPhotoPlateProps {
   aspectClass?: string;
   className?: string;
   badgePosition?: 'top-right' | 'bottom-right';
+  captionClassName?: string;
 }
 
 const EditorialPhotoPlate: React.FC<EditorialPhotoPlateProps> = ({
@@ -92,6 +93,7 @@ const EditorialPhotoPlate: React.FC<EditorialPhotoPlateProps> = ({
   aspectClass = 'aspect-[16/10]',
   className = '',
   badgePosition = 'top-right',
+  captionClassName = '',
 }) => (
   <figure className={`relative overflow-hidden border border-white/[0.12] bg-[#141414] ${className}`}>
     <div className={`relative w-full overflow-hidden bg-[#0A0A0A] ${aspectClass}`}>
@@ -123,11 +125,13 @@ const EditorialPhotoPlate: React.FC<EditorialPhotoPlateProps> = ({
         className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0A0A0A]/90 via-[#0A0A0A]/45 to-transparent z-10"
       />
     </div>
-    <figcaption className="flex items-center justify-between gap-3 px-3 py-2 bg-[#141414] border-t border-white/[0.12] font-mono">
-      <span className="text-[10px] uppercase tracking-wider text-[#FF4D00] truncate">
+    <figcaption
+      className={`flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1.5 sm:gap-3 px-3 py-2.5 bg-[#141414] border-t border-white/[0.12] font-mono ${captionClassName}`}
+    >
+      <span className="text-[10px] uppercase tracking-wider text-[#FF4D00] leading-relaxed">
         {photo.code}
       </span>
-      <span className="hidden sm:inline text-[10px] text-[#888885] truncate max-w-[50%] text-right">
+      <span className="hidden sm:inline text-[10px] text-[#888885] leading-relaxed text-right">
         {photo.caption}
       </span>
     </figcaption>
@@ -510,7 +514,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
               {/* Crisp Pure-White Center Vinyl Label with circular 171 STUDIO 2026 & services text */}
               <div
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-[310px] h-[310px] sm:w-[440px] sm:h-[440px] rounded-full bg-[#F5F5F2] border-[3px] border-[#0A0A0A] shadow-[0_0_60px_rgba(0,0,0,0.85),inset_0_0_28px_rgba(0,0,0,0.08)] flex items-center justify-center"
+                className="absolute -translate-x-1/2 -translate-y-1/2 w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] rounded-full bg-[#F5F5F2] border-[3px] border-[#0A0A0A] shadow-[0_0_60px_rgba(0,0,0,0.85),inset_0_0_28px_rgba(0,0,0,0.08)] flex items-center justify-center"
                 style={{
                   left: vinylCenter ? `${vinylCenter.x}px` : '50%',
                   top: vinylCenter ? `${vinylCenter.y}px` : '42%',
@@ -600,14 +604,15 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   className="h-5 w-auto object-contain opacity-90 shrink-0"
                 />
                 <span className="uppercase tracking-widest text-[#EDEDEB] truncate">
-                  171 STUDIO • STUDIO DI REGISTRAZIONE MESSINA
+                  <span className="sm:hidden">171 STUDIO · MESSINA</span>
+                  <span className="hidden sm:inline">171 STUDIO • STUDIO DI REGISTRAZIONE MESSINA</span>
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0">
                 <span className="hidden sm:inline">
                   LIVE REACH: <strong className="text-[#EDEDEB]">{visitorCount.toLocaleString('it-IT')}</strong>
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[#EDEDEB] font-semibold">
+                <span className="inline-flex items-center gap-1.5 text-[#EDEDEB] font-semibold whitespace-nowrap shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#E52521]" aria-hidden="true" />
                   {liveOnlineCount} online
                 </span>
@@ -617,10 +622,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* Center 3D Metallic Logo + Enter CTA */}
             <div className="relative z-20 flex flex-col items-center text-center w-full max-w-2xl my-auto py-2 sm:py-4">
               <div ref={logoWrapRef} className="mb-2 sm:mb-3 flex items-center justify-center">
-                <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
+                <div className="scale-[0.78] sm:scale-[0.84]">
+                  <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
+                </div>
               </div>
 
-              <p className="text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-[#EDEDEB] max-w-xs sm:max-w-lg mb-5 sm:mb-8 px-2 leading-snug">
+              <p className="relative z-20 mt-3 sm:mt-4 bg-[#0A0A0A]/90 border border-white/[0.12] px-4 py-1.5 text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-[#EDEDEB] max-w-xs sm:max-w-lg mb-5 sm:mb-8 leading-snug">
                 {!siteContent.heroTagline ||
                 siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
                 siteContent.heroTagline.toLowerCase().includes('acusticamente trattat') ||
@@ -700,6 +707,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     priority
                     splineUrl={splineLandingUrl}
                     aspectClass="aspect-[16/10]"
+                    captionClassName="lg:pl-[44%] lg:flex-col lg:items-end text-right"
                   />
                   {/* Directional scrim on desktop so overlapping headline remains 100% legible */}
                   <div
@@ -770,7 +778,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 {/* Left: Overlapping Header + Compact Technical Service List */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="relative z-10 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                  <div className="relative z-20 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
                         [01 // SERVIZI DI REGIA]
@@ -832,7 +840,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   <EditorialPhotoPlate
                     photo={sectionPhotos[1]}
                     indexLabel="01"
-                    aspectClass="aspect-[4/3] lg:aspect-[4/5]"
+                    aspectClass="aspect-[4/3]"
                   />
                 </div>
               </div>
@@ -848,13 +856,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   <EditorialPhotoPlate
                     photo={sectionPhotos[2]}
                     indexLabel="02"
-                    aspectClass="aspect-[4/3] lg:aspect-[4/5]"
+                    aspectClass="aspect-[4/3]"
                   />
                 </div>
 
                 {/* Right: Overlapping Header + Compact Spec Sheet Table */}
                 <div className="lg:col-span-7 order-1 lg:order-2 space-y-4">
-                  <div className="relative z-10 lg:-ml-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div className="relative z-20 lg:-ml-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
                         [02 // THE GEAR &amp; SIGNAL CHAIN]
@@ -914,7 +922,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                 {/* Left: Overlapping Header + Compact Vinyl Tracklist */}
                 <div className="lg:col-span-8 space-y-4">
-                  <div className="relative z-10 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div className="relative z-20 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
                         [03 // SELECTED WORKS · VINYL TRACKLIST]
@@ -1033,7 +1041,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   <EditorialPhotoPlate
                     photo={sectionPhotos[3]}
                     indexLabel="03"
-                    aspectClass="aspect-[4/3] lg:aspect-[3/4]"
+                    aspectClass="aspect-[4/3]"
                   />
                 </div>
               </div>
@@ -1100,7 +1108,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* =============================================================== */}
             <section className="space-y-4 studio-scroll-reveal" aria-label="Mix Before After">
               <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-0">
-                <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 relative z-10 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5">
+                <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 relative z-20 bg-[#0A0A0A]/92 border border-white/[0.12] p-4 sm:p-6">
                   <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
                     [04 // CONFRONTO SONORO IN REGIA]
                   </span>
@@ -1108,11 +1116,11 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     Production Desk · Raw vs Mastered
                   </h2>
                 </div>
-                <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 relative">
+                <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 relative z-10">
                   <EditorialPhotoPlate
                     photo={sectionPhotos[4]}
                     indexLabel="04"
-                    aspectClass="aspect-[21/9] sm:aspect-[24/9]"
+                    aspectClass="aspect-[16/10]"
                   />
                   <div
                     aria-hidden="true"
@@ -1148,7 +1156,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/85 to-[#0A0A0A]/35"
                 />
 
-                <div className="relative z-10 space-y-3">
+                <div className="relative z-20 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] bg-[#0A0A0A]/85 px-2 py-0.5 border border-white/[0.12]">
                       [05 // PRENOTA O RICHIEDI INFORMAZIONI]
@@ -1162,12 +1170,12 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </p>
                 </div>
 
-                <div className="relative z-10 space-y-3 border-t border-white/[0.12] pt-4 font-mono text-xs">
+                <div className="relative z-20 space-y-3 border-t border-white/[0.12] pt-4 font-mono text-xs">
                   <div className="flex items-start gap-2.5 text-[#EDEDEB]">
                     <MapPin className="w-4 h-4 text-[#FF4D00] shrink-0 mt-0.5" />
                     <span>Via Giuseppe La Farina 171, 98123 Messina (ME)</span>
                   </div>
-                  <span className="block text-[10px] uppercase tracking-wider text-[#888885] truncate">
+                  <span className="block text-[10px] uppercase tracking-wider text-[#888885] leading-relaxed">
                     {sectionPhotos[5].code}
                   </span>
 

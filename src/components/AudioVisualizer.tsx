@@ -109,7 +109,7 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
               }`}
             />
           </div>
-          <span className="hidden xl:inline tracking-wider font-bold uppercase text-[11px] text-[#EDEDEB] group-hover/disc:text-[#FF4D00] switch-transition">
+          <span className="hidden 2xl:inline whitespace-nowrap tracking-wider font-bold uppercase text-[11px] text-[#EDEDEB] group-hover/disc:text-[#FF4D00] switch-transition">
             THE GOD CYPHER
           </span>
         </button>

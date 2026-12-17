@@ -1202,22 +1202,22 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                               {/* Windows Download */}
                               <button
                                 onClick={() => handleDownload(p, 'win')}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] hover:text-[#EDEDEB] font-mono font-bold text-xs switch-transition cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] hover:text-[#EDEDEB] font-mono font-bold text-xs switch-transition cursor-pointer whitespace-nowrap shrink-0"
                                 title={currentUser ? `Scarica pacchetto .ZIP per Windows 64-bit (${winSize})` : 'Registrazione gratuita obbligatoria per scaricare'}
                               >
-                                {currentUser ? <Download className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                                <span>{currentUser ? `Win64 (.ZIP ${winSize})` : '🔒 Registrati (Win64)'}</span>
+                                {currentUser ? <Download className="w-3.5 h-3.5 shrink-0" /> : <Lock className="w-3.5 h-3.5 shrink-0" />}
+                                <span>{currentUser ? `Win64 (.ZIP ${winSize})` : 'REGISTRATI (Win64)'}</span>
                               </button>
 
                               {/* Mac Download */}
                               {p.macDownloadUrl && (
                                 <button
                                   onClick={() => handleDownload(p, 'mac')}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] hover:border-[#FF4D00] text-[#EDEDEB] font-mono text-xs switch-transition cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] hover:border-[#FF4D00] text-[#EDEDEB] font-mono text-xs switch-transition cursor-pointer whitespace-nowrap shrink-0"
                                   title={currentUser ? `Scarica pacchetto .ZIP per macOS (${macSize})` : 'Registrazione gratuita obbligatoria per scaricare'}
                                 >
-                                  {currentUser ? <Download className="w-3.5 h-3.5 text-[#FF4D00]" /> : <Lock className="w-3.5 h-3.5 text-[#FF4D00]" />}
-                                  <span>{currentUser ? `macOS (.ZIP ${macSize})` : '🔒 Registrati (macOS)'}</span>
+                                  {currentUser ? <Download className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" /> : <Lock className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />}
+                                  <span>{currentUser ? `macOS (.ZIP ${macSize})` : 'REGISTRATI (macOS)'}</span>
                                 </button>
                               )}
                             </div>

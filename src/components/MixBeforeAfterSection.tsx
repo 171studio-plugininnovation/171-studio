@@ -126,7 +126,7 @@ export const MixBeforeAfterSection: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.12] pb-4">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-            [03 // MIX &amp; MASTER · PRIMA / DOPO]
+            [04 // MIX &amp; MASTER · PRIMA / DOPO]
           </span>
           <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
             Ascolta la Differenza: Prima &amp; Dopo

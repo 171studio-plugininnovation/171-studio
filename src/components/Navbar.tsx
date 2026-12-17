@@ -135,13 +135,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
         aria-label="Navigazione principale"
       >
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 xl:gap-3">
           
           {/* Brand Logo: 171 STUDIO [MESSINA] */}
           <button
             type="button"
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2.5 group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] rounded-sm p-0.5 cursor-pointer switch-transition"
+            className="flex items-center gap-2.5 group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] rounded-sm p-0.5 cursor-pointer switch-transition shrink-0"
             aria-label="Torna alla Home di 171 Studio"
           >
             <div className="relative rounded-sm bg-[#121212] border border-white/[0.12] group-hover:border-[#EDEDEB]/50 px-1.5 py-0.5 flex items-center justify-center switch-transition overflow-hidden shrink-0">
@@ -152,10 +152,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-heading font-bold text-sm sm:text-base uppercase tracking-[0.14em] text-[#EDEDEB] group-hover:text-[#FF4D00] switch-transition leading-none">
+              <span className="font-heading font-bold text-sm sm:text-base uppercase tracking-[0.14em] text-[#EDEDEB] group-hover:text-[#FF4D00] switch-transition leading-none whitespace-nowrap">
                 171 STUDIO
               </span>
-              <span className="hidden sm:inline-block font-mono text-[10px] tracking-[0.12em] uppercase text-neutral-400 border border-white/[0.12] bg-[#111111] px-1.5 py-0.5 rounded-sm leading-none">
+              <span className="hidden 2xl:inline font-mono text-[10px] tracking-[0.12em] uppercase text-neutral-400 border border-white/[0.12] bg-[#111111] px-1.5 py-0.5 rounded-sm leading-none whitespace-nowrap">
                 [MESSINA]
               </span>
             </div>
@@ -164,7 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Flat Control Room Navigation Links */}
           <div 
             ref={islandContainerRef}
-            className="hidden lg:flex items-center gap-1"
+            className="hidden lg:flex items-center gap-1.5 xl:gap-2"
             role="menubar"
           >
             {navItems.map((item) => {
@@ -183,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsPluginsMegaMenuOpen(false);
                     }
                   }}
-                  className={`relative px-2.5 py-1.5 rounded-sm text-[11px] font-mono uppercase tracking-[0.08em] switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer flex items-center gap-1.5 border ${
+                  className={`relative px-2.5 xl:px-3 py-1.5 rounded-sm text-[11px] font-mono uppercase tracking-[0.08em] switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer flex items-center gap-1.5 border whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#EDEDEB] bg-white/[0.06] border-white/[0.14]'
                       : 'text-neutral-400 border-transparent hover:text-[#EDEDEB] hover:bg-white/[0.04]'
@@ -195,10 +195,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <span>{item.label}</span>
                   {item.id === 'plugin-innovation' && (
-                    <ChevronDown className={`w-3 h-3 transition-transform duration-150 ${isPluginsMegaMenuOpen ? 'rotate-180 text-[#FF4D00]' : 'text-neutral-500'}`} />
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-150 shrink-0 ${isPluginsMegaMenuOpen ? 'rotate-180 text-[#FF4D00]' : 'text-neutral-500'}`} />
                   )}
                   {item.badge && (
-                    <span className="px-1 py-0.5 text-[9px] rounded-sm font-mono font-semibold bg-[#141414] text-neutral-300 border border-white/[0.12]">
+                    <span className="hidden xl:inline-flex px-1 py-0.5 text-[9px] rounded-sm font-mono font-semibold bg-[#141414] text-neutral-300 border border-white/[0.12] whitespace-nowrap">
                       {item.badge}
                     </span>
                   )}
@@ -214,39 +214,39 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right actions: Master Dashboard + Account/Auth + Audio visualizer + Booking CTA */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-1.5 xl:gap-3 shrink-0">
             {/* Master Dashboard access button */}
             {isMaster && onOpenMasterDashboard && (
               <button
                 type="button"
                 onClick={onOpenMasterDashboard}
-                className="px-2.5 py-1.5 rounded-sm bg-[#121212] hover:bg-[#FF4D00] border border-[#FF4D00]/60 hover:border-[#FF4D00] text-[#FF4D00] hover:text-[#0A0A0A] font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
+                className="px-2.5 xl:px-3 py-1.5 rounded-sm bg-[#121212] hover:bg-[#FF4D00] border border-[#FF4D00]/60 hover:border-[#FF4D00] text-[#FF4D00] hover:text-[#0A0A0A] font-mono text-[11px] uppercase tracking-wider flex items-center gap-1.5 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer whitespace-nowrap shrink-0"
                 title="Pannello di Amministrazione Master"
               >
-                <Shield className="w-3 h-3" />
+                <Shield className="w-3 h-3 shrink-0" />
                 <span className="font-bold">CMS</span>
               </button>
             )}
 
             {currentUser ? (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleNavClick('il-mio-account')}
-                  className={`px-2.5 py-1.5 rounded-sm border text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer ${
+                  className={`px-2.5 xl:px-3 py-1.5 rounded-sm border text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer whitespace-nowrap shrink-0 ${
                     currentPage === 'il-mio-account'
                       ? 'bg-[#EDEDEB] text-[#0A0A0A] border-[#EDEDEB] font-bold'
                       : 'bg-[#121212] hover:bg-white/[0.06] text-[#EDEDEB] border-white/[0.12]'
                   }`}
                 >
-                  <User className="w-3.5 h-3.5" />
+                  <User className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden xl:inline">{currentUser.name}</span>
                   <span className="xl:hidden">Account</span>
                 </button>
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-1.5 rounded-sm text-neutral-400 hover:text-[#E52521] hover:bg-white/[0.04] border border-transparent hover:border-white/[0.12] switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
+                  className="p-1.5 rounded-sm text-neutral-400 hover:text-[#E52521] hover:bg-white/[0.04] border border-transparent hover:border-white/[0.12] switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer shrink-0"
                   title="Disconnetti"
                   aria-label="Disconnetti"
                 >
@@ -257,24 +257,24 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => openAuthModal('Accedi per gestire prenotazioni, scaricare i plugin e usare il Key & BPM Finder')}
-                className="px-2.5 py-1.5 rounded-sm bg-[#121212] hover:bg-white/[0.06] border border-white/[0.12] hover:border-white/[0.24] text-neutral-300 hover:text-[#EDEDEB] text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
+                className="px-2.5 xl:px-3 py-1.5 rounded-sm bg-[#121212] hover:bg-white/[0.06] border border-white/[0.12] hover:border-white/[0.24] text-neutral-300 hover:text-[#EDEDEB] text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer whitespace-nowrap shrink-0"
               >
-                <LogIn className="w-3.5 h-3.5 text-[#FF4D00]" />
+                <LogIn className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
                 <span>Accedi</span>
               </button>
             )}
 
-            <div className="hidden lg:block">
+            <div className="hidden lg:block shrink-0">
               <AudioVisualizer interactive={true} instanceId="desktop-navbar" autoPlay={autoPlaySpotify} />
             </div>
 
             <button
               type="button"
               onClick={() => handleNavClick('prenota-sessione')}
-              className="whitespace-nowrap px-3.5 py-1.5 rounded-sm bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-bold text-xs uppercase tracking-[0.06em] flex items-center gap-2 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
+              className="whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-1.5 rounded-sm bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-bold text-xs uppercase tracking-[0.06em] flex items-center gap-2 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-[#E52521] motion-safe:animate-pulse shrink-0" aria-hidden="true" />
-              <span>Prenota una sessione</span>
+              <span>Prenota Sessione</span>
             </button>
           </div>
 
