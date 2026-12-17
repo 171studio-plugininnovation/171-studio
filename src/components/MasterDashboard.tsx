@@ -34,6 +34,16 @@ import {
   DEFAULT_FRONTPAGE_SPECS,
   DEFAULT_PAGE_VALUES,
   DEFAULT_PLUGIN_BENEFITS,
+  HomeSectionKey,
+  HomeSectionLayoutMode,
+  HomeSectionAspect,
+  HomeSectionScrim,
+  HomeSectionTextScale,
+  HomeSectionLayoutRule,
+  HomeLayoutConfig,
+  DEFAULT_HOME_LAYOUT_CONFIG,
+  HomeTextsConfig,
+  DEFAULT_HOME_TEXTS,
 } from '../types/cms';
 import { 
   getPayPalPaymentUrl, 
@@ -129,6 +139,146 @@ const HOME_SECTION_PHOTO_SLOTS: HomeSectionPhotoSlot[] = [
     defaultCaption: 'LOUNGE // VIA GIUSEPPE LA FARINA 171, MESSINA',
   },
 ];
+
+const HOME_LAYOUT_SECTIONS: Array<{ key: HomeSectionKey; label: string; desc: string }> = [
+  { key: 'hero', label: '00 Hero', desc: 'Testata Control Room & Photo Plate principale' },
+  { key: 'services', label: '01 Servizi', desc: 'Workflow operativo e lista servizi di regia' },
+  { key: 'gear', label: '02 Gear', desc: 'Hardware Spec Sheet & Signal Chain' },
+  { key: 'works', label: '03 Selected Works', desc: 'Vinyl Tracklist, crediti & player' },
+  { key: 'mix', label: '04 Mix', desc: 'Production Desk Raw vs Mastered' },
+  { key: 'booking', label: '05 Prenota', desc: 'Lounge Messina & modulo informazioni' },
+];
+
+const HOME_LAYOUT_MODE_OPTIONS: Array<{ value: HomeSectionLayoutMode; label: string }> = [
+  { value: 'overlap', label: 'Sovrapposto (Collage)' },
+  { value: 'split-left', label: 'Split · Foto a Sinistra' },
+  { value: 'split-right', label: 'Split · Foto a Destra' },
+  { value: 'stacked', label: 'Impilato (Verticale)' },
+  { value: 'text-only', label: 'Solo Testo (No Foto)' },
+];
+
+const HOME_LAYOUT_ASPECT_OPTIONS: Array<{ value: HomeSectionAspect; label: string }> = [
+  { value: 'aspect-[16/10]', label: '16:10 Editoriale' },
+  { value: 'aspect-[4/3]', label: '4:3 Classico' },
+  { value: 'aspect-video', label: '16:9 Cinema' },
+  { value: 'aspect-[21/9]', label: '21:9 Panoramico' },
+];
+
+const HOME_LAYOUT_SCRIM_OPTIONS: Array<{ value: HomeSectionScrim; label: string }> = [
+  { value: 'dark', label: 'Scuro (Alto Contrasto)' },
+  { value: 'medium', label: 'Medio (Bilanciato)' },
+  { value: 'light', label: 'Leggero (Foto Luminosa)' },
+];
+
+const HOME_LAYOUT_TEXT_SCALE_OPTIONS: Array<{ value: HomeSectionTextScale; label: string }> = [
+  { value: 'compact', label: 'Compatto' },
+  { value: 'normal', label: 'Standard' },
+  { value: 'large', label: 'Ampio (Hero)' },
+];
+
+function mergeHomeTexts(incoming?: Partial<HomeTextsConfig>): HomeTextsConfig {
+  return {
+    ...DEFAULT_HOME_TEXTS,
+    ...(incoming || {}),
+    servicesItems:
+      incoming?.servicesItems && incoming.servicesItems.length > 0
+        ? incoming.servicesItems.map((item, idx) => ({
+            ...(DEFAULT_HOME_TEXTS.servicesItems[idx] || DEFAULT_HOME_TEXTS.servicesItems[0]),
+            ...item,
+          }))
+        : DEFAULT_HOME_TEXTS.servicesItems.map((item) => ({ ...item })),
+    worksItems:
+      incoming?.worksItems && incoming.worksItems.length > 0
+        ? incoming.worksItems.map((item, idx) => ({
+            ...(DEFAULT_HOME_TEXTS.worksItems[idx] || DEFAULT_HOME_TEXTS.worksItems[0]),
+            ...item,
+          }))
+        : DEFAULT_HOME_TEXTS.worksItems.map((item) => ({ ...item })),
+  };
+}
+
+function mergeHomeLayoutConfig(incoming?: Partial<HomeLayoutConfig>): HomeLayoutConfig {
+  return {
+    hero: { ...DEFAULT_HOME_LAYOUT_CONFIG.hero, ...(incoming?.hero || {}) },
+    services: { ...DEFAULT_HOME_LAYOUT_CONFIG.services, ...(incoming?.services || {}) },
+    gear: { ...DEFAULT_HOME_LAYOUT_CONFIG.gear, ...(incoming?.gear || {}) },
+    works: { ...DEFAULT_HOME_LAYOUT_CONFIG.works, ...(incoming?.works || {}) },
+    mix: { ...DEFAULT_HOME_LAYOUT_CONFIG.mix, ...(incoming?.mix || {}) },
+    booking: { ...DEFAULT_HOME_LAYOUT_CONFIG.booking, ...(incoming?.booking || {}) },
+  };
+}
+
+function LayoutWireframePreview({ rule }: { rule: HomeSectionLayoutRule }) {
+  const scrimOverlay =
+    rule.scrim === 'dark'
+      ? 'bg-black/70'
+      : rule.scrim === 'medium'
+        ? 'bg-black/45'
+        : 'bg-black/20';
+  const textLines =
+    rule.textScale === 'compact' ? 'h-1.5' : rule.textScale === 'large' ? 'h-2.5' : 'h-2';
+
+  if (rule.mode === 'text-only') {
+    return (
+      <div className="h-16 w-full rounded-sm bg-[#0A0A0A] border border-white/[0.12] p-2.5 flex flex-col justify-center gap-1.5">
+        <div className="w-1/3 h-1.5 bg-[#FF4D00]/80 rounded-[1px]" />
+        <div className={`w-4/5 ${textLines} bg-[#EDEDEB]/85 rounded-[1px]`} />
+        <div className="w-3/5 h-1.5 bg-[#888885]/60 rounded-[1px]" />
+      </div>
+    );
+  }
+
+  if (rule.mode === 'stacked') {
+    return (
+      <div className="h-16 w-full rounded-sm bg-[#0A0A0A] border border-white/[0.12] p-1.5 flex flex-col gap-1">
+        <div className="flex-1 rounded-[1px] bg-[#141414] border border-white/[0.12] relative overflow-hidden flex items-center justify-center">
+          <div className={`absolute inset-0 ${scrimOverlay}`} />
+          <span className="relative text-[8px] font-mono text-[#888885]">IMG</span>
+        </div>
+        <div className="h-5 rounded-[1px] bg-[#141414] border border-white/[0.12] px-1.5 flex items-center gap-1">
+          <div className="w-2 h-1.5 bg-[#FF4D00]" />
+          <div className={`flex-1 ${textLines} bg-[#EDEDEB]/75`} />
+        </div>
+      </div>
+    );
+  }
+
+  if (rule.mode === 'split-left' || rule.mode === 'split-right') {
+    const imgFirst = rule.mode === 'split-left';
+    return (
+      <div className="h-16 w-full rounded-sm bg-[#0A0A0A] border border-white/[0.12] p-1.5 grid grid-cols-12 gap-1.5">
+        <div
+          className={`${imgFirst ? 'col-span-5 order-1' : 'col-span-5 order-2'} rounded-[1px] bg-[#141414] border border-white/[0.12] relative overflow-hidden flex items-center justify-center`}
+        >
+          <div className={`absolute inset-0 ${scrimOverlay}`} />
+          <span className="relative text-[8px] font-mono text-[#888885]">IMG</span>
+        </div>
+        <div
+          className={`${imgFirst ? 'col-span-7 order-2' : 'col-span-7 order-1'} rounded-[1px] bg-[#141414] border border-white/[0.12] p-1.5 flex flex-col justify-center gap-1`}
+        >
+          <div className="w-1/2 h-1 bg-[#FF4D00]" />
+          <div className={`w-full ${textLines} bg-[#EDEDEB]/80`} />
+          <div className="w-3/4 h-1 bg-[#888885]/60" />
+        </div>
+      </div>
+    );
+  }
+
+  // overlap
+  return (
+    <div className="h-16 w-full rounded-sm bg-[#0A0A0A] border border-white/[0.12] p-1.5 relative overflow-hidden">
+      <div className="absolute right-1.5 top-1.5 bottom-1.5 w-[64%] rounded-[1px] bg-[#141414] border border-white/[0.12] overflow-hidden flex items-center justify-end pr-2">
+        <div className={`absolute inset-0 ${scrimOverlay}`} />
+        <span className="relative text-[8px] font-mono text-[#888885]">IMG</span>
+      </div>
+      <div className="relative z-10 w-[56%] h-full rounded-[1px] bg-[#0A0A0A]/95 border border-[#FF4D00]/40 p-1.5 flex flex-col justify-center gap-1">
+        <div className="w-2/5 h-1 bg-[#FF4D00]" />
+        <div className={`w-full ${textLines} bg-[#EDEDEB]/85`} />
+        <div className="w-4/5 h-1 bg-[#888885]/60" />
+      </div>
+    </div>
+  );
+}
 
 function compressHomePhotoToJpegDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -347,6 +497,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     aboutValues: siteContent.aboutValues || DEFAULT_PAGE_VALUES,
     pluginBenefits: siteContent.pluginBenefits || DEFAULT_PLUGIN_BENEFITS,
     albumPlayer: siteContent.albumPlayer || DEFAULT_ALBUM_CONFIG,
+    homeTexts: mergeHomeTexts(siteContent.homeTexts),
+    homeLayoutConfig: mergeHomeLayoutConfig(siteContent.homeLayoutConfig),
     emailWebhookUrl: siteContent.emailWebhookUrl || (import.meta as any).env?.VITE_EMAIL_WEBHOOK_URL || '',
     emailjsServiceId: siteContent.emailjsServiceId || '',
     emailjsTemplateIdReceipt: siteContent.emailjsTemplateIdReceipt || '',
@@ -407,6 +559,16 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     ...(siteContent.emailTemplates || {}),
   }));
 
+  const [openHomeTextGroups, setOpenHomeTextGroups] = useState<Record<string, boolean>>({
+    landing: true,
+    hero: true,
+    services: false,
+    gear: false,
+    works: false,
+    mix: false,
+    booking: false,
+  });
+
   const hasInitializedCmsFormRef = React.useRef(false);
 
   // Initialize local CMS & email template drafts once when Firestore loads siteContent
@@ -421,6 +583,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
         aboutValues: siteContent.aboutValues || prev.aboutValues || DEFAULT_PAGE_VALUES,
         pluginBenefits: siteContent.pluginBenefits || prev.pluginBenefits || DEFAULT_PLUGIN_BENEFITS,
         albumPlayer: siteContent.albumPlayer || prev.albumPlayer || DEFAULT_ALBUM_CONFIG,
+        homeTexts: mergeHomeTexts(siteContent.homeTexts || prev.homeTexts),
+        homeLayoutConfig: mergeHomeLayoutConfig(siteContent.homeLayoutConfig || prev.homeLayoutConfig),
       }));
       if (siteContent.emailTemplates) {
         setEmailTemplatesForm({
@@ -497,6 +661,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
       calendarSettings: siteContent.calendarSettings,
       registrationDiscountEnabled: siteContent.registrationDiscountEnabled,
       homeSectionPhotos: formData.homeSectionPhotos,
+      homeTexts: formData.homeTexts,
+      homeLayoutConfig: formData.homeLayoutConfig,
     });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3500);
@@ -541,6 +707,108 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     updateSiteContent({ homeSectionPhotos: {} });
     setDeskActionNotice('Foto Sezioni Home ripristinate ai valori di default e sincronizzate su Firestore!');
     setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const handleSaveHomeLayoutConfig = () => {
+    const merged = mergeHomeLayoutConfig(formData.homeLayoutConfig);
+    setFormData((prev) => ({ ...prev, homeLayoutConfig: merged }));
+    updateSiteContent({ homeLayoutConfig: merged });
+    setDeskActionNotice('Layout Immagini & Scritte salvato e sincronizzato su Firestore!');
+    setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const handleResetHomeLayoutConfig = () => {
+    const reset = mergeHomeLayoutConfig(DEFAULT_HOME_LAYOUT_CONFIG);
+    setFormData((prev) => ({ ...prev, homeLayoutConfig: reset }));
+    updateSiteContent({ homeLayoutConfig: reset });
+    setDeskActionNotice('Layout Home ripristinato ai valori di default e sincronizzato su Firestore!');
+    setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const handleApplyHomeLayoutPreset = (preset: 'overlap' | 'split' | 'stacked') => {
+    const nextConfig: HomeLayoutConfig =
+      preset === 'overlap'
+        ? {
+            hero: { mode: 'overlap', aspect: 'aspect-[16/10]', scrim: 'dark', textScale: 'large' },
+            services: { mode: 'overlap', aspect: 'aspect-[4/3]', scrim: 'medium', textScale: 'normal' },
+            gear: { mode: 'overlap', aspect: 'aspect-[4/3]', scrim: 'medium', textScale: 'normal' },
+            works: { mode: 'overlap', aspect: 'aspect-[4/3]', scrim: 'medium', textScale: 'normal' },
+            mix: { mode: 'overlap', aspect: 'aspect-[16/10]', scrim: 'dark', textScale: 'normal' },
+            booking: { mode: 'overlap', aspect: 'aspect-[4/3]', scrim: 'dark', textScale: 'normal' },
+          }
+        : preset === 'split'
+          ? {
+              hero: { mode: 'split-right', aspect: 'aspect-[16/10]', scrim: 'medium', textScale: 'large' },
+              services: { mode: 'split-right', aspect: 'aspect-[4/3]', scrim: 'light', textScale: 'normal' },
+              gear: { mode: 'split-left', aspect: 'aspect-[4/3]', scrim: 'light', textScale: 'normal' },
+              works: { mode: 'split-right', aspect: 'aspect-[4/3]', scrim: 'light', textScale: 'normal' },
+              mix: { mode: 'split-left', aspect: 'aspect-video', scrim: 'medium', textScale: 'normal' },
+              booking: { mode: 'split-left', aspect: 'aspect-[4/3]', scrim: 'dark', textScale: 'normal' },
+            }
+          : {
+              hero: { mode: 'stacked', aspect: 'aspect-[21/9]', scrim: 'dark', textScale: 'normal' },
+              services: { mode: 'stacked', aspect: 'aspect-video', scrim: 'medium', textScale: 'compact' },
+              gear: { mode: 'stacked', aspect: 'aspect-video', scrim: 'medium', textScale: 'compact' },
+              works: { mode: 'stacked', aspect: 'aspect-video', scrim: 'medium', textScale: 'compact' },
+              mix: { mode: 'stacked', aspect: 'aspect-[21/9]', scrim: 'dark', textScale: 'compact' },
+              booking: { mode: 'stacked', aspect: 'aspect-video', scrim: 'dark', textScale: 'normal' },
+            };
+
+    setFormData((prev) => ({ ...prev, homeLayoutConfig: nextConfig }));
+    setDeskActionNotice(
+      `Preset "${preset === 'overlap' ? 'Collage Sovrapposto' : preset === 'split' ? 'Split Editoriale' : 'Impilato Compatto'}" applicato! Clicca "Salva Layout" per pubblicare.`
+    );
+    setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const updateHomeLayoutRule = <K extends keyof HomeSectionLayoutRule>(
+    sectionKey: HomeSectionKey,
+    field: K,
+    value: HomeSectionLayoutRule[K]
+  ) => {
+    setFormData((prev) => {
+      const current = mergeHomeLayoutConfig(prev.homeLayoutConfig);
+      return {
+        ...prev,
+        homeLayoutConfig: {
+          ...current,
+          [sectionKey]: {
+            ...current[sectionKey],
+            [field]: value,
+          },
+        },
+      };
+    });
+  };
+
+  const handleSaveHomeTexts = () => {
+    const merged = mergeHomeTexts(formData.homeTexts);
+    setFormData((prev) => ({ ...prev, homeTexts: merged }));
+    updateSiteContent({ homeTexts: merged });
+    setDeskActionNotice('Tutte le scritte della Home salvate e sincronizzate su Firestore!');
+    setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const handleResetHomeTexts = () => {
+    const reset = mergeHomeTexts(DEFAULT_HOME_TEXTS);
+    setFormData((prev) => ({ ...prev, homeTexts: reset }));
+    updateSiteContent({ homeTexts: reset });
+    setDeskActionNotice('Scritte della Home ripristinate ai valori di default e sincronizzate su Firestore!');
+    setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const updateHomeTextField = <K extends keyof HomeTextsConfig>(field: K, value: HomeTextsConfig[K]) => {
+    setFormData((prev) => ({
+      ...prev,
+      homeTexts: {
+        ...mergeHomeTexts(prev.homeTexts),
+        [field]: value,
+      },
+    }));
+  };
+
+  const toggleHomeTextGroup = (groupKey: string) => {
+    setOpenHomeTextGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
   };
 
   const handleResetFrontpage = () => {
@@ -2299,6 +2567,837 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  })}
  </div>
  </div>
+
+ {/* Modificatore Layout Immagini & Scritte */}
+ <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-6">
+   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
+     <div>
+       <h3 className="text-lg font-heading font-bold text-[#EDEDEB] flex items-center gap-2">
+         <Sliders className="w-5 h-5 text-[#FF4D00]" />
+         <span>Modificatore Layout Immagini &amp; Scritte</span>
+       </h3>
+       <p className="text-xs text-[#888885] mt-1">
+         Controlla disposizione di foto e testi, proporzioni, contrasto scrim e scala tipografica per ogni sezione della Home.
+       </p>
+     </div>
+     <div className="flex flex-wrap items-center gap-2">
+       <button
+         type="button"
+         onClick={handleResetHomeLayoutConfig}
+         className="px-3.5 py-2 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-neutral-500 text-xs font-mono text-[#EDEDEB]/80 flex items-center gap-1.5 transition-colors cursor-pointer"
+       >
+         <RotateCcw className="w-3.5 h-3.5" />
+         <span>Ripristina Layout</span>
+       </button>
+       <button
+         type="button"
+         onClick={handleSaveHomeLayoutConfig}
+         className="px-4 py-2 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-neutral-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+       >
+         <Save className="w-3.5 h-3.5" />
+         <span>Salva Layout</span>
+       </button>
+     </div>
+   </div>
+
+   {/* 3 Quick Global Presets */}
+   <div className="p-4 rounded-sm bg-[#0A0A0A] border border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+     <span className="text-[11px] font-mono uppercase tracking-wider text-[#888885]">
+       Preset Globali Rapidi:
+     </span>
+     <div className="flex flex-wrap gap-2">
+       <button
+         type="button"
+         onClick={() => handleApplyHomeLayoutPreset('overlap')}
+         className="px-3 py-1.5 rounded-sm bg-[#141414] hover:border-[#FF4D00] border border-white/[0.12] text-xs font-mono text-[#EDEDEB] transition-colors cursor-pointer"
+       >
+         Collage Sovrapposto
+       </button>
+       <button
+         type="button"
+         onClick={() => handleApplyHomeLayoutPreset('split')}
+         className="px-3 py-1.5 rounded-sm bg-[#141414] hover:border-[#FF4D00] border border-white/[0.12] text-xs font-mono text-[#EDEDEB] transition-colors cursor-pointer"
+       >
+         Split Editoriale
+       </button>
+       <button
+         type="button"
+         onClick={() => handleApplyHomeLayoutPreset('stacked')}
+         className="px-3 py-1.5 rounded-sm bg-[#141414] hover:border-[#FF4D00] border border-white/[0.12] text-xs font-mono text-[#EDEDEB] transition-colors cursor-pointer"
+       >
+         Impilato Compatto
+       </button>
+     </div>
+   </div>
+
+   {/* Per-section Layout Controls + Wireframe Preview */}
+   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+     {HOME_LAYOUT_SECTIONS.map((sec) => {
+       const currentLayout = mergeHomeLayoutConfig(formData.homeLayoutConfig);
+       const rule = currentLayout[sec.key];
+       return (
+         <div
+           key={sec.key}
+           className="p-4 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-3"
+         >
+           <div className="flex items-start justify-between gap-3">
+             <div>
+               <span className="text-xs font-mono uppercase font-bold text-[#FF4D00] block">
+                 {sec.label}
+               </span>
+               <span className="text-[11px] text-[#888885]">{sec.desc}</span>
+             </div>
+             <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-sm bg-[#141414] border border-white/[0.12] text-[#EDEDEB]/80 shrink-0">
+               {rule.mode}
+             </span>
+           </div>
+
+           <LayoutWireframePreview rule={rule} />
+
+           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Disposizione (Mode)
+               </label>
+               <select
+                 value={rule.mode}
+                 onChange={(e) =>
+                   updateHomeLayoutRule(sec.key, 'mode', e.target.value as HomeSectionLayoutMode)
+                 }
+                 className="w-full px-2.5 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               >
+                 {HOME_LAYOUT_MODE_OPTIONS.map((opt) => (
+                   <option key={opt.value} value={opt.value}>
+                     {opt.label}
+                   </option>
+                 ))}
+               </select>
+             </div>
+
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Proporzioni Foto (Aspect)
+               </label>
+               <select
+                 value={rule.aspect}
+                 onChange={(e) =>
+                   updateHomeLayoutRule(sec.key, 'aspect', e.target.value as HomeSectionAspect)
+                 }
+                 className="w-full px-2.5 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               >
+                 {HOME_LAYOUT_ASPECT_OPTIONS.map((opt) => (
+                   <option key={opt.value} value={opt.value}>
+                     {opt.label}
+                   </option>
+                 ))}
+               </select>
+             </div>
+
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Contrasto Scrim
+               </label>
+               <select
+                 value={rule.scrim}
+                 onChange={(e) =>
+                   updateHomeLayoutRule(sec.key, 'scrim', e.target.value as HomeSectionScrim)
+                 }
+                 className="w-full px-2.5 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               >
+                 {HOME_LAYOUT_SCRIM_OPTIONS.map((opt) => (
+                   <option key={opt.value} value={opt.value}>
+                     {opt.label}
+                   </option>
+                 ))}
+               </select>
+             </div>
+
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Scala Testi (Text Scale)
+               </label>
+               <select
+                 value={rule.textScale}
+                 onChange={(e) =>
+                   updateHomeLayoutRule(sec.key, 'textScale', e.target.value as HomeSectionTextScale)
+                 }
+                 className="w-full px-2.5 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               >
+                 {HOME_LAYOUT_TEXT_SCALE_OPTIONS.map((opt) => (
+                   <option key={opt.value} value={opt.value}>
+                     {opt.label}
+                   </option>
+                 ))}
+               </select>
+             </div>
+           </div>
+         </div>
+       );
+     })}
+   </div>
+ </div>
+
+ {/* Editor Completo Tutte le Scritte della Home */}
+ {(() => {
+   const ht = mergeHomeTexts(formData.homeTexts);
+   return (
+     <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-5">
+       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
+         <div>
+           <h3 className="text-lg font-heading font-bold text-[#EDEDEB] flex items-center gap-2">
+             <Edit3 className="w-5 h-5 text-[#FF4D00]" />
+             <span>Editor Completo Tutte le Scritte della Home</span>
+           </h3>
+           <p className="text-xs text-[#888885] mt-1">
+             Modifica ogni singolo testo, etichetta, bottone, servizio e credito mostrato nella Home Page.
+           </p>
+         </div>
+         <div className="flex flex-wrap items-center gap-2">
+           <button
+             type="button"
+             onClick={handleResetHomeTexts}
+             className="px-3.5 py-2 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-neutral-500 text-xs font-mono text-[#EDEDEB]/80 flex items-center gap-1.5 transition-colors cursor-pointer"
+           >
+             <RotateCcw className="w-3.5 h-3.5" />
+             <span>Ripristina Scritte Default</span>
+           </button>
+           <button
+             type="button"
+             onClick={handleSaveHomeTexts}
+             className="px-4 py-2 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-neutral-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+           >
+             <Save className="w-3.5 h-3.5" />
+             <span>Salva Tutte le Scritte</span>
+           </button>
+         </div>
+       </div>
+
+       {/* Group 1: Landing & Top Bar */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('landing')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             Landing &amp; Top Bar
+           </span>
+           {openHomeTextGroups.landing ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.landing && (
+           <div className="p-4 border-t border-white/[0.12] grid grid-cols-1 md:grid-cols-3 gap-3">
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Top Bar Address
+               </label>
+               <input
+                 type="text"
+                 value={ht.topBarAddress}
+                 onChange={(e) => updateHomeTextField('topBarAddress', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               />
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Landing Bottom Text
+               </label>
+               <input
+                 type="text"
+                 value={ht.landingBottomText}
+                 onChange={(e) => updateHomeTextField('landingBottomText', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               />
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Bottone Ingresso (Enter)
+               </label>
+               <input
+                 type="text"
+                 value={ht.enterButtonText}
+                 onChange={(e) => updateHomeTextField('enterButtonText', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+               />
+             </div>
+           </div>
+         )}
+       </div>
+
+       {/* Group 2: 00 Hero */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('hero')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             00 Hero · Control Room &amp; Telemetria
+           </span>
+           {openHomeTextGroups.hero ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.hero && (
+           <div className="p-4 border-t border-white/[0.12] space-y-3">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Eyebrow Hero
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.heroEyebrow}
+                   onChange={(e) => updateHomeTextField('heroEyebrow', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Headline Principale
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.heroHeadline}
+                   onChange={(e) => updateHomeTextField('heroHeadline', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-bold"
+                 />
+               </div>
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Sottotitolo Hero
+               </label>
+               <textarea
+                 rows={2}
+                 value={ht.heroSubtitle}
+                 onChange={(e) => updateHomeTextField('heroSubtitle', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+               />
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   CTA Primaria
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.heroCtaPrimary}
+                   onChange={(e) => updateHomeTextField('heroCtaPrimary', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   CTA Secondaria
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.heroCtaSecondary}
+                   onChange={(e) => updateHomeTextField('heroCtaSecondary', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                 />
+               </div>
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-white/[0.12]">
+               <div className="space-y-1.5">
+                 <label className="block text-[10px] font-mono uppercase text-[#888885]">
+                   Telemetria 1 (Label / Valore)
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.telemetryLabel1}
+                   onChange={(e) => updateHomeTextField('telemetryLabel1', e.target.value)}
+                   className="w-full px-2.5 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#888885] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+                 <input
+                   type="text"
+                   value={ht.telemetryVal1}
+                   onChange={(e) => updateHomeTextField('telemetryVal1', e.target.value)}
+                   className="w-full px-2.5 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div className="space-y-1.5">
+                 <label className="block text-[10px] font-mono uppercase text-[#888885]">
+                   Telemetria 2 (Label / Valore)
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.telemetryLabel2}
+                   onChange={(e) => updateHomeTextField('telemetryLabel2', e.target.value)}
+                   className="w-full px-2.5 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#888885] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+                 <input
+                   type="text"
+                   value={ht.telemetryVal2}
+                   onChange={(e) => updateHomeTextField('telemetryVal2', e.target.value)}
+                   className="w-full px-2.5 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div className="space-y-1.5">
+                 <label className="block text-[10px] font-mono uppercase text-[#888885]">
+                   Telemetria 3 (Label / Valore)
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.telemetryLabel3}
+                   onChange={(e) => updateHomeTextField('telemetryLabel3', e.target.value)}
+                   className="w-full px-2.5 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#888885] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+                 <input
+                   type="text"
+                   value={ht.telemetryVal3}
+                   onChange={(e) => updateHomeTextField('telemetryVal3', e.target.value)}
+                   className="w-full px-2.5 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+             </div>
+           </div>
+         )}
+       </div>
+
+       {/* Group 3: 01 Servizi (Titoli + 4 righe) */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('services')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             01 Servizi (Titoli + 4 righe)
+           </span>
+           {openHomeTextGroups.services ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.services && (
+           <div className="p-4 border-t border-white/[0.12] space-y-4">
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Eyebrow Servizi
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.servicesEyebrow}
+                   onChange={(e) => updateHomeTextField('servicesEyebrow', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Titolo Servizi
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.servicesTitle}
+                   onChange={(e) => updateHomeTextField('servicesTitle', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-bold"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Suggerimento Destra
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.servicesHint}
+                   onChange={(e) => updateHomeTextField('servicesHint', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                 />
+               </div>
+             </div>
+
+             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-white/[0.12]">
+               {ht.servicesItems.map((srv, idx) => (
+                 <div
+                   key={`${srv.num}-${idx}`}
+                   className="p-3 rounded-sm bg-[#141414] border border-white/[0.12] space-y-2"
+                 >
+                   <div className="grid grid-cols-4 gap-2">
+                     <input
+                       type="text"
+                       value={srv.num}
+                       onChange={(e) => {
+                         const next = ht.servicesItems.map((item, i) =>
+                           i === idx ? { ...item, num: e.target.value } : item
+                         );
+                         updateHomeTextField('servicesItems', next);
+                       }}
+                       placeholder="01"
+                       className="col-span-1 px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#FF4D00] font-mono focus:border-[#FF4D00] outline-none"
+                     />
+                     <input
+                       type="text"
+                       value={srv.title}
+                       onChange={(e) => {
+                         const next = ht.servicesItems.map((item, i) =>
+                           i === idx ? { ...item, title: e.target.value } : item
+                         );
+                         updateHomeTextField('servicesItems', next);
+                       }}
+                       placeholder="Titolo Servizio"
+                       className="col-span-3 px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-bold focus:border-[#FF4D00] outline-none"
+                     />
+                   </div>
+                   <input
+                     type="text"
+                     value={srv.summary}
+                     onChange={(e) => {
+                       const next = ht.servicesItems.map((item, i) =>
+                         i === idx ? { ...item, summary: e.target.value } : item
+                       );
+                       updateHomeTextField('servicesItems', next);
+                     }}
+                     placeholder="Descrizione breve"
+                     className="w-full px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                   />
+                   <input
+                     type="text"
+                     value={srv.specs}
+                     onChange={(e) => {
+                       const next = ht.servicesItems.map((item, i) =>
+                         i === idx ? { ...item, specs: e.target.value } : item
+                       );
+                       updateHomeTextField('servicesItems', next);
+                     }}
+                     placeholder="Specifiche tecniche"
+                     className="w-full px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-[11px] text-[#888885] font-mono focus:border-[#FF4D00] outline-none"
+                   />
+                 </div>
+               ))}
+             </div>
+           </div>
+         )}
+       </div>
+
+       {/* Group 4: 02 Gear */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('gear')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             02 Gear · Signal Chain
+           </span>
+           {openHomeTextGroups.gear ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.gear && (
+           <div className="p-4 border-t border-white/[0.12] grid grid-cols-1 md:grid-cols-3 gap-3">
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Eyebrow Gear
+               </label>
+               <input
+                 type="text"
+                 value={ht.gearEyebrow}
+                 onChange={(e) => updateHomeTextField('gearEyebrow', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               />
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Titolo Gear
+               </label>
+               <input
+                 type="text"
+                 value={ht.gearTitle}
+                 onChange={(e) => updateHomeTextField('gearTitle', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-bold"
+               />
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Testo Bottone
+               </label>
+               <input
+                 type="text"
+                 value={ht.gearButtonText}
+                 onChange={(e) => updateHomeTextField('gearButtonText', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+               />
+             </div>
+           </div>
+         )}
+       </div>
+
+       {/* Group 5: 03 Selected Works (Titoli + 6 tracce) */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('works')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             03 Selected Works (Titoli + 6 tracce)
+           </span>
+           {openHomeTextGroups.works ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.works && (
+           <div className="p-4 border-t border-white/[0.12] space-y-4">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Eyebrow Selected Works
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.worksEyebrow}
+                   onChange={(e) => updateHomeTextField('worksEyebrow', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Titolo Selected Works
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.worksTitle}
+                   onChange={(e) => updateHomeTextField('worksTitle', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-bold"
+                 />
+               </div>
+             </div>
+
+             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-white/[0.12]">
+               {ht.worksItems.map((wrk, idx) => (
+                 <div
+                   key={`${wrk.side}-${idx}`}
+                   className="p-3 rounded-sm bg-[#141414] border border-white/[0.12] space-y-2"
+                 >
+                   <div className="grid grid-cols-6 gap-2">
+                     <input
+                       type="text"
+                       value={wrk.side}
+                       onChange={(e) => {
+                         const next = ht.worksItems.map((item, i) =>
+                           i === idx ? { ...item, side: e.target.value } : item
+                         );
+                         updateHomeTextField('worksItems', next);
+                       }}
+                       placeholder="A1"
+                       className="col-span-1 px-2 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#FF4D00] font-mono focus:border-[#FF4D00] outline-none"
+                     />
+                     <input
+                       type="text"
+                       value={wrk.title}
+                       onChange={(e) => {
+                         const next = ht.worksItems.map((item, i) =>
+                           i === idx ? { ...item, title: e.target.value } : item
+                         );
+                         updateHomeTextField('worksItems', next);
+                       }}
+                       placeholder="Titolo Brano"
+                       className="col-span-3 px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-bold focus:border-[#FF4D00] outline-none"
+                     />
+                     <select
+                       value={wrk.hrefType || 'spotify'}
+                       onChange={(e) => {
+                         const next = ht.worksItems.map((item, i) =>
+                           i === idx
+                             ? {
+                                 ...item,
+                                 hrefType: e.target.value as 'spotify' | 'youtube' | 'internal',
+                               }
+                             : item
+                         );
+                         updateHomeTextField('worksItems', next);
+                       }}
+                       className="col-span-2 px-2 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-[11px] text-[#EDEDEB] font-mono focus:border-[#FF4D00] outline-none"
+                     >
+                       <option value="spotify">Spotify</option>
+                       <option value="youtube">YouTube</option>
+                       <option value="internal">Album 171</option>
+                     </select>
+                   </div>
+                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                     <input
+                       type="text"
+                       value={wrk.artist}
+                       onChange={(e) => {
+                         const next = ht.worksItems.map((item, i) =>
+                           i === idx ? { ...item, artist: e.target.value } : item
+                         );
+                         updateHomeTextField('worksItems', next);
+                       }}
+                       placeholder="Artista"
+                       className="w-full px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                     />
+                     <input
+                       type="text"
+                       value={wrk.role}
+                       onChange={(e) => {
+                         const next = ht.worksItems.map((item, i) =>
+                           i === idx ? { ...item, role: e.target.value } : item
+                         );
+                         updateHomeTextField('worksItems', next);
+                       }}
+                       placeholder="Ruolo / Credito"
+                       className="w-full px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-[11px] text-[#888885] font-mono focus:border-[#FF4D00] outline-none"
+                     />
+                   </div>
+                 </div>
+               ))}
+             </div>
+           </div>
+         )}
+       </div>
+
+       {/* Group 6: 04 Mix */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('mix')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             04 Mix · Before / After
+           </span>
+           {openHomeTextGroups.mix ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.mix && (
+           <div className="p-4 border-t border-white/[0.12] grid grid-cols-1 md:grid-cols-2 gap-3">
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Eyebrow Mix
+               </label>
+               <input
+                 type="text"
+                 value={ht.mixEyebrow}
+                 onChange={(e) => updateHomeTextField('mixEyebrow', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+               />
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Titolo Mix
+               </label>
+               <input
+                 type="text"
+                 value={ht.mixTitle}
+                 onChange={(e) => updateHomeTextField('mixTitle', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-bold"
+               />
+             </div>
+           </div>
+         )}
+       </div>
+
+       {/* Group 7: 05 Prenota */}
+       <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
+         <button
+           type="button"
+           onClick={() => toggleHomeTextGroup('booking')}
+           className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-[#141414] transition-colors cursor-pointer"
+         >
+           <span className="text-xs font-mono uppercase font-bold text-[#FF4D00]">
+             05 Prenota · Lounge &amp; Richiedi Info
+           </span>
+           {openHomeTextGroups.booking ? (
+             <ChevronUp className="w-4 h-4 text-[#888885]" />
+           ) : (
+             <ChevronDown className="w-4 h-4 text-[#888885]" />
+           )}
+         </button>
+         {openHomeTextGroups.booking && (
+           <div className="p-4 border-t border-white/[0.12] space-y-3">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Eyebrow Prenota
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.bookingEyebrow}
+                   onChange={(e) => updateHomeTextField('bookingEyebrow', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Titolo Prenota
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.bookingTitle}
+                   onChange={(e) => updateHomeTextField('bookingTitle', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-bold"
+                 />
+               </div>
+             </div>
+             <div>
+               <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                 Sottotitolo Prenota
+               </label>
+               <textarea
+                 rows={2}
+                 value={ht.bookingSubtitle}
+                 onChange={(e) => updateHomeTextField('bookingSubtitle', e.target.value)}
+                 className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+               />
+             </div>
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Indirizzo Studio
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.bookingAddress}
+                   onChange={(e) => updateHomeTextField('bookingAddress', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none font-mono"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   CTA Primaria Prenota
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.bookingCtaPrimary}
+                   onChange={(e) => updateHomeTextField('bookingCtaPrimary', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                 />
+               </div>
+               <div>
+                 <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
+                   Titolo Modulo Info
+                 </label>
+                 <input
+                   type="text"
+                   value={ht.bookingFormTitle}
+                   onChange={(e) => updateHomeTextField('bookingFormTitle', e.target.value)}
+                   className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] focus:border-[#FF4D00] outline-none"
+                 />
+               </div>
+             </div>
+           </div>
+         )}
+       </div>
+     </div>
+   );
+ })()}
  </div>
  )}
 

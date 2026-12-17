@@ -399,6 +399,183 @@ export const DEFAULT_PLUGIN_BENEFITS: PluginBenefitItem[] = [
   },
 ];
 
+export type HomeSectionKey = 'hero' | 'services' | 'gear' | 'works' | 'mix' | 'booking';
+export type HomeSectionLayoutMode = 'overlap' | 'split-left' | 'split-right' | 'stacked' | 'text-only';
+export type HomeSectionAspect = 'aspect-[16/10]' | 'aspect-[4/3]' | 'aspect-video' | 'aspect-[21/9]';
+export type HomeSectionScrim = 'dark' | 'medium' | 'light';
+export type HomeSectionTextScale = 'compact' | 'normal' | 'large';
+
+export interface HomeSectionLayoutRule {
+  mode: HomeSectionLayoutMode;
+  aspect: HomeSectionAspect;
+  scrim: HomeSectionScrim;
+  textScale: HomeSectionTextScale;
+}
+
+export type HomeLayoutConfig = Record<HomeSectionKey, HomeSectionLayoutRule>;
+
+export const DEFAULT_HOME_LAYOUT_CONFIG: HomeLayoutConfig = {
+  hero: { mode: 'overlap', aspect: 'aspect-[16/10]', scrim: 'dark', textScale: 'normal' },
+  services: { mode: 'overlap', aspect: 'aspect-[4/3]', scrim: 'medium', textScale: 'normal' },
+  gear: { mode: 'split-left', aspect: 'aspect-[4/3]', scrim: 'medium', textScale: 'normal' },
+  works: { mode: 'overlap', aspect: 'aspect-[4/3]', scrim: 'medium', textScale: 'normal' },
+  mix: { mode: 'overlap', aspect: 'aspect-[16/10]', scrim: 'dark', textScale: 'normal' },
+  booking: { mode: 'split-left', aspect: 'aspect-[4/3]', scrim: 'dark', textScale: 'normal' },
+};
+
+export interface HomeServiceTextItem {
+  num: string;
+  title: string;
+  summary: string;
+  specs: string;
+}
+
+export interface HomeWorkTextItem {
+  side: string;
+  artist: string;
+  title: string;
+  role: string;
+  hrefType?: 'spotify' | 'youtube' | 'internal';
+}
+
+export interface HomeTextsConfig {
+  topBarAddress: string;
+  landingBottomText: string;
+  enterButtonText: string;
+  heroEyebrow: string;
+  heroHeadline: string;
+  heroSubtitle: string;
+  heroCtaPrimary: string;
+  heroCtaSecondary: string;
+  telemetryLabel1: string;
+  telemetryVal1: string;
+  telemetryLabel2: string;
+  telemetryVal2: string;
+  telemetryLabel3: string;
+  telemetryVal3: string;
+  servicesEyebrow: string;
+  servicesTitle: string;
+  servicesHint: string;
+  servicesItems: HomeServiceTextItem[];
+  gearEyebrow: string;
+  gearTitle: string;
+  gearButtonText: string;
+  worksEyebrow: string;
+  worksTitle: string;
+  worksItems: HomeWorkTextItem[];
+  mixEyebrow: string;
+  mixTitle: string;
+  bookingEyebrow: string;
+  bookingTitle: string;
+  bookingSubtitle: string;
+  bookingAddress: string;
+  bookingCtaPrimary: string;
+  bookingFormTitle: string;
+}
+
+export const DEFAULT_HOME_TEXTS: HomeTextsConfig = {
+  topBarAddress: '171 STUDIO · VIA GIUSEPPE LA FARINA 171 · MESSINA',
+  landingBottomText: 'VIA GIUSEPPE LA FARINA 171 • MESSINA • 192KHZ / 24-BIT',
+  enterButtonText: 'Entra nel Sito',
+  heroEyebrow: '[00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]',
+  heroHeadline: '171 STUDIO — REGISTRAZIONE, MIX & MASTER A MESSINA.',
+  heroSubtitle: 'Via Giuseppe La Farina 171 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.',
+  heroCtaPrimary: 'Prenota una sessione',
+  heroCtaSecondary: 'Scopri il Setup',
+  telemetryLabel1: 'CONVERSIONE',
+  telemetryVal1: '192 KHZ / 24-BIT',
+  telemetryLabel2: 'MICROFONI',
+  telemetryVal2: 'LEWITT + RØDE',
+  telemetryLabel3: 'MONITOR',
+  telemetryVal3: 'KALI + AURATONE',
+  servicesEyebrow: '[01 // SERVIZI DI REGIA]',
+  servicesTitle: 'Workflow Operativo',
+  servicesHint: 'Seleziona un servizio per prenotare',
+  servicesItems: [
+    {
+      num: '01',
+      title: 'RECORDING',
+      summary: 'Ripresa vocale e strumentale in regia diretta senza vetro isolante.',
+      specs: '192KHZ / 24-BIT · LEWITT RAY / RØDE NT1-A · MONITORAGGIO ZERO-LATENCY UNISON',
+    },
+    {
+      num: '02',
+      title: 'MIXING',
+      summary: 'Bilanciamento chirurgico, dinamica, automazioni e profondità su stems o multitraccia.',
+      specs: 'HYBRID DSP + ANALOG MODELING · KALI LP-6 + AURATONE C50A · 3 REVISIONI INCLUSE',
+    },
+    {
+      num: '03',
+      title: 'MASTERING',
+      summary: 'Finalizzazione stereo calibrata per Spotify, Apple Music, YouTube e club system.',
+      specs: 'LUFS TARGET -9 / -14 · TRUE PEAK -1.0 DBTP · DDP / WAV 24-BIT + MP3 320',
+    },
+    {
+      num: '04',
+      title: 'PRODUZIONE',
+      summary: 'Beat su misura, arrangiamento, direzione artistica e sound design da zero.',
+      specs: 'CUSTOM INSTRUMENTAL · VOCAL PRODUCTION · CO-WRITING & TRACKOUT COMPLETO',
+    },
+  ],
+  gearEyebrow: '[02 // THE GEAR & SIGNAL CHAIN]',
+  gearTitle: 'Hardware Spec Sheet',
+  gearButtonText: 'Schede 3D & Filosofia',
+  worksEyebrow: '[03 // SELECTED WORKS · VINYL TRACKLIST]',
+  worksTitle: 'Crediti & Produzioni',
+  worksItems: [
+    {
+      side: 'A1',
+      artist: 'IGOR ROZANOV',
+      title: 'MOSCA-MESSINA',
+      role: 'MIXED BY US · REC & PROD',
+      hrefType: 'spotify',
+    },
+    {
+      side: 'A2',
+      artist: 'IGOR ROZANOV',
+      title: "UN PO' COME TE",
+      role: 'MIXED BY US · VOCAL & MIX',
+      hrefType: 'spotify',
+    },
+    {
+      side: 'A3',
+      artist: 'EUGENIO MARICCHIOLO & IGOR ROZANOV',
+      title: 'STRETTO CYPHER',
+      role: 'MIXED BY US · REC & MASTER',
+      hrefType: 'youtube',
+    },
+    {
+      side: 'B1',
+      artist: 'EUGENIO MARICCHIOLO FEAT. SKILLA',
+      title: 'DUE PASSI',
+      role: 'MIXED BY US · MIX & MASTER',
+      hrefType: 'spotify',
+    },
+    {
+      side: 'B2',
+      artist: 'EUGENIO MARICCHIOLO',
+      title: 'A MESSINA',
+      role: 'MIXED BY US · MIX & MASTER',
+      hrefType: 'youtube',
+    },
+    {
+      side: 'B3',
+      artist: '171 STUDIO',
+      title: 'THE GOD CYPHER',
+      role: 'MIXED BY US · FULL ALBUM',
+      hrefType: 'internal',
+    },
+  ],
+  mixEyebrow: '[04 // CONFRONTO SONORO IN REGIA]',
+  mixTitle: 'Production Desk · Raw vs Mastered',
+  bookingEyebrow: '[05 // PRENOTA O RICHIEDI INFORMAZIONI]',
+  bookingTitle: 'Prenota una sessione o chiedi allo Staff.',
+  bookingSubtitle: 'Per prenotare una sessione o inviare una richiesta di informazioni sul tuo progetto è necessario registrarsi o accedere al proprio Account 171 Studio.',
+  bookingAddress: 'Via Giuseppe La Farina 171, 98123 Messina (ME)',
+  bookingCtaPrimary: 'Prenota Sessione',
+  bookingFormTitle: 'Richiedi Informazioni',
+};
+
 export interface SiteContent {
   studioName: string;
   studioBadge: string;
@@ -461,6 +638,8 @@ export interface SiteContent {
     bookingUrl?: string;
     bookingCaption?: string;
   };
+  homeTexts?: HomeTextsConfig;
+  homeLayoutConfig?: HomeLayoutConfig;
 
   // 2. Chi Siamo
   aboutBadge?: string;

@@ -21,6 +21,117 @@ interface HeroHomeProps {
   onEnterSite?: () => void;
 }
 
+type HomeSectionKey = '00' | '01' | '02' | '03' | '04' | '05';
+type HomeLayoutMode = 'overlap' | 'split-left' | 'split-right' | 'stacked' | 'text-only';
+type HomeAspectRatio = 'aspect-[16/10]' | 'aspect-[4/3]' | 'aspect-video' | 'aspect-[21/9]';
+type HomeScrimTone = 'dark' | 'medium' | 'light';
+type HomeTextScale = 'compact' | 'normal' | 'large';
+
+interface HomeSectionLayoutRule {
+  mode: HomeLayoutMode;
+  aspect: HomeAspectRatio;
+  scrim: HomeScrimTone;
+  textScale: HomeTextScale;
+}
+
+type HomeLayoutConfig = Partial<Record<HomeSectionKey | 'hero' | 'services' | 'gear' | 'works' | 'mix' | 'booking', Partial<HomeSectionLayoutRule>>>;
+
+interface HomeServiceItem {
+  num: string;
+  title: string;
+  summary: string;
+  specs: string;
+}
+
+interface HomeWorkItem {
+  side: string;
+  artist: string;
+  title: string;
+  role: string;
+  hrefType?: 'spotify' | 'youtube';
+  pageId?: PageId;
+}
+
+interface HomeTextsConfig {
+  enterButtonText?: string;
+  landingBottomText?: string;
+  topBarAddress?: string;
+  heroEyebrow?: string;
+  heroHeadline?: string;
+  heroSubtitle?: string;
+  heroCtaPrimary?: string;
+  heroCtaSecondary?: string;
+  telemetryLabel1?: string;
+  telemetryVal1?: string;
+  telemetryLabel2?: string;
+  telemetryVal2?: string;
+  telemetryLabel3?: string;
+  telemetryVal3?: string;
+  servicesEyebrow?: string;
+  servicesTitle?: string;
+  servicesHint?: string;
+  servicesItems?: HomeServiceItem[];
+  gearEyebrow?: string;
+  gearTitle?: string;
+  gearButtonText?: string;
+  worksEyebrow?: string;
+  worksTitle?: string;
+  worksItems?: HomeWorkItem[];
+  mixEyebrow?: string;
+  mixTitle?: string;
+  bookingEyebrow?: string;
+  bookingTitle?: string;
+  bookingSubtitle?: string;
+  bookingAddress?: string;
+  bookingCtaPrimary?: string;
+  bookingFormTitle?: string;
+}
+
+const VALID_LAYOUT_MODES: readonly HomeLayoutMode[] = ['overlap', 'split-left', 'split-right', 'stacked', 'text-only'];
+const VALID_ASPECTS: readonly HomeAspectRatio[] = ['aspect-[16/10]', 'aspect-[4/3]', 'aspect-video', 'aspect-[21/9]'];
+const VALID_SCRIMS: readonly HomeScrimTone[] = ['dark', 'medium', 'light'];
+const VALID_TEXT_SCALES: readonly HomeTextScale[] = ['compact', 'normal', 'large'];
+
+const SECTION_SEMANTIC_KEY_MAP: Record<HomeSectionKey, 'hero' | 'services' | 'gear' | 'works' | 'mix' | 'booking'> = {
+  '00': 'hero',
+  '01': 'services',
+  '02': 'gear',
+  '03': 'works',
+  '04': 'mix',
+  '05': 'booking',
+};
+
+const getScrimPanelClass = (scrim: HomeScrimTone, isHeroOverlap = false): string => {
+  if (isHeroOverlap) {
+    if (scrim === 'dark') {
+      return 'bg-[#0A0A0A]/92 lg:bg-gradient-to-r lg:from-[#0A0A0A] lg:via-[#0A0A0A]/95 lg:to-[#0A0A0A]/75';
+    }
+    if (scrim === 'light') {
+      return 'bg-[#0A0A0A]/70 lg:bg-gradient-to-r lg:from-[#0A0A0A]/90 lg:via-[#0A0A0A]/75 lg:to-[#0A0A0A]/45';
+    }
+    return 'bg-[#0A0A0A]/85 lg:bg-gradient-to-r lg:from-[#0A0A0A] lg:via-[#0A0A0A]/90 lg:to-[#0A0A0A]/65';
+  }
+  if (scrim === 'light') return 'bg-[#0A0A0A]/65';
+  if (scrim === 'medium') return 'bg-[#0A0A0A]/80';
+  return 'bg-[#0A0A0A]/90';
+};
+
+const getHeadingScaleClass = (scale: HomeTextScale, variant: 'hero' | 'section' | 'compact-section'): string => {
+  if (variant === 'hero') {
+    if (scale === 'compact') return 'text-xl sm:text-3xl xl:text-4xl';
+    if (scale === 'large') return 'text-3xl sm:text-5xl xl:text-[3.35rem]';
+    return 'text-2xl sm:text-4xl xl:text-[2.85rem]';
+  }
+  if (variant === 'compact-section') {
+    if (scale === 'compact') return 'text-lg sm:text-xl';
+    if (scale === 'large') return 'text-2xl sm:text-3xl';
+    return 'text-xl sm:text-2xl';
+  }
+  if (scale === 'compact') return 'text-xl sm:text-2xl';
+  if (scale === 'large') return 'text-3xl sm:text-4xl';
+  return 'text-2xl sm:text-3xl';
+};
+
 interface SectionPhotoSlot {
   key: string;
   src: string;
@@ -438,6 +549,146 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
   const sectionPhotos = DEFAULT_SECTION_PHOTOS.map((_, idx) => getSectionPhoto(idx));
 
+  const rawCms = siteContent as {
+    homeTexts?: HomeTextsConfig;
+    homeLayoutConfig?: HomeLayoutConfig;
+  };
+  const cmsTexts = rawCms.homeTexts;
+  const pickText = (value: string | undefined, fallback: string) =>
+    typeof value === 'string' && value.trim().length > 0 ? value : fallback;
+
+  const homeTexts = {
+    enterButtonText: pickText(cmsTexts?.enterButtonText, 'Entra nel Sito'),
+    landingBottomText: pickText(
+      cmsTexts?.landingBottomText,
+      'VIA GIUSEPPE LA FARINA 171 • MESSINA • 192KHZ / 24-BIT'
+    ),
+    topBarAddress: pickText(
+      cmsTexts?.topBarAddress,
+      '171 STUDIO · VIA GIUSEPPE LA FARINA 171 · MESSINA'
+    ),
+    heroEyebrow: pickText(
+      cmsTexts?.heroEyebrow,
+      '[00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]'
+    ),
+    heroHeadline: pickText(
+      cmsTexts?.heroHeadline,
+      '171 STUDIO — REGISTRAZIONE, MIX & MASTER A MESSINA.'
+    ),
+    heroSubtitle: pickText(
+      cmsTexts?.heroSubtitle,
+      'Via Giuseppe La Farina 171 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.'
+    ),
+    heroCtaPrimary: pickText(cmsTexts?.heroCtaPrimary, 'Prenota una sessione'),
+    heroCtaSecondary: pickText(cmsTexts?.heroCtaSecondary, 'Scopri il Setup'),
+    telemetryLabel1: pickText(cmsTexts?.telemetryLabel1, 'CONVERSIONE'),
+    telemetryVal1: pickText(cmsTexts?.telemetryVal1, '192 KHZ / 24-BIT'),
+    telemetryLabel2: pickText(cmsTexts?.telemetryLabel2, 'MICROFONI'),
+    telemetryVal2: pickText(cmsTexts?.telemetryVal2, 'LEWITT + RØDE'),
+    telemetryLabel3: pickText(cmsTexts?.telemetryLabel3, 'MONITOR'),
+    telemetryVal3: pickText(cmsTexts?.telemetryVal3, 'KALI + AURATONE'),
+    servicesEyebrow: pickText(cmsTexts?.servicesEyebrow, '[01 // SERVIZI DI REGIA]'),
+    servicesTitle: pickText(cmsTexts?.servicesTitle, 'Workflow Operativo'),
+    servicesHint: pickText(cmsTexts?.servicesHint, 'Seleziona un servizio per prenotare'),
+    gearEyebrow: pickText(cmsTexts?.gearEyebrow, '[02 // THE GEAR & SIGNAL CHAIN]'),
+    gearTitle: pickText(cmsTexts?.gearTitle, 'Hardware Spec Sheet'),
+    gearButtonText: pickText(cmsTexts?.gearButtonText, 'Schede 3D & Filosofia'),
+    worksEyebrow: pickText(cmsTexts?.worksEyebrow, '[03 // SELECTED WORKS · VINYL TRACKLIST]'),
+    worksTitle: pickText(cmsTexts?.worksTitle, 'Crediti & Produzioni'),
+    mixEyebrow: pickText(cmsTexts?.mixEyebrow, '[04 // CONFRONTO SONORO IN REGIA]'),
+    mixTitle: pickText(cmsTexts?.mixTitle, 'Production Desk · Raw vs Mastered'),
+    bookingEyebrow: pickText(
+      cmsTexts?.bookingEyebrow,
+      '[05 // PRENOTA O RICHIEDI INFORMAZIONI]'
+    ),
+    bookingTitle: pickText(
+      cmsTexts?.bookingTitle,
+      'Prenota una sessione o chiedi allo Staff.'
+    ),
+    bookingSubtitle: pickText(
+      cmsTexts?.bookingSubtitle,
+      'Per prenotare una sessione o inviare una richiesta di informazioni sul tuo progetto è necessario registrarsi o accedere al proprio Account 171 Studio.'
+    ),
+    bookingAddress: pickText(
+      cmsTexts?.bookingAddress,
+      'Via Giuseppe La Farina 171, 98123 Messina (ME)'
+    ),
+    bookingCtaPrimary: pickText(cmsTexts?.bookingCtaPrimary, 'Prenota Sessione'),
+    bookingFormTitle: pickText(cmsTexts?.bookingFormTitle, 'Richiedi Informazioni'),
+  };
+
+  const servicesList: HomeServiceItem[] =
+    Array.isArray(cmsTexts?.servicesItems) && cmsTexts.servicesItems.length > 0
+      ? cmsTexts.servicesItems
+      : SERVICES_LIST;
+
+  const worksList: HomeWorkItem[] =
+    Array.isArray(cmsTexts?.worksItems) && cmsTexts.worksItems.length > 0
+      ? cmsTexts.worksItems
+      : SELECTED_WORKS;
+
+  const getSectionLayout = (
+    key: HomeSectionKey,
+    defaultRule: HomeSectionLayoutRule
+  ): HomeSectionLayoutRule => {
+    const cfg = rawCms.homeLayoutConfig;
+    if (!cfg || typeof cfg !== 'object') return defaultRule;
+    const rule = cfg[key] ?? cfg[SECTION_SEMANTIC_KEY_MAP[key]];
+    if (!rule || typeof rule !== 'object') return defaultRule;
+
+    const mode = VALID_LAYOUT_MODES.includes(rule.mode as HomeLayoutMode)
+      ? (rule.mode as HomeLayoutMode)
+      : defaultRule.mode;
+    const aspect = VALID_ASPECTS.includes(rule.aspect as HomeAspectRatio)
+      ? (rule.aspect as HomeAspectRatio)
+      : defaultRule.aspect;
+    const scrim = VALID_SCRIMS.includes(rule.scrim as HomeScrimTone)
+      ? (rule.scrim as HomeScrimTone)
+      : defaultRule.scrim;
+    const textScale = VALID_TEXT_SCALES.includes(rule.textScale as HomeTextScale)
+      ? (rule.textScale as HomeTextScale)
+      : defaultRule.textScale;
+
+    return { mode, aspect, scrim, textScale };
+  };
+
+  const layout00 = getSectionLayout('00', {
+    mode: 'overlap',
+    aspect: 'aspect-[16/10]',
+    scrim: 'medium',
+    textScale: 'normal',
+  });
+  const layout01 = getSectionLayout('01', {
+    mode: 'overlap',
+    aspect: 'aspect-[4/3]',
+    scrim: 'dark',
+    textScale: 'normal',
+  });
+  const layout02 = getSectionLayout('02', {
+    mode: 'overlap',
+    aspect: 'aspect-[4/3]',
+    scrim: 'dark',
+    textScale: 'normal',
+  });
+  const layout03 = getSectionLayout('03', {
+    mode: 'overlap',
+    aspect: 'aspect-[4/3]',
+    scrim: 'dark',
+    textScale: 'normal',
+  });
+  const layout04 = getSectionLayout('04', {
+    mode: 'overlap',
+    aspect: 'aspect-[16/10]',
+    scrim: 'dark',
+    textScale: 'normal',
+  });
+  const layout05 = getSectionLayout('05', {
+    mode: 'overlap',
+    aspect: 'aspect-[4/3]',
+    scrim: 'medium',
+    textScale: 'normal',
+  });
+
   return (
     <div className="relative z-10 w-full bg-[#0A0A0A] text-[#EDEDEB]">
       {/* SPINNING 3D 171 LOGO LOADING TRANSITION TO BOOKING */}
@@ -633,7 +884,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 className="px-6 py-3.5 sm:px-8 sm:py-4 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] hover:text-[#0A0A0A] font-heading font-black text-xs sm:text-sm uppercase tracking-[0.18em] transition-colors duration-[140ms] flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
               >
                 <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
-                <span>Entra nel Sito</span>
+                <span>{homeTexts.enterButtonText}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -644,7 +895,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
             <h1 className="sr-only">171 Studio Messina — Studio di Registrazione, Mix e Master</h1>
             <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-[#888885] text-center">
-              VIA GIUSEPPE LA FARINA 171 • MESSINA • 192KHZ / 24-BIT
+              {homeTexts.landingBottomText}
             </span>
           </motion.section>
         ) : (
@@ -668,7 +919,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   height={24}
                   className="h-5 w-auto object-contain opacity-90 shrink-0"
                 />
-                <span>171 STUDIO · VIA GIUSEPPE LA FARINA 171 · MESSINA</span>
+                <span>{homeTexts.topBarAddress}</span>
               </div>
               <span className="flex items-center gap-3">
                 <span>
@@ -682,43 +933,88 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* =============================================================== */}
-            {/* 00 · EDITORIAL COLLAGE HERO (TEXT OVERLAPPING PHOTO PLATE)      */}
+            {/* 00 · EDITORIAL COLLAGE HERO                                     */}
             {/* =============================================================== */}
             <section
               className="border-b border-white/[0.12] pb-10 sm:pb-12"
               aria-label="171 Studio Control Room"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0">
-                {/* Right/Back Photo Plate (overlapped on its left edge by Hero Copy) */}
-                <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 relative order-2 lg:order-none">
-                  <EditorialPhotoPlate
-                    photo={sectionPhotos[0]}
-                    indexLabel="00"
-                    priority
-                    splineUrl={splineLandingUrl}
-                    aspectClass="aspect-[16/10]"
-                    captionClassName="lg:pl-[44%] lg:flex-col lg:items-end text-right"
-                  />
-                  {/* Directional scrim on desktop so overlapping headline remains 100% legible */}
+              <div
+                className={
+                  layout00.mode === 'overlap'
+                    ? 'grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0'
+                    : layout00.mode === 'split-left' || layout00.mode === 'split-right'
+                      ? 'grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8'
+                      : 'space-y-6'
+                }
+              >
+                {/* Photo Plate */}
+                {layout00.mode !== 'text-only' && (
                   <div
-                    aria-hidden="true"
-                    className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent z-10"
-                  />
-                </div>
+                    className={
+                      layout00.mode === 'overlap'
+                        ? 'lg:col-span-8 lg:col-start-5 lg:row-start-1 relative order-2 lg:order-none'
+                        : layout00.mode === 'split-left'
+                          ? 'lg:col-span-6 relative order-2'
+                          : layout00.mode === 'split-right'
+                            ? 'lg:col-span-6 relative order-2 lg:order-1'
+                            : 'w-full relative'
+                    }
+                  >
+                    <EditorialPhotoPlate
+                      photo={sectionPhotos[0]}
+                      indexLabel="00"
+                      priority
+                      splineUrl={splineLandingUrl}
+                      aspectClass={layout00.aspect}
+                      captionClassName={
+                        layout00.mode === 'overlap'
+                          ? 'lg:pl-[44%] lg:flex-col lg:items-end text-right'
+                          : ''
+                      }
+                    />
+                    {layout00.mode === 'overlap' && (
+                      <div
+                        aria-hidden="true"
+                        className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent z-10"
+                      />
+                    )}
+                  </div>
+                )}
 
-                {/* Left Headline + Subtitle + CTAs overlapping photo */}
-                <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 relative z-20 space-y-5 lg:py-4 lg:pr-6 order-1 lg:order-none">
-                  <div className="space-y-3.5 bg-[#0A0A0A]/85 lg:bg-gradient-to-r lg:from-[#0A0A0A] lg:via-[#0A0A0A]/90 lg:to-[#0A0A0A]/65 p-4 sm:p-5 lg:p-6 border border-white/[0.12] backdrop-blur-[2px]">
+                {/* Headline + Subtitle + CTAs */}
+                <div
+                  className={
+                    layout00.mode === 'overlap'
+                      ? 'lg:col-span-7 lg:col-start-1 lg:row-start-1 relative z-20 space-y-5 lg:py-4 lg:pr-6 order-1 lg:order-none'
+                      : layout00.mode === 'split-left'
+                        ? 'lg:col-span-6 relative z-20 space-y-5 order-1'
+                        : layout00.mode === 'split-right'
+                          ? 'lg:col-span-6 relative z-20 space-y-5 order-1 lg:order-2'
+                          : 'w-full relative z-20 space-y-5'
+                  }
+                >
+                  <div
+                    className={`space-y-3.5 ${getScrimPanelClass(
+                      layout00.scrim,
+                      layout00.mode === 'overlap'
+                    )} p-4 sm:p-5 lg:p-6 border border-white/[0.12] backdrop-blur-[2px]`}
+                  >
                     <span className="inline-block text-[11px] font-mono uppercase tracking-[0.18em] text-[#FF4D00]">
-                      [00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]
+                      {homeTexts.heroEyebrow}
                     </span>
 
-                    <h1 className="text-2xl sm:text-4xl xl:text-[2.85rem] font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]">
-                      171 STUDIO — REGISTRAZIONE, MIX &amp; MASTER A MESSINA.
+                    <h1
+                      className={`${getHeadingScaleClass(
+                        layout00.textScale,
+                        'hero'
+                      )} font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]`}
+                    >
+                      {homeTexts.heroHeadline}
                     </h1>
 
                     <p className="text-sm text-[#888885] font-normal leading-relaxed max-w-lg">
-                      Via Giuseppe La Farina 171 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.
+                      {homeTexts.heroSubtitle}
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -728,7 +1024,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                         className="px-5 py-3 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer active:scale-[0.98]"
                       >
                         <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
-                        <span>Prenota una sessione</span>
+                        <span>{homeTexts.heroCtaPrimary}</span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
 
@@ -737,23 +1033,23 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                         onClick={scrollToSetup}
                         className="px-4 py-3 bg-[#141414] hover:bg-[#1E1E1E] text-[#EDEDEB] border border-white/[0.12] hover:border-white/30 font-mono text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
                       >
-                        Scopri il Setup
+                        {homeTexts.heroCtaSecondary}
                       </button>
                     </div>
 
                     {/* Hardware Quick Telemetry */}
                     <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/[0.12] font-mono text-[10px] sm:text-[11px]">
                       <div>
-                        <span className="text-[#888885] block">CONVERSIONE</span>
-                        <span className="text-[#EDEDEB]">192 KHZ / 24-BIT</span>
+                        <span className="text-[#888885] block">{homeTexts.telemetryLabel1}</span>
+                        <span className="text-[#EDEDEB]">{homeTexts.telemetryVal1}</span>
                       </div>
                       <div>
-                        <span className="text-[#888885] block">MICROFONI</span>
-                        <span className="text-[#EDEDEB]">LEWITT + RØDE</span>
+                        <span className="text-[#888885] block">{homeTexts.telemetryLabel2}</span>
+                        <span className="text-[#EDEDEB]">{homeTexts.telemetryVal2}</span>
                       </div>
                       <div>
-                        <span className="text-[#888885] block">MONITOR</span>
-                        <span className="text-[#EDEDEB]">KALI + AURATONE</span>
+                        <span className="text-[#888885] block">{homeTexts.telemetryLabel3}</span>
+                        <span className="text-[#EDEDEB]">{homeTexts.telemetryVal3}</span>
                       </div>
                     </div>
                   </div>
@@ -765,25 +1061,52 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* 01 · SEZIONE SERVIZI (ASYMMETRIC COLLAGE + TECHNICAL LIST)      */}
             {/* =============================================================== */}
             <section className="studio-scroll-reveal" aria-label="Servizi di Studio">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                {/* Left: Overlapping Header + Compact Technical Service List */}
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="relative z-20 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div
+                className={
+                  layout01.mode === 'overlap' || layout01.mode === 'split-left' || layout01.mode === 'split-right'
+                    ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'
+                    : 'space-y-6'
+                }
+              >
+                {/* Header + Compact Technical Service List */}
+                <div
+                  className={
+                    layout01.mode === 'overlap'
+                      ? 'lg:col-span-7 space-y-4'
+                      : layout01.mode === 'split-left'
+                        ? 'lg:col-span-7 order-1 space-y-4'
+                        : layout01.mode === 'split-right'
+                          ? 'lg:col-span-7 order-1 lg:order-2 space-y-4'
+                          : 'w-full space-y-4'
+                  }
+                >
+                  <div
+                    className={`relative z-20 ${
+                      layout01.mode === 'overlap' ? 'lg:-mr-12' : ''
+                    } ${getScrimPanelClass(
+                      layout01.scrim
+                    )} border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2`}
+                  >
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                        [01 // SERVIZI DI REGIA]
+                        {homeTexts.servicesEyebrow}
                       </span>
-                      <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                        Workflow Operativo
+                      <h2
+                        className={`${getHeadingScaleClass(
+                          layout01.textScale,
+                          'section'
+                        )} font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]`}
+                      >
+                        {homeTexts.servicesTitle}
                       </h2>
                     </div>
                     <span className="text-[10px] font-mono text-[#888885] uppercase">
-                      Seleziona un servizio per prenotare
+                      {homeTexts.servicesHint}
                     </span>
                   </div>
 
                   <div className="border-t border-white/[0.12]">
-                    {SERVICES_LIST.map((service) => {
+                    {servicesList.map((service) => {
                       const isActive = hoveredService === service.num;
                       return (
                         <button
@@ -825,40 +1148,91 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </div>
                 </div>
 
-                {/* Right: Editorial Photo Plate */}
-                <div className="lg:col-span-5 lg:pt-6">
-                  <EditorialPhotoPlate
-                    photo={sectionPhotos[1]}
-                    indexLabel="01"
-                    aspectClass="aspect-[4/3]"
-                  />
-                </div>
+                {/* Editorial Photo Plate */}
+                {layout01.mode !== 'text-only' && (
+                  <div
+                    className={
+                      layout01.mode === 'overlap'
+                        ? 'lg:col-span-5 lg:pt-6'
+                        : layout01.mode === 'split-left'
+                          ? 'lg:col-span-5 order-2'
+                          : layout01.mode === 'split-right'
+                            ? 'lg:col-span-5 order-2 lg:order-1'
+                            : 'w-full'
+                    }
+                  >
+                    <EditorialPhotoPlate
+                      photo={sectionPhotos[1]}
+                      indexLabel="01"
+                      aspectClass={layout01.aspect}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
             {/* =============================================================== */}
-            {/* 02 · THE GEAR / SETUP (LEFT PHOTO PLATE + OVERLAPPING SPEC)     */}
+            {/* 02 · THE GEAR / SETUP (PHOTO PLATE + SPEC SHEET)                */}
             {/* =============================================================== */}
             <section id="gear-setup" className="studio-scroll-reveal" aria-label="The Gear e Setup">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                {/* Left: Editorial Photo Plate */}
-                <div className="lg:col-span-5 order-2 lg:order-1 lg:pt-6">
-                  <EditorialPhotoPlate
-                    photo={sectionPhotos[2]}
-                    indexLabel="02"
-                    aspectClass="aspect-[4/3]"
-                  />
-                </div>
+              <div
+                className={
+                  layout02.mode === 'overlap' || layout02.mode === 'split-left' || layout02.mode === 'split-right'
+                    ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'
+                    : 'space-y-6'
+                }
+              >
+                {/* Editorial Photo Plate */}
+                {layout02.mode !== 'text-only' && (
+                  <div
+                    className={
+                      layout02.mode === 'overlap'
+                        ? 'lg:col-span-5 order-2 lg:order-1 lg:pt-6'
+                        : layout02.mode === 'split-left'
+                          ? 'lg:col-span-5 order-2'
+                          : layout02.mode === 'split-right'
+                            ? 'lg:col-span-5 order-2 lg:order-1'
+                            : 'w-full order-2'
+                    }
+                  >
+                    <EditorialPhotoPlate
+                      photo={sectionPhotos[2]}
+                      indexLabel="02"
+                      aspectClass={layout02.aspect}
+                    />
+                  </div>
+                )}
 
-                {/* Right: Overlapping Header + Compact Spec Sheet Table */}
-                <div className="lg:col-span-7 order-1 lg:order-2 space-y-4">
-                  <div className="relative z-20 lg:-ml-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                {/* Header + Compact Spec Sheet Table */}
+                <div
+                  className={
+                    layout02.mode === 'overlap'
+                      ? 'lg:col-span-7 order-1 lg:order-2 space-y-4'
+                      : layout02.mode === 'split-left'
+                        ? 'lg:col-span-7 order-1 space-y-4'
+                        : layout02.mode === 'split-right'
+                          ? 'lg:col-span-7 order-1 lg:order-2 space-y-4'
+                          : 'w-full order-1 space-y-4'
+                  }
+                >
+                  <div
+                    className={`relative z-20 ${
+                      layout02.mode === 'overlap' ? 'lg:-ml-12' : ''
+                    } ${getScrimPanelClass(
+                      layout02.scrim
+                    )} border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3`}
+                  >
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                        [02 // THE GEAR &amp; SIGNAL CHAIN]
+                        {homeTexts.gearEyebrow}
                       </span>
-                      <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                        Hardware Spec Sheet
+                      <h2
+                        className={`${getHeadingScaleClass(
+                          layout02.textScale,
+                          'section'
+                        )} font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]`}
+                      >
+                        {homeTexts.gearTitle}
                       </h2>
                     </div>
 
@@ -867,7 +1241,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                       onClick={() => onNavigate('chi-siamo')}
                       className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] border border-white/[0.12] hover:border-[#FF4D00] bg-[#141414] px-3 py-1.5 transition-colors duration-[140ms] cursor-pointer self-start sm:self-auto"
                     >
-                      <span>Schede 3D &amp; Filosofia</span>
+                      <span>{homeTexts.gearButtonText}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -909,16 +1283,43 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* 03 · SELECTED WORKS / CREDITI (COMPACT TRACKLIST + PHOTO PLATE) */}
             {/* =============================================================== */}
             <section className="space-y-4 studio-scroll-reveal" aria-label="Selected Works e Crediti">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                {/* Left: Overlapping Header + Compact Vinyl Tracklist */}
-                <div className="lg:col-span-8 space-y-4">
-                  <div className="relative z-20 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div
+                className={
+                  layout03.mode === 'overlap' || layout03.mode === 'split-left' || layout03.mode === 'split-right'
+                    ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start'
+                    : 'space-y-6'
+                }
+              >
+                {/* Header + Compact Vinyl Tracklist */}
+                <div
+                  className={
+                    layout03.mode === 'overlap'
+                      ? 'lg:col-span-8 space-y-4'
+                      : layout03.mode === 'split-left'
+                        ? 'lg:col-span-8 order-1 space-y-4'
+                        : layout03.mode === 'split-right'
+                          ? 'lg:col-span-8 order-1 lg:order-2 space-y-4'
+                          : 'w-full space-y-4'
+                  }
+                >
+                  <div
+                    className={`relative z-20 ${
+                      layout03.mode === 'overlap' ? 'lg:-mr-12' : ''
+                    } ${getScrimPanelClass(
+                      layout03.scrim
+                    )} border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3`}
+                  >
                     <div>
                       <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                        [03 // SELECTED WORKS · VINYL TRACKLIST]
+                        {homeTexts.worksEyebrow}
                       </span>
-                      <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                        Crediti &amp; Produzioni
+                      <h2
+                        className={`${getHeadingScaleClass(
+                          layout03.textScale,
+                          'section'
+                        )} font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]`}
+                      >
+                        {homeTexts.worksTitle}
                       </h2>
                     </div>
 
@@ -973,7 +1374,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
                   {/* Compact Vinyl Tracklist */}
                   <div className="border-t border-b border-white/[0.12] divide-y divide-white/[0.12]">
-                    {SELECTED_WORKS.map((work) => {
+                    {worksList.map((work) => {
                       const externalHref =
                         work.hrefType === 'spotify'
                           ? `https://open.spotify.com/playlist/${spotifyId}`
@@ -1026,14 +1427,26 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </div>
                 </div>
 
-                {/* Right: Editorial Works Photo Plate */}
-                <div className="lg:col-span-4 lg:pt-6">
-                  <EditorialPhotoPlate
-                    photo={sectionPhotos[3]}
-                    indexLabel="03"
-                    aspectClass="aspect-[4/3]"
-                  />
-                </div>
+                {/* Editorial Works Photo Plate */}
+                {layout03.mode !== 'text-only' && (
+                  <div
+                    className={
+                      layout03.mode === 'overlap'
+                        ? 'lg:col-span-4 lg:pt-6'
+                        : layout03.mode === 'split-left'
+                          ? 'lg:col-span-4 order-2'
+                          : layout03.mode === 'split-right'
+                            ? 'lg:col-span-4 order-2 lg:order-1'
+                            : 'w-full'
+                    }
+                  >
+                    <EditorialPhotoPlate
+                      photo={sectionPhotos[3]}
+                      indexLabel="03"
+                      aspectClass={layout03.aspect}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Optional Inline Spotify & YouTube Embeds */}
@@ -1097,26 +1510,65 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* 04 · MIX BEFORE / AFTER A-B SWITCH (OVERLAPPING PHOTO STRIP)    */}
             {/* =============================================================== */}
             <section className="space-y-4 studio-scroll-reveal" aria-label="Mix Before After">
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-0">
-                <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 relative z-20 bg-[#0A0A0A]/92 border border-white/[0.12] p-4 sm:p-6">
+              <div
+                className={
+                  layout04.mode === 'overlap'
+                    ? 'grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-0'
+                    : layout04.mode === 'split-left' || layout04.mode === 'split-right'
+                      ? 'grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8'
+                      : 'space-y-4'
+                }
+              >
+                <div
+                  className={`${
+                    layout04.mode === 'overlap'
+                      ? 'lg:col-span-6 lg:col-start-1 lg:row-start-1 relative z-20'
+                      : layout04.mode === 'split-left'
+                        ? 'lg:col-span-5 order-1 relative z-20'
+                        : layout04.mode === 'split-right'
+                          ? 'lg:col-span-5 order-1 lg:order-2 relative z-20'
+                          : 'w-full relative z-20'
+                  } ${getScrimPanelClass(
+                    layout04.scrim
+                  )} border border-white/[0.12] p-4 sm:p-6`}
+                >
                   <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                    [04 // CONFRONTO SONORO IN REGIA]
+                    {homeTexts.mixEyebrow}
                   </span>
-                  <h2 className="text-xl sm:text-2xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                    Production Desk · Raw vs Mastered
+                  <h2
+                    className={`${getHeadingScaleClass(
+                      layout04.textScale,
+                      'compact-section'
+                    )} font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]`}
+                  >
+                    {homeTexts.mixTitle}
                   </h2>
                 </div>
-                <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 relative z-10">
-                  <EditorialPhotoPlate
-                    photo={sectionPhotos[4]}
-                    indexLabel="04"
-                    aspectClass="aspect-[16/10]"
-                  />
+                {layout04.mode !== 'text-only' && (
                   <div
-                    aria-hidden="true"
-                    className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent z-10"
-                  />
-                </div>
+                    className={
+                      layout04.mode === 'overlap'
+                        ? 'lg:col-span-8 lg:col-start-5 lg:row-start-1 relative z-10'
+                        : layout04.mode === 'split-left'
+                          ? 'lg:col-span-7 order-2 relative z-10'
+                          : layout04.mode === 'split-right'
+                            ? 'lg:col-span-7 order-2 lg:order-1 relative z-10'
+                            : 'w-full relative z-10'
+                    }
+                  >
+                    <EditorialPhotoPlate
+                      photo={sectionPhotos[4]}
+                      indexLabel="04"
+                      aspectClass={layout04.aspect}
+                    />
+                    {layout04.mode === 'overlap' && (
+                      <div
+                        aria-hidden="true"
+                        className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent z-10"
+                      />
+                    )}
+                  </div>
+                )}
               </div>
 
               <MixBeforeAfterSection />
@@ -1129,90 +1581,144 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
               className="studio-scroll-reveal"
               aria-label="Prenota Sessione o Richiedi Informazioni"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border border-white/[0.12] bg-[#141414] p-5 sm:p-7">
-              <div className="lg:col-span-5 relative overflow-hidden border border-white/[0.12] bg-[#0A0A0A] flex flex-col justify-between p-5 sm:p-6 space-y-5 min-h-[320px]">
-                {/* Integrated Lounge Photo Layer with Partial Text Overlap */}
-                <img
-                  src={getAssetUrl(sectionPhotos[5].src)}
-                  alt={`171 Studio Messina - ${sectionPhotos[5].title}`}
-                  width={1200}
-                  height={900}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover opacity-55 contrast-105"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/85 to-[#0A0A0A]/35"
-                />
-
-                <div className="relative z-20 space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] bg-[#0A0A0A]/85 px-2 py-0.5 border border-white/[0.12]">
-                      [05 // PRENOTA O RICHIEDI INFORMAZIONI]
-                    </span>
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] leading-tight">
-                    Prenota una sessione o chiedi allo Staff.
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#EDEDEB]/80 leading-relaxed">
-                    Per prenotare una sessione o inviare una richiesta di informazioni sul tuo progetto è necessario registrarsi o accedere al proprio Account 171 Studio.
-                  </p>
-                </div>
-
-                <div className="relative z-20 space-y-3 border-t border-white/[0.12] pt-4 font-mono text-xs">
-                  <div className="flex items-start gap-2.5 text-[#EDEDEB]">
-                    <MapPin className="w-4 h-4 text-[#FF4D00] shrink-0 mt-0.5" />
-                    <span>Via Giuseppe La Farina 171, 98123 Messina (ME)</span>
-                  </div>
-                  <span className="block text-[10px] uppercase tracking-wider text-[#888885] leading-relaxed">
-                    {sectionPhotos[5].code}
-                  </span>
-
-                  <div className="flex flex-wrap gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleSpinningLogoToBooking}
-                      className="px-4 py-2.5 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
-                      <span>Prenota Sessione</span>
-                    </button>
-
-                    {!currentUser ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          openAuthModal('Crea il tuo account 171 Studio per prenotare o richiedere informazioni.', {
-                            initialMode: 'register',
-                          })
-                        }
-                        className="px-3.5 py-2.5 bg-[#0A0A0A]/90 hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
-                      >
-                        Registrati / Accedi
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('il-mio-account')}
-                        className="px-3.5 py-2.5 bg-[#0A0A0A]/90 hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
-                      >
-                        Il Mio Account
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Essential Info Request Form (Account Required) */}
-              <form
-                onSubmit={handleQuickContactSubmit}
-                className="lg:col-span-7 space-y-3.5 lg:pl-2"
+              <div
+                className={`${
+                  layout05.mode === 'stacked'
+                    ? 'space-y-6'
+                    : 'grid grid-cols-1 lg:grid-cols-12 gap-6'
+                } border border-white/[0.12] bg-[#141414] p-5 sm:p-7`}
               >
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.12] pb-2.5">
-                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#EDEDEB]">
-                    Richiedi Informazioni
-                  </span>
+                <div
+                  className={`${
+                    layout05.mode === 'overlap'
+                      ? 'lg:col-span-5 relative overflow-hidden min-h-[320px]'
+                      : layout05.mode === 'split-left'
+                        ? 'lg:col-span-5 order-1 relative'
+                        : layout05.mode === 'split-right'
+                          ? 'lg:col-span-5 order-1 lg:order-2 relative'
+                          : layout05.mode === 'stacked'
+                            ? 'w-full relative'
+                            : 'lg:col-span-5 relative'
+                  } border border-white/[0.12] bg-[#0A0A0A] flex flex-col justify-between p-5 sm:p-6 space-y-5`}
+                >
+                  {layout05.mode === 'overlap' && (
+                    <>
+                      <img
+                        src={getAssetUrl(sectionPhotos[5].src)}
+                        alt={`171 Studio Messina - ${sectionPhotos[5].title}`}
+                        width={1200}
+                        height={900}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 w-full h-full object-cover opacity-55 contrast-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${
+                          layout05.scrim === 'dark'
+                            ? 'from-[#0A0A0A] via-[#0A0A0A]/92 to-[#0A0A0A]/55'
+                            : layout05.scrim === 'light'
+                              ? 'from-[#0A0A0A]/90 via-[#0A0A0A]/65 to-[#0A0A0A]/15'
+                              : 'from-[#0A0A0A] via-[#0A0A0A]/85 to-[#0A0A0A]/35'
+                        }`}
+                      />
+                    </>
+                  )}
+
+                  {(layout05.mode === 'split-left' ||
+                    layout05.mode === 'split-right' ||
+                    layout05.mode === 'stacked') && (
+                    <EditorialPhotoPlate
+                      photo={sectionPhotos[5]}
+                      indexLabel="05"
+                      aspectClass={layout05.aspect}
+                    />
+                  )}
+
+                  <div className="relative z-20 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] ${getScrimPanelClass(
+                          layout05.scrim
+                        )} px-2 py-0.5 border border-white/[0.12]`}
+                      >
+                        {homeTexts.bookingEyebrow}
+                      </span>
+                    </div>
+                    <h2
+                      className={`${getHeadingScaleClass(
+                        layout05.textScale,
+                        'section'
+                      )} font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] leading-tight`}
+                    >
+                      {homeTexts.bookingTitle}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#EDEDEB]/80 leading-relaxed">
+                      {homeTexts.bookingSubtitle}
+                    </p>
+                  </div>
+
+                  <div className="relative z-20 space-y-3 border-t border-white/[0.12] pt-4 font-mono text-xs">
+                    <div className="flex items-start gap-2.5 text-[#EDEDEB]">
+                      <MapPin className="w-4 h-4 text-[#FF4D00] shrink-0 mt-0.5" />
+                      <span>{homeTexts.bookingAddress}</span>
+                    </div>
+                    <span className="block text-[10px] uppercase tracking-wider text-[#888885] leading-relaxed">
+                      {sectionPhotos[5].code}
+                    </span>
+
+                    <div className="flex flex-wrap gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleSpinningLogoToBooking}
+                        className="px-4 py-2.5 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
+                        <span>{homeTexts.bookingCtaPrimary}</span>
+                      </button>
+
+                      {!currentUser ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openAuthModal('Crea il tuo account 171 Studio per prenotare o richiedere informazioni.', {
+                              initialMode: 'register',
+                            })
+                          }
+                          className="px-3.5 py-2.5 bg-[#0A0A0A]/90 hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                        >
+                          Registrati / Accedi
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('il-mio-account')}
+                          className="px-3.5 py-2.5 bg-[#0A0A0A]/90 hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                        >
+                          Il Mio Account
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Essential Info Request Form (Account Required) */}
+                <form
+                  onSubmit={handleQuickContactSubmit}
+                  className={
+                    layout05.mode === 'split-right'
+                      ? 'lg:col-span-7 order-2 lg:order-1 space-y-3.5 lg:pr-2'
+                      : layout05.mode === 'split-left'
+                        ? 'lg:col-span-7 order-2 space-y-3.5 lg:pl-2'
+                        : layout05.mode === 'stacked'
+                          ? 'w-full space-y-3.5'
+                          : 'lg:col-span-7 space-y-3.5 lg:pl-2'
+                  }
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-white/[0.12] pb-2.5">
+                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#EDEDEB]">
+                      {homeTexts.bookingFormTitle}
+                    </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#888885]">
                     {currentUser ? `ACCOUNT: ${currentUser.name}` : 'REGISTRAZIONE OBBLIGATORIA'}
                   </span>
