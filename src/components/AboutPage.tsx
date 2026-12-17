@@ -139,7 +139,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#141414] border border-white/[0.12] text-[#EDEDEB] hover:border-[#FF4D00] text-xs font-mono uppercase tracking-wider transition-colors duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-[#EDEDEB] hover:border-[#FF4D00] text-xs font-mono uppercase tracking-wider transition-colors duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
           aria-label="Torna alla Frontpage"
         >
           <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
@@ -154,7 +154,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       {/* Minimal Control Room Header */}
       <header className="mb-10 pb-8 border-b border-white/[0.12] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#141414] border border-white/[0.12] text-[#FF4D00] text-[11px] font-mono tracking-widest uppercase">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-[#141414] border border-white/[0.12] text-[#FF4D00] text-[11px] font-mono tracking-widest uppercase">
             <Radio className="w-3.5 h-3.5" />
             <span>[STUDIO &amp; GEAR // MESSINA]</span>
           </div>
@@ -175,7 +175,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
 
         {/* Clean Section Toggle */}
         <div
-          className="inline-flex items-center p-1 rounded-lg bg-[#0A0A0A] border border-white/[0.12] self-start md:self-auto"
+          className="inline-flex items-center p-1 rounded-sm bg-[#0A0A0A] border border-white/[0.12] self-start md:self-auto"
           role="tablist"
           aria-label="Filtra sezione Studio & Gear"
         >
@@ -194,7 +194,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setViewFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-sm text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold'
                     : 'text-[#888885] hover:text-[#EDEDEB]'
@@ -228,7 +228,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                   Le Persone in Regia
                 </h2>
               </div>
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-[#141414] border border-white/[0.12] text-[11px] font-mono text-[#888885] self-start sm:self-auto">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-[11px] font-mono text-[#888885] self-start sm:self-auto">
                 <Sliders className="w-3.5 h-3.5 text-[#E52521]" />
                 <span>3 STAFF CARDS • 171CARDS 3D</span>
               </span>
@@ -252,7 +252,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         )}
 
         {/* Minimal Control Room CTA */}
-        <div className="p-6 sm:p-7 rounded-xl bg-[#141414] border border-white/[0.12] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-6 sm:p-7 rounded-sm bg-[#141414] border border-white/[0.12] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-[11px] font-mono text-[#FF4D00] uppercase tracking-widest block">
               [SESSIONE IN REGIA // MESSINA]

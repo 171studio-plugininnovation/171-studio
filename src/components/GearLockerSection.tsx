@@ -307,191 +307,43 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
   ];
 
   return (
-    <section 
+    <section
       id="gear-locker"
-      className={`w-full space-y-6 sm:space-y-8 ${className}`}
+      className={`w-full space-y-6 ${className}`}
       aria-label="The 171 Gear Locker - Parco Macchine e Strumentazione di Studio"
     >
-      {/* Header Banner: Abbey Road & Electric Lady Style */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-neutral-800">
+      {/* Clean Control Room Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-white/[0.12]">
         <div className="space-y-2 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10.5px] font-mono tracking-widest uppercase font-bold">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>THE 171 GEAR LOCKER • TECHNICAL RIDER</span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono tracking-widest uppercase text-[#FF4D00] font-bold">
+              <span>[01 // GEAR LOCKER • TECHNICAL RIDER]</span>
             </span>
-            <span className="text-[10px] font-mono text-emerald-400 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 font-bold">
-              100% HARDWARE REALE IN STUDIO A MESSINA
+            <span className="text-[10px] font-mono text-[#888885] px-2.5 py-0.5 rounded-sm bg-[#141414] border border-white/[0.12] uppercase">
+              100% HARDWARE REALE A MESSINA
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl font-heading font-black text-white tracking-tight">
-            Il Nostro Setup in Studio: <span className="text-amber-400">Tutto Ciò che Abbiamo</span>
+          <h2 className="text-2xl sm:text-3xl font-heading font-black text-[#EDEDEB] tracking-tight">
+            Strumentazione &amp; Parco Macchine
           </h2>
 
-          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
-            Nessuna macchina virtuale fantasma: <strong>il setup hardware dello studio è sempre uguale per ogni sessione</strong>. Lavorerai sulla catena fissa con conversione <strong>Universal Audio Apollo Twin X Duo Heritage a 192 kHz</strong>, controller passivo <strong>Palmer Monicon</strong>, doppio ascolto <strong>Kali Audio LP-6 2nd Wave</strong> & cubi <strong>Auratone C5A (o 5C Super Sound Cube)</strong>, cuffie professionali Sennheiser HD 600 / Audio-Technica ATH-M50x/M30x e filtraggio di rete <strong>Black Lion Audio PG-1 Type F</strong>. <strong>Non cambia nulla del setup: solo i microfoni vocali cambiano su richiesta</strong>, e potrai indicare il tuo microfono ideale direttamente nel modulo di prenotazione sessione.
+          <p className="text-xs sm:text-sm text-[#888885] leading-relaxed">
+            Catena fissa calibrata in regia: <strong className="text-[#EDEDEB]">Apollo Twin X Duo Heritage (192 kHz)</strong>,{' '}
+            <strong className="text-[#EDEDEB]">Palmer Monicon</strong>, <strong className="text-[#EDEDEB]">Kali LP-6</strong> &amp;{' '}
+            <strong className="text-[#EDEDEB]">Auratone C50A</strong>, cuffie Sennheiser HD 600 / ATH-M50x / ATH-M30x e rete filtrata{' '}
+            <strong className="text-[#EDEDEB]">Black Lion PG-1 Type F</strong>. Seleziona una carta 3D per esplorare specifiche e resa sonora.
           </p>
         </div>
 
-        {/* CTA to Booking */}
-        <div className="shrink-0 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('prenota-sessione')}
-            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-all shadow-[0_0_25px_rgba(245,158,11,0.3)] flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
-          >
-            <span>Prenota la Tua Sessione</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-[11px] font-mono text-[#888885] self-start sm:self-auto shrink-0">
+          <Sliders className="w-3.5 h-3.5 text-[#FF4D00]" />
+          <span>{STUDIO_GEAR_INVENTORY.length} HARDWARE CARDS • 171CARDS 3D</span>
+        </span>
       </div>
 
-      {/* INTERACTIVE SIGNAL CHAIN FLOWCHART (Metropolis & Abbey Road Benchmark) */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-neutral-950/90 border border-amber-500/30 backdrop-blur-xl shadow-2xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-800 pb-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-              <Activity className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-heading font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <span>Catena del Segnale Hardware & DSP 192 kHz</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  PERCORSO FISSO CALIBRATO
-                </span>
-              </h3>
-              <p className="text-[11px] font-mono text-neutral-400">
-                Clicca su qualsiasi blocco per filtrare ed esaminare la relativa scheda tecnica nel parco macchine:
-              </p>
-            </div>
-          </div>
-
-          <span className="text-[10px] font-mono text-amber-400 self-start sm:self-auto">
-            INTERACTIVE SIGNAL FLOW
-          </span>
-        </div>
-
-        {/* The 5 Connected Flow Nodes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 relative">
-          
-          {/* Node 1: Microfoni */}
-          <div 
-            onClick={() => setActiveCategory('mics')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-              activeCategory === 'mics' 
-                ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.25)]' 
-                : 'bg-neutral-900/70 border-neutral-800 hover:border-neutral-700'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-mono text-amber-400 font-bold uppercase">1. SORGENTE VOCALE</span>
-              <Mic2 className="w-3.5 h-3.5 text-amber-400" />
-            </div>
-            <div>
-              <strong className="text-white text-xs block">Microfoni a Scelta</strong>
-              <span className="text-[10.5px] text-neutral-400 block mt-0.5">RØDE NT1-A (0€), Lewitt, Warm, Shure</span>
-            </div>
-            <span className="text-[9px] font-mono text-emerald-400 font-semibold">Unica variabile a richiesta</span>
-          </div>
-
-          {/* Node 2: Apollo Twin X */}
-          <div 
-            onClick={() => setActiveCategory('interface')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-              activeCategory === 'interface' 
-                ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.25)]' 
-                : 'bg-neutral-900/70 border-neutral-800 hover:border-neutral-700'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-mono text-amber-400 font-bold uppercase">2. CONVERSIONE D'ÉLITE</span>
-              <Cpu className="w-3.5 h-3.5 text-amber-400" />
-            </div>
-            <div>
-              <strong className="text-white text-xs block">Apollo Twin X Duo</strong>
-              <span className="text-[10.5px] text-neutral-400 block mt-0.5">Preamp Unison • 192 kHz / 24-bit AD</span>
-            </div>
-            <span className="text-[9px] font-mono text-amber-300 font-semibold">Dynamic Range 127.5 dB</span>
-          </div>
-
-          {/* Node 3: 171 DSP Core */}
-          <div 
-            onClick={() => onNavigate('plugin-innovation')}
-            className="p-3.5 rounded-2xl border border-neutral-800 hover:border-amber-400/60 bg-neutral-900/70 transition-all cursor-pointer flex flex-col justify-between gap-2 group"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-mono text-amber-400 font-bold uppercase">3. PROCESSING DSP</span>
-              <Sparkles className="w-3.5 h-3.5 text-amber-400 group-hover:rotate-12 transition-transform" />
-            </div>
-            <div>
-              <strong className="text-white text-xs block">171Plugin Innovation</strong>
-              <span className="text-[10.5px] text-neutral-400 block mt-0.5">RealTune v2.2.1, EasyVoice v3.2.1, CleanReso v2.3.0, PerfectPre v2.2.0</span>
-            </div>
-            <span className="text-[9px] font-mono text-amber-400 font-semibold">Zero Latenza di Tracking</span>
-          </div>
-
-          {/* Node 4: Palmer Monicon */}
-          <div 
-            onClick={() => setActiveCategory('interface')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-              activeCategory === 'interface' 
-                ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.25)]' 
-                : 'bg-neutral-900/70 border-neutral-800 hover:border-neutral-700'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-mono text-amber-400 font-bold uppercase">4. ATTENUAZIONE PURA</span>
-              <Sliders className="w-3.5 h-3.5 text-amber-400" />
-            </div>
-            <div>
-              <strong className="text-white text-xs block">Palmer Monicon</strong>
-              <span className="text-[10.5px] text-neutral-400 block mt-0.5">Percorso 100% Passivo Senza Colorazione</span>
-            </div>
-            <span className="text-[9px] font-mono text-blue-400 font-semibold">Zero Distorsione Armonica</span>
-          </div>
-
-          {/* Node 5: Doppio Ascolto & Cuffie */}
-          <div 
-            onClick={() => setActiveCategory('monitors')}
-            className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-              activeCategory === 'monitors' || activeCategory === 'headphones'
-                ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.25)]' 
-                : 'bg-neutral-900/70 border-neutral-800 hover:border-neutral-700'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] font-mono text-amber-400 font-bold uppercase">5. ASCOLTO CRITICO</span>
-              <Volume2 className="w-3.5 h-3.5 text-amber-400" />
-            </div>
-            <div>
-              <strong className="text-white text-xs block">Kali LP-6 & Auratone 5C</strong>
-              <span className="text-[10.5px] text-neutral-400 block mt-0.5">Sennheiser HD600 & ATH-M50x/M30x</span>
-            </div>
-            <span className="text-[9px] font-mono text-purple-400 font-semibold">Nearfield 3D + Midrange Severo</span>
-          </div>
-
-        </div>
-
-        {/* Bottom Black Lion Audio PG-1 Power Ribbon */}
-        <div 
-          onClick={() => setActiveCategory('power')}
-          className="p-3 rounded-xl bg-black/70 border border-neutral-800 hover:border-amber-400/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-all cursor-pointer"
-        >
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-            <span className="text-xs text-neutral-300 font-sans">
-              <strong>Protezione & Corrente Purificata:</strong> Tutta la regia è alimentata dal condizionatore <strong className="text-white">Black Lion Audio PG-1 Type F</strong> con filtraggio PG-99 (-99.7% di rumore di rete).
-            </span>
-          </div>
-          <span className="text-[10px] font-mono text-amber-400 font-bold shrink-0">
-            ZERO GROUND LOOPS & ZERO HUM
-          </span>
-        </div>
-      </div>
-
-      {/* Category Filter Pills (Metropolis & Abbey Road Style) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none text-xs font-mono">
+      {/* Category Filter Pills (Control Room Style) */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-mono">
         {categories.map((cat) => {
           const isActive = activeCategory === cat.id;
           return (
@@ -499,16 +351,18 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
               key={cat.id}
               type="button"
               onClick={() => handleCategoryChange(cat.id)}
-              className={`px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 shrink-0 cursor-pointer border ${
+              className={`px-3.5 py-2 rounded-sm transition-colors flex items-center gap-2 shrink-0 cursor-pointer border ${
                 isActive
-                  ? 'bg-amber-500 text-black font-bold border-amber-400 shadow-[0_0_15px_rgba(245,158,11,0.3)]'
-                  : 'bg-neutral-900/80 text-neutral-300 hover:text-white border-neutral-800 hover:border-neutral-700'
+                  ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold border-[#FF4D00]'
+                  : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border-white/[0.12] hover:border-white/30'
               }`}
             >
               <span>{cat.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                isActive ? 'bg-black/30 text-black font-bold' : 'bg-neutral-800 text-neutral-400'
-              }`}>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-sm font-mono ${
+                  isActive ? 'bg-[#0A0A0A]/20 text-[#0A0A0A] font-bold' : 'bg-[#0A0A0A] text-[#888885]'
+                }`}
+              >
                 {cat.count}
               </span>
             </button>
@@ -517,15 +371,15 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
       </div>
 
       {/* Interactive 3D TCGP Gear Carousel + Description & Perks Panel */}
-      <div className="p-5 sm:p-8 rounded-3xl bg-neutral-950/90 border border-amber-500/30 shadow-2xl space-y-6">
+      <div className="p-5 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-6">
         {/* Carousel Top Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.12] pb-4">
           <div className="flex items-center gap-2.5">
-            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-black font-heading text-xs font-black">
+            <span className="px-3 py-1 rounded-sm bg-[#FF4D00] text-[#0A0A0A] font-mono text-xs font-black">
               OVR {activeArt.ovr}
             </span>
-            <span className="text-xs font-mono text-neutral-400">
-              CARTA {safeIdx + 1} DI {filteredGear.length} • <strong className="text-white">{activeItem.name}</strong>
+            <span className="text-xs font-mono text-[#888885]">
+              CARTA {safeIdx + 1} DI {filteredGear.length} • <strong className="text-[#EDEDEB]">{activeItem.name}</strong>
             </span>
           </div>
 
@@ -534,7 +388,7 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
               type="button"
               onClick={prevGear}
               aria-label="Strumentazione precedente"
-              className="p-2.5 rounded-xl bg-neutral-900 hover:bg-amber-500 hover:text-black text-white border border-white/15 transition-colors cursor-pointer"
+              className="p-2.5 rounded-sm bg-[#0A0A0A] hover:bg-[#FF4D00] hover:text-[#0A0A0A] text-[#EDEDEB] border border-white/[0.12] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -542,7 +396,7 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
               type="button"
               onClick={nextGear}
               aria-label="Strumentazione successiva"
-              className="p-2.5 rounded-xl bg-neutral-900 hover:bg-amber-500 hover:text-black text-white border border-white/15 transition-colors cursor-pointer"
+              className="p-2.5 rounded-sm bg-[#0A0A0A] hover:bg-[#FF4D00] hover:text-[#0A0A0A] text-[#EDEDEB] border border-white/[0.12] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -567,36 +421,36 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
           <div className="lg:col-span-7 space-y-5 text-left">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-mono font-bold uppercase">
+                <span className="px-2.5 py-0.5 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/40 text-[#FF4D00] text-[10px] font-mono font-bold uppercase">
                   {activeItem.brand}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-bold uppercase">
+                <span className="px-2.5 py-0.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-[#EDEDEB] text-[10px] font-mono font-bold uppercase">
                   {activeItem.badge}
                 </span>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-heading font-black text-white">
+              <h3 className="text-2xl sm:text-3xl font-heading font-black text-[#EDEDEB]">
                 {activeItem.name}
               </h3>
 
-              <p className="text-xs font-mono text-amber-400 uppercase tracking-wider">
+              <p className="text-xs font-mono text-[#FF4D00] uppercase tracking-wider">
                 {activeItem.role}
               </p>
             </div>
 
-            <p className="text-sm text-neutral-300 leading-relaxed">
+            <p className="text-sm text-[#B5B5B0] leading-relaxed">
               {activeItem.description}
             </p>
 
             {/* Perks / Specifiche Hardware */}
-            <div className="p-4 rounded-2xl bg-[#0A0A0B] border border-white/10 space-y-2.5">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 font-bold block">
+            <div className="p-4 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-2.5">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-[#FF4D00] font-bold block">
                 Perks &amp; Specifiche Tecniche
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {activeItem.highlightSpecs.map((spec, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-xs font-mono text-neutral-200">
-                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <div key={idx} className="flex items-start gap-2 text-xs font-mono text-[#EDEDEB]">
+                    <Check className="w-3.5 h-3.5 text-[#FF4D00] shrink-0 mt-0.5" />
                     <span>{spec}</span>
                   </div>
                 ))}
@@ -604,18 +458,18 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
             </div>
 
             {/* Resa Sonora & Tag Ideale Per */}
-            <div className="p-4 rounded-2xl bg-neutral-900/70 border border-white/10 space-y-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold block">
+            <div className="p-4 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-2">
+              <span className="text-[10px] font-mono uppercase tracking-wider text-[#FF4D00] font-bold block">
                 Resa Sonora in Sessione
               </span>
-              <p className="text-xs text-neutral-300 italic leading-relaxed">
+              <p className="text-xs text-[#B5B5B0] italic leading-relaxed">
                 &ldquo;{activeItem.vocalProfile}&rdquo;
               </p>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {activeItem.bestFor.map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-2.5 py-0.5 rounded-md bg-black/60 border border-white/10 text-[10px] font-mono text-neutral-300"
+                    className="px-2.5 py-0.5 rounded-sm bg-[#141414] border border-white/[0.12] text-[10px] font-mono text-[#EDEDEB]"
                   >
                     ✓ {tag}
                   </span>
@@ -626,7 +480,7 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
         </div>
 
         {/* Carousel Quick Selector Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-3 border-t border-white/10 pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto pt-3 border-t border-white/[0.12] pb-1">
           {filteredGear.map((g, idx) => {
             const art = GEAR_CARD_ART_MAP[g.id];
             const isSel = idx === safeIdx;
@@ -635,13 +489,13 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
                 key={g.id}
                 type="button"
                 onClick={() => setCarouselIdx(idx)}
-                className={`shrink-0 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 ${
+                className={`shrink-0 px-3 py-2 rounded-sm border text-left transition-colors cursor-pointer flex items-center gap-2 ${
                   isSel
-                    ? 'bg-amber-500/20 border-amber-400 text-white'
-                    : 'bg-neutral-900/60 border-white/10 text-neutral-400 hover:text-white hover:border-white/25'
+                    ? 'bg-[#FF4D00]/15 border-[#FF4D00] text-[#EDEDEB]'
+                    : 'bg-[#0A0A0A] border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] hover:border-white/30'
                 }`}
               >
-                <span className="px-1.5 py-0.5 rounded bg-amber-400 text-black font-mono text-[9px] font-black">
+                <span className="px-1.5 py-0.5 rounded-sm bg-[#FF4D00] text-[#0A0A0A] font-mono text-[9px] font-black">
                   {art?.ovr ?? 98}
                 </span>
                 <span className="text-[11px] font-mono font-bold whitespace-nowrap">
@@ -651,30 +505,6 @@ export const GearLockerSection: React.FC<GearLockerSectionProps> = ({ onNavigate
             );
           })}
         </div>
-      </div>
-
-      {/* Studio Hardware Permanent Setup Banner */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-gradient-to-r from-neutral-950 via-neutral-900 to-black border border-neutral-800 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div className="space-y-2 max-w-3xl">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
-            <h3 className="text-base sm:text-lg font-heading font-black text-white">
-              Setup Fisso di Sala • Massima Affidabilità & Continuità
-            </h3>
-          </div>
-          <p className="text-xs sm:text-sm text-neutral-300 font-light leading-relaxed">
-            A 171 Studio il setup di acquisizione e ascolto è <strong>sempre identico per ogni artista</strong>: Apollo Twin X Duo Heritage a 192 kHz, controller Palmer Monicon, casse Kali Audio LP-6 2nd Wave, cubi Auratone C5A (o 5C Super Sound Cube), cuffie Sennheiser HD 600 / Audio-Technica ATH-M50x/M30x e controllo elettrico Black Lion Audio PG-1 Type F. <strong>Il setup non cambia: potrai selezionare il tipo di microfono vocale direttamente nel modulo di prenotazione sessione</strong> in base al tuo genere musicale.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onNavigate('prenota-sessione')}
-          className="shrink-0 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-all shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
-        >
-          <span>Prenota la Tua Sessione</span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
       </div>
     </section>
   );
