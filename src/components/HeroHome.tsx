@@ -763,14 +763,29 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 </div>
               </div>
 
-              {/* Crisp Pure-White Center Vinyl Label with circular 171 STUDIO 2026 & services text */}
+              {/* Brushed Metallic-White Center Vinyl Label with circular 171 STUDIO 2026 & services text */}
               <div
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] rounded-full bg-[#F5F5F2] border-[3px] border-[#0A0A0A] shadow-[0_0_60px_rgba(0,0,0,0.85),inset_0_0_28px_rgba(0,0,0,0.08)] flex items-center justify-center"
+                className="absolute -translate-x-1/2 -translate-y-1/2 w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] rounded-full border-[3px] border-[#0A0A0A] flex items-center justify-center overflow-hidden"
                 style={{
                   left: vinylCenter ? `${vinylCenter.x}px` : '50%',
                   top: vinylCenter ? `${vinylCenter.y}px` : '42%',
+                  background: [
+                    'conic-gradient(from 35deg at 50% 50%, rgba(255,255,255,0.96) 0deg, rgba(212,216,222,0.88) 42deg, rgba(255,255,255,0.98) 88deg, rgba(198,203,210,0.85) 140deg, rgba(250,251,252,0.96) 195deg, rgba(208,212,219,0.86) 248deg, rgba(255,255,255,0.98) 305deg, rgba(218,222,228,0.9) 340deg, rgba(255,255,255,0.96) 360deg)',
+                    'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #ECEEF1 42%, #D5D9DF 78%, #BFC5CD 100%)',
+                  ].join(', '),
+                  boxShadow:
+                    '0 0 60px rgba(0,0,0,0.88), inset 0 2px 3px rgba(255,255,255,0.95), inset 0 -4px 10px rgba(0,0,0,0.22), inset 0 0 38px rgba(120,126,134,0.28)',
                 }}
               >
+                {/* Subtle brushed metallic radial highlight ring */}
+                <div
+                  className="pointer-events-none absolute inset-0 rounded-full opacity-50"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 42%, rgba(255,255,255,0.12) 60%, rgba(255,255,255,0.65) 100%)',
+                  }}
+                  aria-hidden="true"
+                />
                 <svg
                   viewBox="0 0 300 300"
                   className={`w-full h-full will-change-transform animate-spin`}
