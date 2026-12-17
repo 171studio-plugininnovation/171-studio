@@ -4,6 +4,7 @@ import { PageId } from '../types';
 import { StudioButton } from './ui';
 import { GearLockerSection, StudioGearItem } from './GearLockerSection';
 import { GearCard3D } from './GearCard3D';
+import { getAssetUrl } from '../utils/assetPath';
 
 interface AboutPageProps {
   onNavigate: (page: PageId) => void;
@@ -23,6 +24,7 @@ interface TeamCardConfig {
  * mix-blend-lighten composites cleanly over the holographic Japanese art.
  */
 function createTeamCardSvg(initials: string, roleTag: string, accentHex: string): string {
+  const safeTag = roleTag.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220">
   <rect width="320" height="220" fill="#000000"/>
   <circle cx="160" cy="96" r="56" fill="none" stroke="${accentHex}" stroke-width="1.5" stroke-opacity="0.55" stroke-dasharray="6 4"/>
@@ -30,7 +32,7 @@ function createTeamCardSvg(initials: string, roleTag: string, accentHex: string)
   <text x="160" y="109" text-anchor="middle" fill="#EDEDEB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="34" font-weight="800" letter-spacing="3">${initials}</text>
   <rect x="78" y="162" width="164" height="22" rx="4" fill="#141414" stroke="${accentHex}" stroke-width="1" stroke-opacity="0.8"/>
   <text x="160" y="177" text-anchor="middle" fill="${accentHex}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="2">3D PHOTO READY</text>
-  <text x="160" y="204" text-anchor="middle" fill="#888885" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="1.5">${roleTag}</text>
+  <text x="160" y="204" text-anchor="middle" fill="#888885" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" letter-spacing="1.5">${safeTag}</text>
 </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -156,9 +158,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             <Radio className="w-3.5 h-3.5" />
             <span>[STUDIO &amp; GEAR // MESSINA]</span>
           </div>
-          <h1 className="font-heading font-black text-3xl sm:text-5xl text-[#EDEDEB] tracking-tight">
-            Control Room &amp; 171Cards
-          </h1>
+          <div className="flex items-center gap-3.5">
+            <img
+              src={getAssetUrl('/assets/171-logo-original-light.png')}
+              alt="171 Studio"
+              className="h-9 sm:h-11 w-auto object-contain shrink-0"
+            />
+            <h1 className="font-heading font-black text-3xl sm:text-5xl text-[#EDEDEB] tracking-tight">
+              Control Room &amp; 171Cards
+            </h1>
+          </div>
           <p className="text-sm sm:text-base text-[#888885] leading-relaxed">
             L&apos;arsenale hardware certificato e il team residente di 171 Studio Messina, in formato carte 3D interattive.
           </p>

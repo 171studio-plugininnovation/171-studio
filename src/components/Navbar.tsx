@@ -144,11 +144,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] rounded-sm p-0.5 cursor-pointer switch-transition"
             aria-label="Torna alla Home di 171 Studio"
           >
-            <div className="relative w-8 h-8 rounded-sm bg-[#121212] border border-white/[0.12] group-hover:border-[#EDEDEB]/50 p-1 flex items-center justify-center switch-transition overflow-hidden shrink-0">
+            <div className="relative rounded-sm bg-[#121212] border border-white/[0.12] group-hover:border-[#EDEDEB]/50 px-1.5 py-0.5 flex items-center justify-center switch-transition overflow-hidden shrink-0">
               <img
-                src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
-                alt="171 Logo"
-                className="w-full h-full object-contain relative z-10"
+                src={getAssetUrl('/assets/171-logo-original-light.png')}
+                alt="171 Studio"
+                className="h-8 w-auto object-contain relative z-10"
               />
             </div>
             <div className="flex items-center gap-2">

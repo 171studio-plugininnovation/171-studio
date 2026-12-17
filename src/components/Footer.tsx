@@ -22,11 +22,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           {/* Col 1: Studio Brand & Coordinates */}
           <div className="md:col-span-5 flex flex-col items-start gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-sm bg-[#121212] border border-white/[0.12] p-1 flex items-center justify-center shrink-0">
+              <div className="h-9 rounded-sm bg-[#121212] border border-white/[0.12] px-2 py-1 flex items-center justify-center shrink-0">
                 <img
-                  src={getAssetUrl('/assets/aistudio/171_logo_standalone.png')}
-                  alt="171 Logo"
-                  className="w-full h-full object-contain"
+                  src={getAssetUrl('/assets/171-logo-original-light.png')}
+                  alt="171 Studio"
+                  className="h-full w-auto object-contain"
                 />
               </div>
               <div>

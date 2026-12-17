@@ -874,6 +874,11 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
         {/* Title & Introduction */}
         <div className="text-center max-w-2xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#141414] border border-white/[0.12] text-[#FF4D00] text-[11px] font-mono tracking-widest uppercase mb-3">
+            <img
+              src={getAssetUrl('/assets/171-logo-original-light.png')}
+              alt="171 Studio"
+              className="h-3.5 w-auto object-contain opacity-90"
+            />
             <Cpu className="w-3.5 h-3.5 text-[#FF4D00]" />
             <span>{siteContent.pluginIntroBadge || 'SUITE DSP C++20 • 100% FREEWARE'}</span>
           </div>

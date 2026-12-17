@@ -6,7 +6,7 @@ import {
   DollarSign, CreditCard, Send, Copy, AlertCircle, Eye, ChevronDown, ChevronUp,
   Inbox, Archive, Search, RotateCcw, Printer, X, BarChart3, TrendingUp,
   Upload, Download, FolderArchive, FolderOpen, Tag, Gift, Percent, MessageSquare, Star,
-  Sliders, Music, Monitor, Smartphone, Tablet, Truck, Bug, Wrench, Globe, Heart, Users, ShieldAlert, Landmark
+  Sliders, Music, Monitor, Smartphone, Tablet, Truck, Bug, Wrench, Globe, Heart, Users, ShieldAlert, Landmark, Camera
 } from 'lucide-react';
 import { useStudio, isIgnoredUserEmail } from '../context/StudioContext';
 import { PageId } from '../types';
@@ -52,6 +52,117 @@ import { MasterDataTable } from './MasterDataTable';
 import type { ColumnDef } from '@tanstack/react-table';
 import { exportAlbumOrdersToCsv, exportBookingsToCsv, exportUsersToCsv, type RegisteredUserSummary } from '../utils/csvExport';
 import { SERVICE_OPTIONS } from '../utils/pricing';
+import { getAssetUrl } from '../utils/assetPath';
+
+type HomeSectionPhotoUrlKey =
+  | 'heroUrl'
+  | 'servicesUrl'
+  | 'gearUrl'
+  | 'worksUrl'
+  | 'mixUrl'
+  | 'bookingUrl';
+
+type HomeSectionPhotoCaptionKey =
+  | 'heroCaption'
+  | 'servicesCaption'
+  | 'gearCaption'
+  | 'worksCaption'
+  | 'mixCaption'
+  | 'bookingCaption';
+
+interface HomeSectionPhotoSlot {
+  id: 'hero' | 'services' | 'gear' | 'works' | 'mix' | 'booking';
+  label: string;
+  urlKey: HomeSectionPhotoUrlKey;
+  captionKey: HomeSectionPhotoCaptionKey;
+  defaultUrl: string;
+  defaultCaption: string;
+}
+
+const HOME_SECTION_PHOTO_SLOTS: HomeSectionPhotoSlot[] = [
+  {
+    id: 'hero',
+    label: '00 · Control Room (Hero)',
+    urlKey: 'heroUrl',
+    captionKey: 'heroCaption',
+    defaultUrl: '/assets/studio-gallery/lewitt-control-room.jpg',
+    defaultCaption: 'ROOM A — CONTROL ROOM // LEWITT RAY + APOLLO TWIN X',
+  },
+  {
+    id: 'services',
+    label: '01 · Servizi di Regia',
+    urlKey: 'servicesUrl',
+    captionKey: 'servicesCaption',
+    defaultUrl: '/assets/studio-gallery/rode-nt1a-regia.jpg',
+    defaultCaption: 'VOCAL TRACKING // RØDE NT1-A SIGNATURE',
+  },
+  {
+    id: 'gear',
+    label: '02 · The Gear & Signal Chain',
+    urlKey: 'gearUrl',
+    captionKey: 'gearCaption',
+    defaultUrl: '/assets/studio-gallery/apollo-twin-x.jpg',
+    defaultCaption: 'CONVERSIONE 192KHZ // APOLLO TWIN X HERITAGE',
+  },
+  {
+    id: 'works',
+    label: '03 · Selected Works',
+    urlKey: 'worksUrl',
+    captionKey: 'worksCaption',
+    defaultUrl: '/assets/studio-gallery/sessione-regia.jpg',
+    defaultCaption: 'SESSIONE MIX & MASTER // REGIA 171',
+  },
+  {
+    id: 'mix',
+    label: '04 · Mix Prima / Dopo',
+    urlKey: 'mixUrl',
+    captionKey: 'mixCaption',
+    defaultUrl: '/assets/studio-gallery/production-desk.jpg',
+    defaultCaption: 'PRODUCTION DESK // HYBRID ANALOG-DSP',
+  },
+  {
+    id: 'booking',
+    label: '05 · Prenota & Lounge',
+    urlKey: 'bookingUrl',
+    captionKey: 'bookingCaption',
+    defaultUrl: '/assets/studio-gallery/lounge-messina.jpg',
+    defaultCaption: 'LOUNGE // VIA GIUSEPPE LA FARINA 171, MESSINA',
+  },
+];
+
+function compressHomePhotoToJpegDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const maxWidth = 1400;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const targetWidth = Math.max(1, Math.round(img.width * scale));
+        const targetHeight = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas 2D context non disponibile'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      } catch (err) {
+        reject(err);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Impossibile leggere il file immagine'));
+    };
+    img.src = objectUrl;
+  });
+}
 
 interface MasterDashboardProps {
   onClose: () => void;
@@ -385,9 +496,51 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
       plugins: siteContent.plugins,
       calendarSettings: siteContent.calendarSettings,
       registrationDiscountEnabled: siteContent.registrationDiscountEnabled,
+      homeSectionPhotos: formData.homeSectionPhotos,
     });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3500);
+  };
+
+  const handleHomePhotoUpload = async (
+    urlKey: HomeSectionPhotoUrlKey,
+    label: string,
+    file: File | undefined
+  ) => {
+    if (!file) return;
+    try {
+      const dataUrl = await compressHomePhotoToJpegDataUrl(file);
+      setFormData((prev) => ({
+        ...prev,
+        homeSectionPhotos: {
+          ...(prev.homeSectionPhotos || {}),
+          [urlKey]: dataUrl,
+        },
+      }));
+      setDeskActionNotice(`Foto "${label}" compressa e pronta! Clicca "Salva Foto Sezioni" per pubblicare su Firestore.`);
+      setTimeout(() => setDeskActionNotice(null), 5000);
+    } catch {
+      setDeskActionNotice(`Errore durante il caricamento della foto "${label}". Verifica che il file sia un'immagine valida.`);
+      setTimeout(() => setDeskActionNotice(null), 5000);
+    }
+  };
+
+  const handleSaveHomeSectionPhotos = () => {
+    updateSiteContent({
+      homeSectionPhotos: formData.homeSectionPhotos || {},
+    });
+    setDeskActionNotice('Foto Sezioni Home salvate e sincronizzate su Firestore!');
+    setTimeout(() => setDeskActionNotice(null), 4500);
+  };
+
+  const handleResetHomeSectionPhotos = () => {
+    setFormData((prev) => ({
+      ...prev,
+      homeSectionPhotos: {},
+    }));
+    updateSiteContent({ homeSectionPhotos: {} });
+    setDeskActionNotice('Foto Sezioni Home ripristinate ai valori di default e sincronizzate su Firestore!');
+    setTimeout(() => setDeskActionNotice(null), 4500);
   };
 
   const handleResetFrontpage = () => {
@@ -2024,6 +2177,126 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                       className="w-full px-4 py-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-white focus:border-amber-400 outline-none font-mono"
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* Foto Sezioni Home (Control Room) */}
+              <div className="p-6 sm:p-8 rounded-3xl bg-neutral-900/60 border border-neutral-800 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-800 pb-4">
+                  <div>
+                    <h3 className="text-lg font-heading font-bold text-white flex items-center gap-2">
+                      <Camera className="w-5 h-5 text-amber-400" />
+                      <span>Foto Sezioni Home (Control Room)</span>
+                    </h3>
+                    <p className="text-xs text-neutral-400 mt-1">
+                      Personalizza le 6 immagini e didascalie editoriali della Home (compressione automatica JPEG max 1400px).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleResetHomeSectionPhotos}
+                      className="px-3.5 py-2 rounded-xl bg-neutral-950 border border-neutral-700 hover:border-neutral-500 text-xs font-mono text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Ripristina Default</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveHomeSectionPhotos}
+                      className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>Salva Foto Sezioni</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {HOME_SECTION_PHOTO_SLOTS.map((slot) => {
+                    const currentPhotos = formData.homeSectionPhotos || {};
+                    const urlValue = currentPhotos[slot.urlKey] ?? '';
+                    const captionValue = currentPhotos[slot.captionKey] ?? '';
+                    const previewSrc = getAssetUrl(urlValue || slot.defaultUrl);
+
+                    return (
+                      <div
+                        key={slot.id}
+                        className="p-4 rounded-2xl bg-neutral-950/80 border border-neutral-800 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono uppercase font-bold text-amber-400">
+                            {slot.label}
+                          </span>
+                          <label className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[11px] font-mono text-white flex items-center gap-1.5 cursor-pointer transition-colors">
+                            <Upload className="w-3.5 h-3.5 text-amber-400" />
+                            <span>Carica Foto</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                void handleHomePhotoUpload(slot.urlKey, slot.label, file);
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                        </div>
+
+                        <div className="aspect-video w-full overflow-hidden rounded-xl bg-neutral-900 border border-neutral-800">
+                          <img
+                            src={previewSrc}
+                            alt={captionValue || slot.defaultCaption}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                            URL / Percorso Immagine
+                          </label>
+                          <input
+                            type="text"
+                            value={urlValue}
+                            placeholder={slot.defaultUrl}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                homeSectionPhotos: {
+                                  ...(prev.homeSectionPhotos || {}),
+                                  [slot.urlKey]: e.target.value,
+                                },
+                              }))
+                            }
+                            className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white focus:border-amber-400 outline-none font-mono"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                            Didascalia (Caption)
+                          </label>
+                          <input
+                            type="text"
+                            value={captionValue}
+                            placeholder={slot.defaultCaption}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                homeSectionPhotos: {
+                                  ...(prev.homeSectionPhotos || {}),
+                                  [slot.captionKey]: e.target.value,
+                                },
+                              }))
+                            }
+                            className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-xs text-white focus:border-amber-400 outline-none"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>

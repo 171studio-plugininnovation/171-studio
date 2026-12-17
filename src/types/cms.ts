@@ -447,6 +447,20 @@ export interface SiteContent {
   frontpageNavChiSiamoDesc?: string;
   frontpageNavPrenotaDesc?: string;
   frontpageNavPluginsDesc?: string;
+  homeSectionPhotos?: {
+    heroUrl?: string;
+    heroCaption?: string;
+    servicesUrl?: string;
+    servicesCaption?: string;
+    gearUrl?: string;
+    gearCaption?: string;
+    worksUrl?: string;
+    worksCaption?: string;
+    mixUrl?: string;
+    mixCaption?: string;
+    bookingUrl?: string;
+    bookingCaption?: string;
+  };
 
   // 2. Chi Siamo
   aboutBadge?: string;

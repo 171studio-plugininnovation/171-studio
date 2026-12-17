@@ -3,10 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
-  Mail,
   MapPin,
   Settings2,
 } from 'lucide-react';
@@ -24,50 +21,104 @@ interface HeroHomeProps {
   onEnterSite?: () => void;
 }
 
-const STUDIO_PHOTOS = [
+interface SectionPhotoSlot {
+  key: string;
+  src: string;
+  code: string;
+  title: string;
+  caption: string;
+}
+
+const DEFAULT_SECTION_PHOTOS: SectionPhotoSlot[] = [
   {
+    key: 'hero',
     src: '/assets/studio-gallery/lewitt-control-room.jpg',
     code: 'ROOM A — CONTROL ROOM // LEWITT RAY + APOLLO TWIN X',
     title: 'Regia & Microfono Lewitt',
     caption: 'Control room acusticamente trattata con monitoraggio Kali LP-6 e Auratone C50A',
   },
   {
-    src: '/assets/studio-gallery/apollo-twin-x.jpg',
-    code: 'CONVERSION // UAD APOLLO TWIN X DUO HERITAGE',
-    title: 'Universal Audio Apollo Twin X',
-    caption: 'Conversione a 192 kHz / 24-bit e preamplificatori Unison per riprese vocali dirette',
-  },
-  {
-    src: '/assets/studio-gallery/rode-nt1a-regia.jpg',
-    code: 'VOCAL PATH // RØDE NT1-A SIGNATURE',
-    title: 'Postazione RØDE NT1-A Signature',
-    caption: 'Ripresa vocale diretta senza vetro isolante per feedback immediato col fonico',
-  },
-  {
+    key: 'services',
     src: '/assets/studio-gallery/sessione-regia.jpg',
     code: 'WORKFLOW // ANALOG + DIGITAL HYBRID MIX',
     title: 'Sessione Mix & Master in Regia',
     caption: 'Workflow ibrido analogico/digitale calibrato sulle produzioni 171 Studio',
   },
   {
+    key: 'gear',
+    src: '/assets/studio-gallery/apollo-twin-x.jpg',
+    code: 'CONVERSION // UAD APOLLO TWIN X DUO HERITAGE',
+    title: 'Universal Audio Apollo Twin X',
+    caption: 'Conversione a 192 kHz / 24-bit e preamplificatori Unison per riprese vocali dirette',
+  },
+  {
+    key: 'works',
+    src: '/assets/studio-gallery/rode-nt1a-regia.jpg',
+    code: 'VOCAL PATH // RØDE NT1-A SIGNATURE',
+    title: 'Postazione RØDE NT1-A Signature',
+    caption: 'Ripresa vocale diretta senza vetro isolante per feedback immediato col fonico',
+  },
+  {
+    key: 'mix',
     src: '/assets/studio-gallery/production-desk.jpg',
     code: 'PRODUCTION DESK // MIDI & ARRANGEMENT',
     title: 'Production Desk & Controller MIDI',
     caption: 'Postazione dedicata per beatmaking, arrangiamento e sound design su misura',
   },
   {
-    src: '/assets/studio-gallery/microfoni-studio.jpg',
-    code: 'MIC LOCKER // RØDE + LEWITT INCLUDED',
-    title: 'Parco Microfoni 171 Studio',
-    caption: 'RØDE NT1-A e Lewitt RAY inclusi in ogni sessione senza sovrapprezzo',
-  },
-  {
+    key: 'booking',
     src: '/assets/studio-gallery/lounge-messina.jpg',
     code: 'LOUNGE // VIA GIUSEPPE LA FARINA 171, MESSINA',
     title: 'Area Lounge Vista Messina',
     caption: "Spazio relax riservato agli artisti tra una take e l'altra",
   },
 ];
+
+interface ControlRoomPhotoFrameProps {
+  photo: SectionPhotoSlot;
+  indexLabel: string;
+  priority?: boolean;
+  splineUrl?: string;
+}
+
+const ControlRoomPhotoFrame: React.FC<ControlRoomPhotoFrameProps> = ({
+  photo,
+  indexLabel,
+  priority = false,
+  splineUrl,
+}) => (
+  <figure className="border border-white/[0.12] bg-[#141414]">
+    <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-[#0A0A0A] border-b border-white/[0.12]">
+      {splineUrl ? (
+        <SplineScene
+          sceneUrl={splineUrl}
+          className="absolute inset-0 w-full h-full z-10"
+        />
+      ) : null}
+      <img
+        src={getAssetUrl(photo.src)}
+        alt={`171 Studio Messina - ${photo.title}`}
+        width={1600}
+        height={686}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        className="w-full h-full object-cover contrast-105"
+      />
+      <div className="absolute top-3 left-3 z-20 px-2.5 py-1 bg-[#0A0A0A]/90 border border-white/[0.12] font-mono text-[10px] uppercase tracking-widest text-[#EDEDEB]">
+        {indexLabel} // CONTROL ROOM
+      </div>
+    </div>
+    <figcaption className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 px-3.5 py-2.5 bg-[#141414] font-mono">
+      <span className="text-[11px] uppercase tracking-wider text-[#FF4D00] truncate">
+        {photo.code}
+      </span>
+      <span className="text-[11px] text-[#888885] leading-snug sm:text-right">
+        {photo.caption}
+      </span>
+    </figcaption>
+  </figure>
+);
 
 const SERVICES_LIST = [
   {
@@ -212,7 +263,6 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
   const [isEntering, setIsEntering] = useState(false);
   const [isBookingTransition, setIsBookingTransition] = useState(false);
 
-  const [activeSlide, setActiveSlide] = useState(0);
   const [hoveredService, setHoveredService] = useState<string | null>(null);
   const [showMediaEmbeds, setShowMediaEmbeds] = useState(false);
   const [showConfig, setShowConfig] = useState(false);
@@ -286,9 +336,6 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     }, 900);
   };
 
-  const nextSlide = () => setActiveSlide((i) => (i + 1) % STUDIO_PHOTOS.length);
-  const prevSlide = () => setActiveSlide((i) => (i - 1 + STUDIO_PHOTOS.length) % STUDIO_PHOTOS.length);
-
   const scrollToSetup = () => {
     const el = document.getElementById('gear-setup');
     if (el) {
@@ -347,7 +394,31 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     }
   };
 
-  const currentPhoto = STUDIO_PHOTOS[activeSlide];
+  const getSectionPhoto = (index: number): SectionPhotoSlot => {
+    const fallback = DEFAULT_SECTION_PHOTOS[index];
+    const rawPhotos = (siteContent as { homeSectionPhotos?: unknown }).homeSectionPhotos;
+    if (!rawPhotos || typeof rawPhotos !== 'object') return fallback;
+
+    let entry: unknown;
+    if (Array.isArray(rawPhotos)) {
+      entry = rawPhotos[index];
+    } else {
+      const record = rawPhotos as Record<string, unknown>;
+      entry = record[fallback.key] ?? record[String(index)] ?? record[String(index).padStart(2, '0')];
+    }
+
+    if (!entry || typeof entry !== 'object') return fallback;
+    const slot = entry as { url?: string; src?: string; code?: string; title?: string; caption?: string };
+    return {
+      key: fallback.key,
+      src: slot.url?.trim() || slot.src?.trim() || fallback.src,
+      code: slot.code?.trim() || fallback.code,
+      title: slot.title?.trim() || fallback.title,
+      caption: slot.caption?.trim() || fallback.caption,
+    };
+  };
+
+  const sectionPhotos = DEFAULT_SECTION_PHOTOS.map((_, idx) => getSectionPhoto(idx));
 
   return (
     <div className="relative z-10 w-full bg-[#0A0A0A] text-[#EDEDEB]">
@@ -427,10 +498,19 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* Top telemetry bar (preserves LIVE REACH for E2E verification) */}
-            <div className="relative z-10 w-full max-w-6xl flex items-center justify-between text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
-              <span className="uppercase tracking-widest text-[#EDEDEB]">
-                171 STUDIO • STUDIO DI REGISTRAZIONE MESSINA
-              </span>
+            <div className="relative z-10 w-full max-w-6xl flex items-center justify-between gap-3 text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={getAssetUrl('/assets/171-logo-original-light.png')}
+                  alt="171 Studio Logo"
+                  width={72}
+                  height={24}
+                  className="h-5 w-auto object-contain opacity-90 shrink-0"
+                />
+                <span className="uppercase tracking-widest text-[#EDEDEB] truncate">
+                  171 STUDIO • STUDIO DI REGISTRAZIONE MESSINA
+                </span>
+              </div>
               <div className="flex items-center gap-3">
                 <span className="hidden sm:inline">
                   LIVE REACH: <strong className="text-[#EDEDEB]">{visitorCount.toLocaleString('it-IT')}</strong>
@@ -491,7 +571,16 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
           >
             {/* TOP TELEMETRY BAR */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
-              <span>171 STUDIO · VIA GIUSEPPE LA FARINA 171 · MESSINA</span>
+              <div className="flex items-center gap-3">
+                <img
+                  src={getAssetUrl('/assets/171-logo-original-light.png')}
+                  alt="171 Studio Logo"
+                  width={72}
+                  height={24}
+                  className="h-5 w-auto object-contain opacity-90 shrink-0"
+                />
+                <span>171 STUDIO · VIA GIUSEPPE LA FARINA 171 · MESSINA</span>
+              </div>
               <span className="flex items-center gap-3">
                 <span>
                   LIVE REACH: <strong className="text-[#EDEDEB]">{visitorCount.toLocaleString('it-IT')}</strong>
@@ -507,17 +596,17 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* 00 · ASYMMETRIC LEFT-ALIGNED EDITORIAL HERO                     */}
             {/* =============================================================== */}
             <section
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start border-b border-white/[0.12] pb-16"
+              className="space-y-8 border-b border-white/[0.12] pb-16"
               aria-label="171 Studio Control Room"
             >
-              {/* Left Column: Editorial Headline + Concrete Subtitle + CTAs */}
-              <div className="lg:col-span-6 flex flex-col justify-between space-y-7">
+              {/* Full-width Asymmetric Editorial Headline + Concrete Subtitle + CTAs */}
+              <div className="space-y-7 max-w-4xl">
                 <div className="space-y-5">
                   <span className="inline-block text-[11px] font-mono uppercase tracking-[0.18em] text-[#FF4D00]">
                     [00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]
                   </span>
 
-                  <h1 className="text-3xl sm:text-5xl xl:text-[3.35rem] font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]">
+                  <h1 className="text-3xl sm:text-5xl xl:text-[3.5rem] font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]">
                     171 STUDIO — REGISTRAZIONE, MIX &amp; MASTER A MESSINA.
                   </h1>
 
@@ -526,7 +615,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
                     onClick={handleSpinningLogoToBooking}
@@ -547,7 +636,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 </div>
 
                 {/* Hardware Quick Telemetry */}
-                <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.12] font-mono text-[11px]">
+                <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.12] font-mono text-[11px] max-w-2xl">
                   <div>
                     <span className="text-[#888885] block">CONVERSIONE</span>
                     <span className="text-[#EDEDEB]">192 KHZ / 24-BIT</span>
@@ -563,84 +652,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 </div>
               </div>
 
-              {/* Right Column: High-Contrast 16:9 Studio Photo Frame + Spline */}
-              <div className="lg:col-span-6 space-y-3">
-                <div className="relative aspect-[16/9] w-full overflow-hidden border border-white/[0.12] bg-[#141414] select-none">
-                  {splineLandingUrl ? (
-                    <SplineScene
-                      sceneUrl={splineLandingUrl}
-                      className="absolute inset-0 w-full h-full z-10"
-                    />
-                  ) : null}
-
-                  <motion.div
-                    className="flex h-full"
-                    animate={{ x: `-${activeSlide * 100}%` }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                    drag="x"
-                    dragConstraints={{ left: 0, right: 0 }}
-                    dragElastic={0.14}
-                    onDragEnd={(_, info) => {
-                      if (info.offset.x < -45 || info.velocity.x < -280) {
-                        nextSlide();
-                      } else if (info.offset.x > 45 || info.velocity.x > 280) {
-                        prevSlide();
-                      }
-                    }}
-                  >
-                    {STUDIO_PHOTOS.map((photo, idx) => (
-                      <div key={photo.src} className="w-full h-full shrink-0 relative bg-[#0A0A0A]">
-                        <img
-                          src={getAssetUrl(photo.src)}
-                          alt={`171 Studio Messina - ${photo.title}`}
-                          width={1280}
-                          height={720}
-                          loading={idx === 0 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          fetchPriority={idx === 0 ? 'high' : 'auto'}
-                          draggable={false}
-                          className="w-full h-full object-cover contrast-105"
-                        />
-                      </div>
-                    ))}
-                  </motion.div>
-
-                  {/* Top-left frame counter */}
-                  <div className="absolute top-3 left-3 z-20 px-2.5 py-1 bg-[#0A0A0A]/90 border border-white/[0.12] font-mono text-[10px] uppercase tracking-widest text-[#EDEDEB]">
-                    {String(activeSlide + 1).padStart(2, '0')} / {String(STUDIO_PHOTOS.length).padStart(2, '0')}
-                  </div>
-                </div>
-
-                {/* Film-style technical caption + hardware switch controls */}
-                <div className="flex items-start justify-between gap-4 border border-white/[0.12] bg-[#141414] p-3.5">
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#FF4D00] truncate">
-                      {currentPhoto.code}
-                    </p>
-                    <p className="text-xs text-[#888885] leading-snug">
-                      {currentPhoto.caption}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={prevSlide}
-                      className="p-2 bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00] text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
-                      aria-label="Foto precedente"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={nextSlide}
-                      className="p-2 bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00] text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
-                      aria-label="Foto successiva"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
+              {/* Widescreen Control Room Photo Frame (+ Spline when configured) */}
+              <ControlRoomPhotoFrame
+                photo={sectionPhotos[0]}
+                indexLabel="00"
+                priority
+                splineUrl={splineLandingUrl}
+              />
             </section>
 
             {/* =============================================================== */}
@@ -706,6 +724,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   );
                 })}
               </div>
+
+              <ControlRoomPhotoFrame photo={sectionPhotos[1]} indexLabel="01" />
             </section>
 
             {/* =============================================================== */}
@@ -761,6 +781,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </tbody>
                 </table>
               </div>
+
+              <ControlRoomPhotoFrame photo={sectionPhotos[2]} indexLabel="02" />
             </section>
 
             {/* =============================================================== */}
@@ -935,22 +957,26 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </div>
                 </div>
               )}
+
+              <ControlRoomPhotoFrame photo={sectionPhotos[3]} indexLabel="03" />
             </section>
 
             {/* =============================================================== */}
             {/* 04 · MIX BEFORE / AFTER A-B SWITCH                              */}
             {/* =============================================================== */}
-            <div className="studio-scroll-reveal">
+            <section className="space-y-6 studio-scroll-reveal" aria-label="Mix Before After">
               <MixBeforeAfterSection />
-            </div>
+              <ControlRoomPhotoFrame photo={sectionPhotos[4]} indexLabel="04" />
+            </section>
 
             {/* =============================================================== */}
             {/* 05 · PRENOTA SESSIONE O RICHIEDI INFORMAZIONI                   */}
             {/* =============================================================== */}
             <section
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 border border-white/[0.12] bg-[#141414] p-6 sm:p-10 studio-scroll-reveal"
+              className="space-y-6 studio-scroll-reveal"
               aria-label="Prenota Sessione o Richiedi Informazioni"
             >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border border-white/[0.12] bg-[#141414] p-6 sm:p-10">
               <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block">
@@ -1108,6 +1134,9 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   )}
                 </div>
               </form>
+              </div>
+
+              <ControlRoomPhotoFrame photo={sectionPhotos[5]} indexLabel="05" />
             </section>
           </motion.div>
         )}
