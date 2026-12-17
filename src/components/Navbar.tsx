@@ -183,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setIsPluginsMegaMenuOpen(false);
                     }
                   }}
-                  className={`relative px-2.5 xl:px-3 py-1.5 rounded-sm text-[11px] font-mono uppercase tracking-[0.08em] switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer flex items-center gap-1.5 border whitespace-nowrap shrink-0 ${
+                  className={`relative px-2 2xl:px-3 py-1.5 rounded-sm text-[11px] font-mono uppercase tracking-[0.06em] switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer flex items-center gap-1 border whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'text-[#EDEDEB] bg-white/[0.06] border-white/[0.14]'
                       : 'text-neutral-400 border-transparent hover:text-[#EDEDEB] hover:bg-white/[0.04]'
@@ -198,7 +198,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <ChevronDown className={`w-3 h-3 transition-transform duration-150 shrink-0 ${isPluginsMegaMenuOpen ? 'rotate-180 text-[#FF4D00]' : 'text-neutral-500'}`} />
                   )}
                   {item.badge && (
-                    <span className="hidden xl:inline-flex px-1 py-0.5 text-[9px] rounded-sm font-mono font-semibold bg-[#141414] text-neutral-300 border border-white/[0.12] whitespace-nowrap">
+                    <span className="hidden 2xl:inline-flex px-1 py-0.5 text-[9px] rounded-sm font-mono font-semibold bg-[#141414] text-neutral-300 border border-white/[0.12] whitespace-nowrap">
                       {item.badge}
                     </span>
                   )}
@@ -240,8 +240,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }`}
                 >
                   <User className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden xl:inline">{currentUser.name}</span>
-                  <span className="xl:hidden">Account</span>
+                  <span className="hidden 2xl:inline max-w-[120px] truncate">{currentUser.name}</span>
+                  <span className="2xl:hidden">Account</span>
                 </button>
                 <button
                   type="button"
@@ -271,10 +271,11 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleNavClick('prenota-sessione')}
-              className="whitespace-nowrap shrink-0 px-2.5 xl:px-3 py-1.5 rounded-sm bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-bold text-xs uppercase tracking-[0.06em] flex items-center gap-2 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
+              className="whitespace-nowrap shrink-0 px-2.5 2xl:px-3.5 py-1.5 rounded-sm bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-bold text-xs uppercase tracking-[0.06em] flex items-center gap-2 switch-transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
             >
               <span className="w-2 h-2 rounded-full bg-[#E52521] motion-safe:animate-pulse shrink-0" aria-hidden="true" />
-              <span>Prenota Sessione</span>
+              <span className="2xl:hidden">Prenota</span>
+              <span className="hidden 2xl:inline">Prenota Sessione</span>
             </button>
           </div>
 

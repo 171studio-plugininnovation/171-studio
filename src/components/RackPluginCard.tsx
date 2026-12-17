@@ -244,7 +244,7 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
               title={currentUser ? `Scarica .ZIP Windows 64-bit (${plugin.zipFileSize || '19 MB'})` : 'Registrazione gratuita obbligatoria per scaricare'}
             >
               {currentUser ? <Download className="w-3.5 h-3.5 text-black shrink-0" /> : <Lock className="w-3.5 h-3.5 text-black shrink-0" />}
-              <span className="truncate">{currentUser ? 'Win64 (.ZIP)' : '🔒 Registrati (Win)'}</span>
+              <span className="whitespace-nowrap">{currentUser ? 'Win64 (.ZIP)' : 'Win64 (Accedi)'}</span>
             </button>
 
             <button
@@ -254,7 +254,7 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
               title={currentUser ? `Scarica .ZIP macOS Universal (${plugin.macZipFileSize || '10 MB'})` : 'Registrazione gratuita obbligatoria per scaricare'}
             >
               {currentUser ? <Download className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> : <Lock className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
-              <span className="truncate">{currentUser ? 'macOS (.ZIP)' : '🔒 Registrati (Mac)'}</span>
+              <span className="whitespace-nowrap">{currentUser ? 'macOS (.ZIP)' : 'macOS (Accedi)'}</span>
             </button>
           </div>
 

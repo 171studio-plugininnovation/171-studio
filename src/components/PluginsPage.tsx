@@ -1206,7 +1206,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                                 title={currentUser ? `Scarica pacchetto .ZIP per Windows 64-bit (${winSize})` : 'Registrazione gratuita obbligatoria per scaricare'}
                               >
                                 {currentUser ? <Download className="w-3.5 h-3.5 shrink-0" /> : <Lock className="w-3.5 h-3.5 shrink-0" />}
-                                <span>{currentUser ? `Win64 (.ZIP ${winSize})` : 'REGISTRATI (Win64)'}</span>
+                                <span>{currentUser ? `Win64 (.ZIP ${winSize})` : 'Win64 (Accedi)'}</span>
                               </button>
 
                               {/* Mac Download */}
@@ -1217,7 +1217,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                                   title={currentUser ? `Scarica pacchetto .ZIP per macOS (${macSize})` : 'Registrazione gratuita obbligatoria per scaricare'}
                                 >
                                   {currentUser ? <Download className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" /> : <Lock className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />}
-                                  <span>{currentUser ? `macOS (.ZIP ${macSize})` : 'REGISTRATI (macOS)'}</span>
+                                  <span>{currentUser ? `macOS (.ZIP ${macSize})` : 'macOS (Accedi)'}</span>
                                 </button>
                               )}
                             </div>
