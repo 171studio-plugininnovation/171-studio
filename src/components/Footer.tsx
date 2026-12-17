@@ -41,7 +41,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
             <div className="w-full max-w-sm border-l-2 border-[#FF4D00] pl-3 py-0.5">
               <p className="font-mono text-[11px] tracking-[0.08em] text-[#EDEDEB] uppercase">
-                38.1938° N, 15.5540° E · VIA PLACIDA 75, 98121 MESSINA
+                38.1938° N, 15.5540° E · VIA GIUSEPPE LA FARINA 171, 98123 MESSINA
               </p>
               {siteContent.contactAddress && (
                 <p className="font-mono text-[10px] text-neutral-400 mt-1 flex items-center gap-1.5">

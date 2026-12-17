@@ -372,7 +372,7 @@ Inseriscilo nella schermata di registrazione per completare l'attivazione del tu
 Se non hai richiesto tu la creazione di questo account su 171 Studio (https://171studio.it), ignora pure questa email.
 
 171 Studio Messina
-Via Placida 75, 98121 Messina, Sicilia
+Via Giuseppe La Farina 171, 98123 Messina, Sicilia
 Email: 171studiomessina@gmail.com
 Sito Web: https://171studio.it
 `.trim();
@@ -461,7 +461,7 @@ Sito Web: https://171studio.it
                 171 STUDIO MESSINA • REGIA ANALOGICA & SVILUPPO DSP
               </p>
               <p style="font-size:11px;color:#525252;margin:0;">
-                Via Placida 75, 98121 Messina, Sicilia • <a href="https://171studio.it" style="color:#a16207;text-decoration:none;">171studio.it</a>
+                Via Giuseppe La Farina 171, 98123 Messina, Sicilia • <a href="https://171studio.it" style="color:#a16207;text-decoration:none;">171studio.it</a>
               </p>
             </td>
           </tr>

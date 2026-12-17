@@ -453,22 +453,22 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
   const durationPresets = [1, 1.5, 2, 2.5, 3, 3.5, 4, 5];
 
   return (
-    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-28 pb-16 px-4 sm:px-8 max-w-7xl mx-auto">
+    <div className="relative z-10 w-full min-h-[calc(100vh-5rem)] flex flex-col justify-between pt-28 pb-16 px-4 sm:px-8 max-w-7xl mx-auto bg-[#0A0A0A] text-[#EDEDEB]">
       
       {/* Top Header / Breadcrumbs */}
       <div className="flex items-center justify-between gap-4 mb-6">
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111113] border border-white/10 text-neutral-300 hover:text-white hover:border-amber-400/50 text-xs font-mono uppercase tracking-wider transition-colors duration-200 group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-[#141414] border border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] hover:border-[#FF4D00] text-xs font-mono uppercase tracking-wider switch-transition group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D00] cursor-pointer"
           aria-label="Torna alla Frontpage"
         >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform duration-150" />
           <span>Torna alla Frontpage</span>
         </button>
 
-        <span className="text-xs font-mono text-neutral-400">
-          <span className="text-amber-400 font-bold">171 STUDIO</span> / Prenota Sessione
+        <span className="text-xs font-mono text-[#888885]">
+          <span className="text-[#FF4D00] font-bold">171 STUDIO</span> / Prenota Sessione
         </span>
       </div>
 
@@ -477,32 +477,32 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
         
         {/* Title & Introduction */}
         <div className="text-center max-w-2xl mx-auto">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-[#111113] border border-white/10 text-amber-400 text-[11px] font-mono tracking-widest uppercase mb-3">
-            <CalendarIcon className="w-3.5 h-3.5 text-amber-400" />
+          <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#141414] border border-white/[0.12] text-[#FF4D00] text-[11px] font-mono tracking-widest uppercase mb-3">
+            <CalendarIcon className="w-3.5 h-3.5 text-[#FF4D00]" />
             <span>{siteContent.bookingBadge || 'BOOKING SESSIONI • MESSINA'}</span>
           </span>
           
-          <h1 className="font-heading font-black text-3xl sm:text-5xl text-white tracking-tight mb-2">
+          <h1 className="font-display font-bold text-3xl sm:text-5xl text-[#EDEDEB] tracking-tight mb-2">
             {siteContent.bookingTitle || 'Prenota la tua Sessione'}
           </h1>
           
-          <p className="text-neutral-400 text-xs sm:text-sm font-light leading-relaxed">
+          <p className="text-[#888885] text-xs sm:text-sm font-light leading-relaxed">
             {siteContent.bookingSubtitle || 'Seleziona durata, fascia oraria e microfono per prenotare in studio.'}
           </p>
         </div>
 
         {/* Compact Studio Acoustic Bar */}
-        <div className="px-4 py-3 rounded-xl bg-[#111113] border border-white/10 flex items-center gap-3 text-xs text-neutral-400 font-light">
-          <Info className="w-4 h-4 text-amber-400 shrink-0" />
+        <div className="px-4 py-3 bg-[#141414] border border-white/[0.12] flex items-center gap-3 text-xs text-[#888885] font-light">
+          <Info className="w-4 h-4 text-[#FF4D00] shrink-0" />
           <p>
-            <strong className="text-neutral-200 font-medium">Feedback diretto in regia:</strong> ambiente acusticamente trattato senza vetro isolante per lavorare a stretto contatto con il fonico.
+            <strong className="text-[#EDEDEB] font-medium">Feedback diretto in regia:</strong> ambiente acusticamente trattato senza vetro isolante per lavorare a stretto contatto con il fonico.
           </p>
         </div>
 
         {/* Success Confirmation View */}
         {isSubmitted ? (
-          <div className="p-8 sm:p-12 rounded-2xl bg-[#111113] border border-emerald-500/35 text-center max-w-3xl mx-auto flex flex-col items-center animate-in fade-in duration-300">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 mb-4">
+          <div className="p-8 sm:p-12 bg-[#141414] border border-emerald-500/40 text-center max-w-3xl mx-auto flex flex-col items-center">
+            <div className="w-16 h-16 bg-[#0A0A0A] border border-emerald-500/40 flex items-center justify-center text-emerald-400 mb-4">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
@@ -510,33 +510,33 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               Prenotazione Registrata con Successo nel Sistema
             </span>
 
-            <div className="my-2 px-4 py-1.5 rounded-xl bg-[#0A0A0B] border border-amber-400/40 inline-flex items-center gap-2">
-              <span className="text-xs font-mono uppercase text-neutral-400">Codice Ordine Ufficiale:</span>
-              <strong className="text-base font-mono text-amber-400 font-bold tracking-wider">
+            <div className="my-2 px-4 py-1.5 bg-[#0A0A0A] border border-[#FF4D00]/40 inline-flex items-center gap-2">
+              <span className="text-xs font-mono uppercase text-[#888885]">Codice Ordine Ufficiale:</span>
+              <strong className="text-base font-mono text-[#FF4D00] font-bold tracking-wider">
                 {submittedBooking?.orderCode || '171-ORD-SESSION'}
               </strong>
             </div>
 
-            <h2 className="font-heading font-bold text-3xl sm:text-4xl text-white mb-2 mt-2">
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-[#EDEDEB] mb-2 mt-2">
               Grazie, {nome}!
             </h2>
 
             {/* Client Notification & Contact Card */}
-            <div className="w-full my-4 p-5 rounded-xl bg-[#0A0A0B] border border-emerald-500/30 text-xs font-mono space-y-3 text-left">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+            <div className="w-full my-4 p-5 bg-[#0A0A0A] border border-emerald-500/30 text-xs font-mono space-y-3 text-left">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-white/[0.12] pb-2.5">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <strong className="text-white text-xs uppercase tracking-wide">
+                  <strong className="text-[#EDEDEB] text-xs uppercase tracking-wide">
                     Richiesta Inviata al Desk dello Studio (#{submittedBooking?.orderCode})
                   </strong>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border bg-emerald-950/80 text-emerald-300 border-emerald-500/50">
+                <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase border bg-[#141414] text-emerald-400 border-emerald-500/40">
                   ✓ Presa in Carico da Igor Rozanov
                 </span>
               </div>
 
-              <p className="text-[11.5px] text-neutral-300 font-sans leading-relaxed">
-                La tua prenotazione è stata ricevuta da Igor Rozanov. Riceverai la conferma formale e i dettagli all'indirizzo <strong className="text-amber-400 font-mono">{submittedBooking?.userEmail || email}</strong>. Se hai note aggiuntive o basi/stems da inviare in anticipo:
+              <p className="text-[11.5px] text-[#B5B5B0] font-sans leading-relaxed">
+                La tua prenotazione è stata ricevuta da Igor Rozanov. Riceverai la conferma formale e i dettagli all'indirizzo <strong className="text-[#FF4D00] font-mono">{submittedBooking?.userEmail || email}</strong>. Se hai note aggiuntive o basi/stems da inviare in anticipo:
               </p>
 
               {submittedBooking && (
@@ -544,7 +544,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => openClientContactStudioGmail(submittedBooking.id)}
-                    className="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-3.5 py-2 bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] hover:text-[#EDEDEB] font-bold text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 switch-transition cursor-pointer"
                     title="Scrivi direttamente allo studio o invia il link alle tue basi / stems"
                   >
                     <Mail className="w-3.5 h-3.5" />
@@ -554,9 +554,9 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => openMailtoCompose(submittedBooking.id, 'receipt')}
-                    className="px-3.5 py-2 rounded-xl bg-[#111113] hover:bg-white/[0.04] text-neutral-200 border border-white/10 text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="px-3.5 py-2 bg-[#141414] hover:bg-[#1A1A1A] text-[#EDEDEB] border border-white/[0.12] hover:border-[#FF4D00] text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 switch-transition cursor-pointer"
                   >
-                    <Mail className="w-3.5 h-3.5 text-amber-400" />
+                    <Mail className="w-3.5 h-3.5 text-[#FF4D00]" />
                     <span>App Posta (Mailto)</span>
                   </button>
                 </div>
@@ -565,17 +565,17 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
             {/* Calendar Integration (Universal 1-Click Web & .ICS Download specifically for the Client) */}
             {submittedBooking && (
-              <div className="w-full mb-6 p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
+              <div className="w-full mb-6 p-4 bg-[#0A0A0A] border border-white/[0.12] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                  <div className="w-9 h-9 bg-[#141414] border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] shrink-0">
                     <CalendarIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <strong className="text-white text-xs font-mono uppercase block mb-0.5">
+                    <strong className="text-[#EDEDEB] text-xs font-mono uppercase block mb-0.5">
                       Promemoria Personale nel Tuo Calendario
                     </strong>
-                    <p className="text-[11px] text-neutral-400 font-sans">
-                      Aggiungi la sessione del <strong className="text-white">{dataPreferita}</strong> ({oraPreferita} - {calculatedEndTime}) al tuo calendario personale (Google Calendar o iPhone/Outlook):
+                    <p className="text-[11px] text-[#888885] font-sans">
+                      Aggiungi la sessione del <strong className="text-[#EDEDEB]">{dataPreferita}</strong> ({oraPreferita} - {calculatedEndTime}) al tuo calendario personale (Google Calendar o iPhone/Outlook):
                     </p>
                   </div>
                 </div>
@@ -584,17 +584,17 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => openGoogleCalendarWeb(submittedBooking.id, true)}
-                    className="px-3 py-1.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-amber-300 hover:text-white border border-amber-500/40 text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-3 py-1.5 bg-[#141414] hover:bg-[#1A1A1A] text-[#FF4D00] hover:text-[#EDEDEB] border border-[#FF4D00]/40 text-xs font-mono flex items-center gap-1.5 switch-transition cursor-pointer"
                     title="Aggiungi al tuo Google Calendar personale"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#FF4D00]" />
                     <span>Google Calendar (1 Click)</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => downloadBookingCalendarIcs(submittedBooking.id, true)}
-                    className="px-3 py-1.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-700 text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer"
+                    className="px-3 py-1.5 bg-[#141414] hover:bg-[#1A1A1A] text-[#EDEDEB] border border-white/[0.12] hover:border-white/30 text-xs font-mono flex items-center gap-1.5 switch-transition cursor-pointer"
                     title="Scarica promemoria .ICS per Apple Calendar (iPhone/Mac) o Outlook"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-400" />
@@ -604,44 +604,44 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               </div>
             )}
 
-            <p className="text-sm text-neutral-300 font-light mb-6 leading-relaxed">
+            <p className="text-sm text-[#B5B5B0] font-light mb-6 leading-relaxed">
               La tua sessione di{' '}
-              <strong className="text-amber-400 font-semibold">{currentServiceObj.title}</strong>{' '}
-              per il giorno <strong className="text-white capitalize">{formattedSelectedDate}</strong> dalle ore <strong className="text-white font-mono">{oraPreferita}</strong> alle <strong className="text-white font-mono">{calculatedEndTime}</strong> ({formatDurationLabel(effectiveHours)}) è stata registrata.
+              <strong className="text-[#FF4D00] font-semibold">{currentServiceObj.title}</strong>{' '}
+              per il giorno <strong className="text-[#EDEDEB] capitalize">{formattedSelectedDate}</strong> dalle ore <strong className="text-[#EDEDEB] font-mono">{oraPreferita}</strong> alle <strong className="text-[#EDEDEB] font-mono">{calculatedEndTime}</strong> ({formatDurationLabel(effectiveHours)}) è stata registrata.
             </p>
 
             {/* Session Summary Card */}
-            <div className="w-full p-5 rounded-xl bg-[#0A0A0B] border border-white/10 text-left text-xs font-mono space-y-2.5 mb-6">
-              <div className="flex justify-between border-b border-neutral-800 pb-2">
-                <span className="text-neutral-400">Codice Ordine:</span>
-                <span className="text-amber-400 font-bold">{submittedBooking?.orderCode}</span>
+            <div className="w-full p-5 bg-[#0A0A0A] border border-white/[0.12] text-left text-xs font-mono space-y-2.5 mb-6">
+              <div className="flex justify-between border-b border-white/[0.08] pb-2">
+                <span className="text-[#888885]">Codice Ordine:</span>
+                <span className="text-[#FF4D00] font-bold">{submittedBooking?.orderCode}</span>
               </div>
-              <div className="flex justify-between border-b border-neutral-800 pb-2">
-                <span className="text-neutral-400">Account / Recapiti:</span>
-                <span className="text-neutral-200">{submittedBooking?.userEmail || email} ({telefono})</span>
+              <div className="flex justify-between border-b border-white/[0.08] pb-2">
+                <span className="text-[#888885]">Account / Recapiti:</span>
+                <span className="text-[#EDEDEB]">{submittedBooking?.userEmail || email} ({telefono})</span>
               </div>
-              <div className="flex justify-between border-b border-neutral-800 pb-2">
-                <span className="text-neutral-400">Data & Orario Sessione:</span>
-                <span className="text-white font-semibold">
+              <div className="flex justify-between border-b border-white/[0.08] pb-2">
+                <span className="text-[#888885]">Data &amp; Orario Sessione:</span>
+                <span className="text-[#EDEDEB] font-semibold">
                   {dataPreferita} • {oraPreferita} ➔ {calculatedEndTime} ({formatDurationLabel(effectiveHours)})
                 </span>
               </div>
-              <div className="flex justify-between border-b border-neutral-800 pb-2">
-                <span className="text-neutral-400">Microfono Vocale Scelto:</span>
-                <span className="text-amber-300 font-semibold">
+              <div className="flex justify-between border-b border-white/[0.08] pb-2">
+                <span className="text-[#888885]">Microfono Vocale Scelto:</span>
+                <span className="text-[#FF4D00] font-semibold">
                   {submittedBooking?.selectedMic || selectedMicObj.name}
                 </span>
               </div>
               {submittedBooking?.discountCode && submittedBooking?.discountAmount ? (
-                <div className="flex justify-between border-b border-neutral-800 pb-2">
-                  <span className="text-neutral-400">Voucher Sconto Applicato:</span>
-                  <span className="text-amber-300 font-bold">
+                <div className="flex justify-between border-b border-white/[0.08] pb-2">
+                  <span className="text-[#888885]">Voucher Sconto Applicato:</span>
+                  <span className="text-[#FF4D00] font-bold">
                     {submittedBooking.discountCode} (-{submittedBooking.discountAmount} € su {submittedBooking.originalPrice} €)
                   </span>
                 </div>
               ) : null}
-              <div className="flex justify-between border-b border-neutral-800 pb-2">
-                <span className="text-neutral-400">Cifra Finale da Saldare:</span>
+              <div className="flex justify-between border-b border-white/[0.08] pb-2">
+                <span className="text-[#888885]">Cifra Finale da Saldare:</span>
                 <span className="text-emerald-400 font-extrabold text-sm">
                   {(submittedBooking?.estimatedPrice ?? 0) > 0
                     ? `${submittedBooking?.estimatedPrice} €`
@@ -650,36 +650,36 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               </div>
               {note && (
                 <div className="pt-1">
-                  <span className="text-neutral-400 block mb-1">Note progetto:</span>
-                  <span className="text-neutral-300 italic">{note}</span>
+                  <span className="text-[#888885] block mb-1">Note progetto:</span>
+                  <span className="text-[#B5B5B0] italic">{note}</span>
                 </div>
               )}
             </div>
 
             {/* FREE QUOTE CONFIRMATION SECTION */}
-            <div className="w-full p-6 rounded-2xl bg-[#0A0A0B] border border-emerald-500/35 text-left mb-8">
-              <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-3">
+            <div className="w-full p-6 bg-[#0A0A0A] border border-emerald-500/40 text-left mb-8">
+              <div className="flex items-center justify-between mb-3 border-b border-white/[0.12] pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <div className="w-8 h-8 bg-[#141414] border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-heading font-bold text-base text-white">
+                    <h3 className="font-display font-bold text-base text-[#EDEDEB]">
                       Richiesta di Preventivo Gratuita Inviata
                     </h3>
-                    <p className="text-[11px] font-mono text-neutral-400">
+                    <p className="text-[11px] font-mono text-[#888885]">
                       Nessun pagamento richiesto online — Riepilogo personalizzato inviato via email
                     </p>
                   </div>
                 </div>
 
-                <span className="text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
+                <span className="text-xs font-mono font-bold text-[#FF4D00] bg-[#141414] px-2.5 py-1 border border-[#FF4D00]/40">
                   In attesa di preventivo
                 </span>
               </div>
 
-              <p className="text-xs text-neutral-300 leading-relaxed font-light">
-                Appena lo studio inserisce il prezzo del tuo preventivo personalizzato, lo vedrai direttamente nella sezione <strong className="text-white">Il Mio Account</strong> sul sito (dove potrai applicare eventuali codici sconto, confermare e vedere i metodi di pagamento) e riceverai una notifica automatica su <strong className="text-white">{email}</strong>.
+              <p className="text-xs text-[#B5B5B0] leading-relaxed font-light">
+                Appena lo studio inserisce il prezzo del tuo preventivo personalizzato, lo vedrai direttamente nella sezione <strong className="text-[#EDEDEB]">Il Mio Account</strong> sul sito (dove potrai applicare eventuali codici sconto, confermare e vedere i metodi di pagamento) e riceverai una notifica automatica su <strong className="text-[#EDEDEB]">{email}</strong>.
               </p>
             </div>
 
@@ -688,14 +688,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setShowEmailPreview(!showEmailPreview)}
-                className="text-xs font-mono text-neutral-400 hover:text-amber-400 flex items-center gap-1 transition-colors select-none cursor-pointer"
+                className="text-xs font-mono text-[#888885] hover:text-[#FF4D00] flex items-center gap-1 switch-transition select-none cursor-pointer"
               >
                 <span>{showEmailPreview ? 'Nascondi' : 'Mostra'} copia del testo dell'email personalizzata inviata</span>
               </button>
 
               {showEmailPreview && (
-                <div className="mt-3 p-4 rounded-xl bg-[#0A0A0B] border border-white/10 text-neutral-300 text-xs font-mono whitespace-pre-wrap leading-relaxed animate-in fade-in duration-200">
-                  <div className="text-amber-400 font-bold mb-2 pb-2 border-b border-white/10">
+                <div className="mt-3 p-4 bg-[#0A0A0A] border border-white/[0.12] text-[#B5B5B0] text-xs font-mono whitespace-pre-wrap leading-relaxed">
+                  <div className="text-[#FF4D00] font-bold mb-2 pb-2 border-b border-white/[0.12]">
                     Oggetto: [171 STUDIO] Preventivo Gratuito #{submittedBooking?.orderCode} — {currentServiceObj.title}
                   </div>
                   {`Ciao ${nome},\n\nGrazie per aver inviato la tua richiesta presso 171 Studio Messina!\n\nCODICE RICHIESTA: #${submittedBooking?.orderCode}\nSERVIZIO SCELTO: ${currentServiceObj.title}\nDATA: ${dataPreferita}\nORARIO: dalle ${oraPreferita} alle ${calculatedEndTime} (${formatDurationLabel(effectiveHours)})\nMICROFONO: ${selectedMicObj.name}\nPREVENTIVO: ${submittedBooking?.estimatedPrice ? `${submittedBooking.estimatedPrice} €` : 'In attesa di preventivo personalizzato dal fonico'}${discountCalculation.valid ? ` (Codice ${appliedVoucherCode} applicato)` : ''}${note.trim() ? `\nNOTE ARTISTA: ${note.trim()}` : ''}\n\nMODALITÀ DI PAGAMENTO (dopo conferma preventivo):\n• PayPal: ${siteContent.paypalEmail || STUDIO_PAYPAL_EMAIL}\n• Di persona in studio: Contanti, POS o Bonifico istantaneo all'arrivo.\n\nA presto in studio!\n171 Studio Staff — Messina, Sicilia`}
@@ -710,7 +710,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   setQuoteGenerated(false);
                   resetForm();
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#0A0A0B] hover:bg-white/[0.04] border border-white/10 text-xs font-semibold uppercase tracking-wider text-neutral-200 flex items-center gap-2 cursor-pointer transition-colors"
+                className="px-5 py-2.5 bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] text-xs font-mono font-semibold uppercase tracking-wider text-[#EDEDEB] flex items-center gap-2 cursor-pointer switch-transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Nuova Prenotazione</span>
@@ -718,14 +718,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => onNavigate('il-mio-account')}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
+                className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider cursor-pointer switch-transition"
               >
                 Vai a Il Mio Account (Gestisci / Cancella entro 24h)
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
+                className="px-5 py-2.5 bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] hover:text-[#EDEDEB] font-mono font-bold text-xs uppercase tracking-wider cursor-pointer switch-transition"
               >
                 Torna alla Frontpage
               </button>
@@ -733,39 +733,39 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
           </div>
         ) : quoteGenerated ? (
           /* Step 2: Automatic Personalized Quote Preview + Account-Required "Conferma" */
-          <div className="p-8 sm:p-10 rounded-2xl bg-[#111113] border border-amber-500/35 max-w-3xl mx-auto shadow-2xl space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <div className="p-8 sm:p-10 bg-[#141414] border border-[#FF4D00]/40 max-w-3xl mx-auto space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.12] pb-5">
               <div>
-                <span className="text-[11px] font-mono uppercase tracking-widest text-amber-400 block mb-1">
+                <span className="text-[11px] font-mono uppercase tracking-widest text-[#FF4D00] block mb-1">
                   PREVENTIVO AUTOMATICO PERSONALIZZATO
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-heading font-black text-white">
+                <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#EDEDEB]">
                   Il Tuo Preventivo 171 Studio
                 </h2>
               </div>
               <div className="text-left sm:text-right">
-                <span className="text-[10px] font-mono uppercase text-neutral-400 block">Stato</span>
-                <span className="text-base font-heading font-black text-amber-400">Su misura nel tuo Account</span>
+                <span className="text-[10px] font-mono uppercase text-[#888885] block">Stato</span>
+                <span className="text-base font-display font-bold text-[#FF4D00]">Su misura nel tuo Account</span>
               </div>
             </div>
 
-            <div className="p-5 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-2.5 text-xs font-mono">
+            <div className="p-5 bg-[#0A0A0A] border border-white/[0.12] space-y-2.5 text-xs font-mono">
               <div className="flex justify-between">
-                <span className="text-neutral-400">Artista:</span>
-                <span className="text-white font-semibold">{nome} ({email})</span>
+                <span className="text-[#888885]">Artista:</span>
+                <span className="text-[#EDEDEB] font-semibold">{nome} ({email})</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Servizio:</span>
-                <span className="text-white font-semibold">{currentServiceObj.title}</span>
+                <span className="text-[#888885]">Servizio:</span>
+                <span className="text-[#EDEDEB] font-semibold">{currentServiceObj.title}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Data &amp; Orario:</span>
-                <span className="text-white font-semibold">
+                <span className="text-[#888885]">Data &amp; Orario:</span>
+                <span className="text-[#EDEDEB] font-semibold">
                   {dataPreferita} • {oraPreferita} - {calculatedEndTime} ({formatDurationLabel(effectiveHours)})
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-neutral-400">Microfono:</span>
+                <span className="text-[#888885]">Microfono:</span>
                 <span className="text-emerald-400 font-semibold">{selectedMicObj.name}</span>
               </div>
               {discountCalculation.valid && discountCalculation.discountAmount > 0 && (
@@ -775,36 +775,36 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 </div>
               )}
               {note.trim() && (
-                <div className="pt-2 border-t border-white/10 text-neutral-300 italic">
+                <div className="pt-2 border-t border-white/[0.12] text-[#B5B5B0] italic">
                   Note: {note.trim()}
                 </div>
               )}
             </div>
 
             {currentUser ? (
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
-                <div className="text-xs text-neutral-200">
+              <div className="p-4 bg-[#0A0A0A] border border-emerald-500/40 flex items-center justify-between gap-3">
+                <div className="text-xs text-[#EDEDEB]">
                   <strong className="text-emerald-400 block">Account attivo e pronto per la conferma</strong>
-                  <span className="text-neutral-300 font-mono">
+                  <span className="text-[#888885] font-mono">
                     {currentUser.name} • {currentUser.email}
                   </span>
                 </div>
                 <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
               </div>
             ) : (
-              <div className="p-5 rounded-xl bg-[#0A0A0B] border border-amber-500/35 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div className="p-5 bg-[#0A0A0A] border border-[#FF4D00]/40 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.12] pb-3">
                   <div>
-                    <strong className="text-sm text-amber-400 font-heading block">
+                    <strong className="text-sm text-[#FF4D00] font-display block">
                       {checkoutAuthMode === 'register'
                         ? 'Nuovo Cliente? Crea il tuo Account al Checkout'
                         : 'Accedi al tuo Account per Confermare'}
                     </strong>
-                    <span className="text-[11px] text-neutral-400">
+                    <span className="text-[11px] text-[#888885]">
                       Usa la tua email ({email}) e scegli una password per confermare e ricevere i metodi di pagamento.
                     </span>
                   </div>
-                  <div className="inline-flex p-1 rounded-lg bg-[#111113] border border-white/10 text-[11px] font-mono shrink-0 self-start">
+                  <div className="inline-flex p-1 bg-[#141414] border border-white/[0.12] text-[11px] font-mono shrink-0 self-start">
                     <button
                       type="button"
                       onClick={() => {
@@ -812,10 +812,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                         setCheckoutOtpSent(false);
                         setFormError('');
                       }}
-                      className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                      className={`px-2.5 py-1 cursor-pointer switch-transition ${
                         checkoutAuthMode === 'register'
-                          ? 'bg-amber-500 text-black font-bold'
-                          : 'text-neutral-400 hover:text-white'
+                          ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold'
+                          : 'text-[#888885] hover:text-[#EDEDEB]'
                       }`}
                     >
                       Nuovo Cliente
@@ -827,10 +827,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                         setCheckoutOtpSent(false);
                         setFormError('');
                       }}
-                      className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                      className={`px-2.5 py-1 cursor-pointer switch-transition ${
                         checkoutAuthMode === 'login'
-                          ? 'bg-amber-500 text-black font-bold'
-                          : 'text-neutral-400 hover:text-white'
+                          ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold'
+                          : 'text-[#888885] hover:text-[#EDEDEB]'
                       }`}
                     >
                       Accedi (Già Cliente)
@@ -840,18 +840,18 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-neutral-400 mb-1">
+                    <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
                       Email Account
                     </label>
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-[#111113] border border-white/10 text-xs text-white font-mono"
+                      className="w-full px-3 py-2 bg-[#141414] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono focus:border-[#FF4D00] outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-mono uppercase text-neutral-400 mb-1">
+                    <label className="block text-[10px] font-mono uppercase text-[#888885] mb-1">
                       {checkoutAuthMode === 'register' ? 'Crea Password (min 6 caratteri)' : 'Password Account'}
                     </label>
                     <input
@@ -859,14 +859,14 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       value={checkoutPassword}
                       onChange={(e) => setCheckoutPassword(e.target.value)}
                       placeholder="••••••"
-                      className="w-full px-3 py-2 rounded-lg bg-[#111113] border border-amber-500/40 focus:border-amber-400 text-xs text-white font-mono outline-none"
+                      className="w-full px-3 py-2 bg-[#141414] border border-[#FF4D00]/40 focus:border-[#FF4D00] text-xs text-[#EDEDEB] font-mono outline-none"
                     />
                   </div>
                 </div>
 
                 {checkoutAuthMode === 'register' && checkoutOtpSent && (
-                  <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2.5">
-                    <p className="text-[11px] font-mono text-amber-200">
+                  <div className="p-3.5 bg-[#141414] border border-[#FF4D00]/40 space-y-2.5">
+                    <p className="text-[11px] font-mono text-[#EDEDEB]">
                       {checkoutInfoMsg || `Abbiamo inviato un codice di conferma a ${email}. Inseriscilo qui sotto per attivare l'account e inviare la prenotazione:`}
                     </p>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -877,13 +877,13 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                         value={checkoutOtpCode}
                         onChange={(e) => setCheckoutOtpCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                         placeholder="Codice a 6 cifre"
-                        className="flex-1 px-3 py-2 rounded-lg bg-black border border-amber-500/50 text-center text-lg font-mono font-bold tracking-[0.3em] text-amber-300 outline-none"
+                        className="flex-1 px-3 py-2 bg-[#0A0A0A] border border-[#FF4D00]/50 text-center text-lg font-mono font-bold tracking-[0.3em] text-[#FF4D00] outline-none"
                       />
                       {checkoutOtpPreview && (
                         <button
                           type="button"
                           onClick={() => setCheckoutOtpCode(checkoutOtpPreview)}
-                          className="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-mono font-bold text-[11px] uppercase cursor-pointer"
+                          className="px-3 py-2 bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] hover:text-[#EDEDEB] font-mono font-bold text-[11px] uppercase cursor-pointer switch-transition"
                         >
                           Usa Codice ({checkoutOtpPreview})
                         </button>
@@ -899,7 +899,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       const ok = await loginWithGoogle();
                       if (ok) toast.success('Accesso Google completato! Ora premi Conferma.');
                     }}
-                    className="text-[11px] font-mono text-neutral-300 hover:text-amber-400 underline cursor-pointer"
+                    className="text-[11px] font-mono text-[#888885] hover:text-[#FF4D00] underline cursor-pointer switch-transition"
                   >
                     Oppure accedi subito con Google →
                   </button>
@@ -907,30 +907,30 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               </div>
             )}
 
-            <div className="p-4 rounded-xl bg-neutral-950/90 border border-neutral-800 hover:border-amber-500/40 transition-colors">
+            <div className="p-4 bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/40 switch-transition">
               <label className="flex items-start gap-3 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={privacyAccepted}
                   onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40 cursor-pointer shrink-0 accent-amber-500"
+                  className="mt-0.5 w-4 h-4 border-white/[0.12] bg-[#141414] text-[#FF4D00] focus:ring-[#FF4D00]/40 cursor-pointer shrink-0 accent-[#FF4D00]"
                 />
-                <span className="text-xs text-neutral-300 leading-relaxed">
+                <span className="text-xs text-[#B5B5B0] leading-relaxed">
                   Dichiaro di aver letto e accettato la{' '}
                   <button
                     type="button"
                     onClick={() => onNavigate('privacy-termini')}
-                    className="text-amber-400 underline hover:text-amber-300 font-semibold cursor-pointer"
+                    className="text-[#FF4D00] underline hover:text-[#EDEDEB] font-semibold cursor-pointer"
                   >
                     Privacy Policy &amp; Termini e Condizioni
                   </button>{' '}
-                  (Reg. UE 2016/679 GDPR) per l&apos;invio della richiesta di preventivo e la gestione della prenotazione. <span className="text-amber-400">*</span>
+                  (Reg. UE 2016/679 GDPR) per l&apos;invio della richiesta di preventivo e la gestione della prenotazione. <span className="text-[#FF4D00]">*</span>
                 </span>
               </label>
             </div>
 
             {formError && (
-              <div role="alert" aria-live="assertive" className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+              <div role="alert" aria-live="assertive" className="p-3.5 bg-[#E52521]/10 border border-[#E52521]/40 text-xs text-[#E52521] font-mono">
                 {formError}
               </div>
             )}
@@ -939,7 +939,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <button
                 type="button"
                 onClick={() => setQuoteGenerated(false)}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#0A0A0B] hover:bg-white/[0.04] border border-white/10 text-xs font-mono uppercase tracking-wider text-neutral-300 cursor-pointer transition-colors"
+                className="w-full sm:w-auto px-5 py-3 bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] text-xs font-mono uppercase tracking-wider text-[#EDEDEB] cursor-pointer switch-transition"
               >
                 ← Modifica Scelte
               </button>
@@ -950,7 +950,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 size="lg"
                 isLoading={isSubmitting}
                 onClick={handleConfirmQuote}
-                className="w-full sm:w-auto"
+                className="w-full sm:w-auto !rounded-none !bg-none !bg-[#FF4D00] hover:!bg-[#E52521] !text-[#0A0A0A] hover:!text-[#EDEDEB] !border-[#FF4D00] !shadow-none"
               >
                 <span>
                   {currentUser
@@ -971,23 +971,23 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
           >
             
             {/* STEP 1: Service Selection & Interactive Duration Bar */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#111113] border border-white/10 flex flex-col gap-6">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="p-6 sm:p-8 bg-[#141414] border border-white/[0.12] flex flex-col gap-6">
+              <div className="flex items-center justify-between border-b border-white/[0.12] pb-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-xs font-bold flex items-center justify-center">
+                  <span className="w-7 h-7 bg-[#0A0A0A] text-[#FF4D00] border border-[#FF4D00]/40 font-mono text-xs font-bold flex items-center justify-center">
                     1
                   </span>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-heading font-bold text-white">
-                      Seleziona il Servizio & Imposta la Durata
+                    <h2 className="text-lg sm:text-xl font-display font-bold text-[#EDEDEB]">
+                      Seleziona il Servizio &amp; Imposta la Durata
                     </h2>
-                    <p className="text-xs text-neutral-400">
+                    <p className="text-xs text-[#888885]">
                       Scegli tra registrazione vocale, mix, master o produzione completa.
                     </p>
                   </div>
                 </div>
 
-                <span className="text-xs font-mono text-amber-400 font-semibold hidden sm:inline-block">
+                <span className="text-xs font-mono text-[#FF4D00] font-semibold hidden sm:inline-block">
                   Preventivo su misura gratuito
                 </span>
               </div>
@@ -999,13 +999,13 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     key={cat}
                     type="button"
                     onClick={() => setServiceCategoryFilter(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer border ${
+                    className={`px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider switch-transition cursor-pointer border ${
                       serviceCategoryFilter === cat
-                        ? 'bg-amber-400 text-black font-semibold border-amber-400'
-                        : 'bg-[#0A0A0B] border-white/10 text-neutral-400 hover:text-white hover:border-white/20'
+                        ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold border-[#FF4D00]'
+                        : 'bg-[#0A0A0A] border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] hover:border-white/30'
                     }`}
                   >
-                    {cat === 'Pacchetti Messina' ? '⭐ Pacchetti Messina' : cat}
+                    {cat === 'Pacchetti Messina' ? '★ Pacchetti Messina' : cat}
                   </button>
                 ))}
               </div>
@@ -1031,15 +1031,15 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   .filter((sec) => sec.items.length > 0)
                   .map((sec) => (
                     <div key={sec.mode} className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
-                        <h3 className="text-xs font-mono uppercase tracking-widest text-white font-bold">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/[0.12]">
+                        <h3 className="text-xs font-mono uppercase tracking-widest text-[#EDEDEB] font-bold">
                           {sec.title}
                         </h3>
                         <span
-                          className={`text-[10px] font-mono px-2.5 py-0.5 rounded-lg border ${
+                          className={`text-[10px] font-mono px-2.5 py-0.5 border ${
                             sec.mode === 'in_studio'
-                              ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                              : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                              ? 'bg-[#0A0A0A] text-[#FF4D00] border-[#FF4D00]/40'
+                              : 'bg-[#0A0A0A] text-[#EDEDEB] border-white/[0.12]'
                           }`}
                         >
                           {sec.badge}
@@ -1073,26 +1073,26 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                                   }
                                 }
                               }}
-                              className={`text-left p-4 rounded-xl border transition-colors text-xs flex flex-col justify-between cursor-pointer overflow-hidden ${
+                              className={`text-left p-4 border switch-transition text-xs flex flex-col justify-between cursor-pointer overflow-hidden ${
                                 isSelected
-                                  ? 'border-amber-400 bg-amber-500/10'
-                                  : 'bg-[#0A0A0B] border-white/10 hover:bg-white/[0.03] hover:border-white/20'
+                                  ? 'border-[#FF4D00] bg-[#FF4D00]/10'
+                                  : 'bg-[#0A0A0A] border-white/[0.12] hover:bg-[#1A1A1A] hover:border-white/30'
                               }`}
                               aria-label={`Seleziona ${srv.title}`}
                             >
                               <div className="mb-2">
                                 <div className="flex items-start justify-between gap-1 mb-1.5">
-                                  <span className="font-semibold text-white text-sm">{srv.title}</span>
+                                  <span className="font-semibold text-[#EDEDEB] text-sm">{srv.title}</span>
                                   {isSelected && (
-                                    <span className="w-4 h-4 rounded-full bg-amber-400 text-black flex items-center justify-center shrink-0">
+                                    <span className="w-4 h-4 bg-[#FF4D00] text-[#0A0A0A] flex items-center justify-center shrink-0">
                                       <Check className="w-3 h-3 stroke-[3]" />
                                     </span>
                                   )}
                                 </div>
-                                <span className="text-[11px] font-mono text-amber-400 font-bold block mb-1">
+                                <span className="text-[11px] font-mono text-[#FF4D00] font-bold block mb-1">
                                   Preventivo su misura
                                 </span>
-                                <p className="text-[11px] text-neutral-400 leading-relaxed font-light">
+                                <p className="text-[11px] text-[#888885] leading-relaxed font-light">
                                   {srv.description}
                                 </p>
                               </div>
@@ -1106,35 +1106,35 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
               {/* INTERACTIVE DURATION SELECTION BAR (Ore & Minuti) */}
               {currentServiceObj.allowsExtraHours && (
-                <div className="p-5 sm:p-6 rounded-xl bg-[#0A0A0B] border border-white/10 flex flex-col gap-4">
+                <div className="p-5 sm:p-6 bg-[#0A0A0A] border border-white/[0.12] flex flex-col gap-4">
                   
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.12] pb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                      <div className="w-8 h-8 bg-[#141414] border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00]">
                         <Sliders className="w-4 h-4" />
                       </div>
                       <div>
-                        <span className="text-xs font-mono uppercase tracking-wider text-white font-bold block">
-                          Barra a Selezione Ore & Minuti
+                        <span className="text-xs font-mono uppercase tracking-wider text-[#EDEDEB] font-bold block">
+                          Barra a Selezione Ore &amp; Minuti
                         </span>
-                        <span className="text-[11px] text-neutral-400 font-light">
+                        <span className="text-[11px] text-[#888885] font-light">
                           Minimo 1 ora, regolabile a scatti di 30 minuti
                         </span>
                       </div>
                     </div>
 
                     {/* Selected duration badge */}
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-mono text-xs self-start sm:self-auto">
-                      <Clock className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Durata: <strong className="text-white font-bold">{formatDurationLabel(hours)}</strong> ({Math.round(hours * 60)} min)</span>
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#141414] border border-[#FF4D00]/40 text-[#FF4D00] font-mono text-xs self-start sm:self-auto">
+                      <Clock className="w-3.5 h-3.5 text-[#FF4D00]" />
+                      <span>Durata: <strong className="text-[#EDEDEB] font-bold">{formatDurationLabel(hours)}</strong> ({Math.round(hours * 60)} min)</span>
                     </div>
                   </div>
 
                   {/* Range Slider for Duration */}
                   <div className="space-y-2 py-1">
-                    <div className="flex justify-between text-[11px] font-mono text-neutral-400">
+                    <div className="flex justify-between text-[11px] font-mono text-[#888885]">
                       <span>1 ora (minimo)</span>
-                      <span className="text-amber-400 font-semibold">{formatDurationLabel(hours)}</span>
+                      <span className="text-[#FF4D00] font-semibold">{formatDurationLabel(hours)}</span>
                       <span>5 ore (massimo)</span>
                     </div>
                     
@@ -1145,15 +1145,15 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       step={0.5}
                       value={hours}
                       onChange={(e) => setHours(parseFloat(e.target.value))}
-                      className="w-full accent-amber-400 cursor-pointer h-2.5 bg-neutral-800 rounded-lg"
+                      className="w-full accent-[#FF4D00] cursor-pointer h-2.5 bg-[#141414]"
                       aria-label="Regola durata sessione"
                     />
                   </div>
 
                   {/* Quick Preset Chips for Hours & Minutes */}
                   <div>
-                    <span className="text-[10px] font-mono uppercase text-neutral-400 block mb-2">
-                      Scelta Rapida Ore & Minuti:
+                    <span className="text-[10px] font-mono uppercase text-[#888885] block mb-2">
+                      Scelta Rapida Ore &amp; Minuti:
                     </span>
                     <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
                       {durationPresets.map((dur) => {
@@ -1163,10 +1163,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                             key={dur}
                             type="button"
                             onClick={() => setHours(dur)}
-                            className={`py-2 px-1 rounded-lg text-center font-mono text-xs transition-colors border cursor-pointer ${
+                            className={`py-2 px-1 text-center font-mono text-xs switch-transition border cursor-pointer ${
                               isCurrent
-                                ? 'bg-amber-400 text-black font-bold border-amber-400'
-                                : 'bg-[#111113] border-white/10 text-neutral-300 hover:text-white hover:border-white/20'
+                                ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold border-[#FF4D00]'
+                                : 'bg-[#141414] border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] hover:border-white/30'
                             }`}
                           >
                             {formatDurationLabel(dur)}
@@ -1181,18 +1181,18 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             </div>
 
             {/* STEP 2: Fascia Oraria Preferita & Dynamic Calendar */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#111113] border border-white/10 flex flex-col gap-6">
+            <div className="p-6 sm:p-8 bg-[#141414] border border-white/[0.12] flex flex-col gap-6">
               
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
                 <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-lg bg-amber-500 text-black font-mono text-xs font-extrabold flex items-center justify-center">
+                  <span className="w-7 h-7 bg-[#FF4D00] text-[#0A0A0A] font-mono text-xs font-extrabold flex items-center justify-center">
                     2
                   </span>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-heading font-bold text-white flex items-center gap-2">
-                      <span>Fascia Oraria Preferita & Calendario Studio</span>
+                    <h2 className="text-lg sm:text-xl font-display font-bold text-[#EDEDEB] flex items-center gap-2">
+                      <span>Fascia Oraria Preferita &amp; Calendario Studio</span>
                     </h2>
-                    <p className="text-xs text-neutral-400">
+                    <p className="text-xs text-[#888885]">
                       Scegli la fascia oraria che preferisci tra le 15:00 e le 20:00: gli orari si ricalcoleranno all'istante.
                     </p>
                   </div>
@@ -1200,10 +1200,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
                 {dataPreferita && oraPreferita && (
                   <div className="text-left sm:text-right">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-400 block">
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#888885] block">
                       SELEZIONE ATTUALE
                     </span>
-                    <span className="text-xs font-mono text-amber-400 font-bold capitalize">
+                    <span className="text-xs font-mono text-[#FF4D00] font-bold capitalize">
                       {dataPreferita} • {oraPreferita} ➔ {calculatedEndTime} ({formatDurationLabel(effectiveHours)})
                     </span>
                   </div>
@@ -1212,7 +1212,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
               {/* FASCIA ORARIA PREFERITA SELECTOR CARDS */}
               <div>
-                <span className="text-xs font-mono uppercase tracking-wider text-neutral-300 font-semibold block mb-2.5">
+                <span className="text-xs font-mono uppercase tracking-wider text-[#EDEDEB] font-semibold block mb-2.5">
                   1. Scegli la tua Fascia Oraria Preferita:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1221,25 +1221,25 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => setPreferredFascia('pomeriggio')}
-                    className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
+                    className={`p-3.5 border text-left switch-transition cursor-pointer flex items-start gap-3 ${
                       preferredFascia === 'pomeriggio'
-                        ? 'bg-amber-500/10 border-amber-400 text-white'
-                        : 'bg-[#0A0A0B] border-white/10 text-neutral-300 hover:bg-white/[0.03] hover:border-white/20'
+                        ? 'bg-[#FF4D00]/10 border-[#FF4D00] text-[#EDEDEB]'
+                        : 'bg-[#0A0A0A] border-white/[0.12] text-[#888885] hover:bg-[#1A1A1A] hover:border-white/30'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      preferredFascia === 'pomeriggio' ? 'bg-amber-400 text-black font-bold' : 'bg-[#111113] border border-white/10 text-amber-400'
+                    <div className={`w-8 h-8 flex items-center justify-center shrink-0 ${
+                      preferredFascia === 'pomeriggio' ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold' : 'bg-[#141414] border border-white/[0.12] text-[#FF4D00]'
                     }`}>
                       <Sun className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-heading font-bold text-sm text-white">Pomeriggio</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span className="font-display font-bold text-sm text-[#EDEDEB]">Pomeriggio</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#141414] text-[#FF4D00] border border-[#FF4D00]/40">
                           15:00 - 18:00
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">
+                      <p className="text-[11px] text-[#888885] mt-0.5 leading-snug">
                         Ideale per registrazione vocale, strofe, cori e sessioni di ascolto.
                       </p>
                     </div>
@@ -1249,26 +1249,26 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => setPreferredFascia('sera')}
-                    className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
+                    className={`p-3.5 border text-left switch-transition cursor-pointer flex items-start gap-3 ${
                       preferredFascia === 'sera'
-                        ? 'bg-amber-500/10 border-amber-400 text-white'
-                        : 'bg-[#0A0A0B] border-white/10 text-neutral-300 hover:bg-white/[0.03] hover:border-white/20'
+                        ? 'bg-[#FF4D00]/10 border-[#FF4D00] text-[#EDEDEB]'
+                        : 'bg-[#0A0A0A] border-white/[0.12] text-[#888885] hover:bg-[#1A1A1A] hover:border-white/30'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      preferredFascia === 'sera' ? 'bg-amber-400 text-black font-bold' : 'bg-[#111113] border border-white/10 text-amber-400'
+                    <div className={`w-8 h-8 flex items-center justify-center shrink-0 ${
+                      preferredFascia === 'sera' ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold' : 'bg-[#141414] border border-white/[0.12] text-[#FF4D00]'
                     }`}>
                       <Moon className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-heading font-bold text-sm text-white">Sera</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        <span className="font-display font-bold text-sm text-[#EDEDEB]">Sera</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#141414] text-[#FF4D00] border border-[#FF4D00]/40">
                           18:00 - 20:00
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">
-                        Ideale per Mix & Master, finalizzazione e rifinitura serale.
+                      <p className="text-[11px] text-[#888885] mt-0.5 leading-snug">
+                        Ideale per Mix &amp; Master, finalizzazione e rifinitura serale.
                       </p>
                     </div>
                   </button>
@@ -1277,25 +1277,25 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   <button
                     type="button"
                     onClick={() => setPreferredFascia('tutti')}
-                    className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-start gap-3 ${
+                    className={`p-3.5 border text-left switch-transition cursor-pointer flex items-start gap-3 ${
                       preferredFascia === 'tutti'
-                        ? 'bg-amber-500/10 border-amber-400 text-white'
-                        : 'bg-[#0A0A0B] border-white/10 text-neutral-300 hover:bg-white/[0.03] hover:border-white/20'
+                        ? 'bg-[#FF4D00]/10 border-[#FF4D00] text-[#EDEDEB]'
+                        : 'bg-[#0A0A0A] border-white/[0.12] text-[#888885] hover:bg-[#1A1A1A] hover:border-white/30'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      preferredFascia === 'tutti' ? 'bg-amber-400 text-black font-bold' : 'bg-[#111113] border border-white/10 text-amber-400'
+                    <div className={`w-8 h-8 flex items-center justify-center shrink-0 ${
+                      preferredFascia === 'tutti' ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold' : 'bg-[#141414] border border-white/[0.12] text-[#FF4D00]'
                     }`}>
                       <Zap className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-heading font-bold text-sm text-white">Tutte le Fasce</span>
-                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        <span className="font-display font-bold text-sm text-[#EDEDEB]">Tutte le Fasce</span>
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 bg-[#141414] text-emerald-400 border border-emerald-500/40">
                           15:00 - 20:00
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">
+                      <p className="text-[11px] text-[#888885] mt-0.5 leading-snug">
                         Massima flessibilità oraria e panoramica completa degli slot liberi.
                       </p>
                     </div>
@@ -1306,8 +1306,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
               {/* Dynamic Calendar with automatic slot adjustment */}
               <div>
-                <span className="text-xs font-mono uppercase tracking-wider text-neutral-300 font-semibold block mb-2.5">
-                  2. Scegli Data & Orario Esatto di Inizio:
+                <span className="text-xs font-mono uppercase tracking-wider text-[#EDEDEB] font-semibold block mb-2.5">
+                  2. Scegli Data &amp; Orario Esatto di Inizio:
                 </span>
                 
                 <BookingCalendar
@@ -1333,18 +1333,18 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               
               {/* Left: Artist Information Fields */}
-              <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[#111113] border border-white/10 flex flex-col gap-6">
+              <div className="lg:col-span-7 p-6 sm:p-8 bg-[#141414] border border-white/[0.12] flex flex-col gap-6">
                 
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div className="flex items-center justify-between border-b border-white/[0.12] pb-4">
                   <div className="flex items-center gap-3">
-                    <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono text-xs font-bold flex items-center justify-center">
+                    <span className="w-7 h-7 bg-[#0A0A0A] text-[#FF4D00] border border-[#FF4D00]/40 font-mono text-xs font-bold flex items-center justify-center">
                       3
                     </span>
                     <div>
-                      <h2 className="text-lg font-heading font-bold text-white">
-                        Dati dell'Artista & Note Progetto
+                      <h2 className="text-lg font-display font-bold text-[#EDEDEB]">
+                        Dati dell'Artista &amp; Note Progetto
                       </h2>
-                      <p className="text-xs text-neutral-400">
+                      <p className="text-xs text-[#888885]">
                         Inserisci i recapiti per la conferma ufficiale e il recall del progetto.
                       </p>
                     </div>
@@ -1356,27 +1356,27 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                       Account: {currentUser.name}
                     </span>
                   ) : (
-                    <span className="text-[11px] font-mono text-amber-400 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-400" />
+                    <span className="text-[11px] font-mono text-[#FF4D00] flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-[#FF4D00]" />
                       Accesso Diretto
                     </span>
                   )}
                 </div>
 
                 {!currentUser && (
-                  <div className="p-4 rounded-xl bg-[#0A0A0B] border border-amber-500/35 space-y-3">
+                  <div className="p-4 bg-[#0A0A0A] border border-[#FF4D00]/40 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <span className="text-xs font-heading font-bold text-amber-400 block">
+                        <span className="text-xs font-display font-bold text-[#FF4D00] block">
                           Sei già cliente o nuovo cliente?
                         </span>
-                        <span className="text-[11px] text-neutral-400">
+                        <span className="text-[11px] text-[#888885]">
                           {checkoutAuthMode === 'register'
                             ? 'Registrati ora con email di conferma e password per confermare la richiesta di preventivo.'
                             : 'Accedi con il tuo account mantenendo tutte le impostazioni della sessione appena scelte.'}
                         </span>
                       </div>
-                      <div className="inline-flex p-1 rounded-lg bg-[#111113] border border-white/10 text-[11px] font-mono shrink-0 self-start">
+                      <div className="inline-flex p-1 bg-[#141414] border border-white/[0.12] text-[11px] font-mono shrink-0 self-start">
                         <button
                           type="button"
                           onClick={() => {
@@ -1384,10 +1384,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                             setCheckoutOtpSent(false);
                             setFormError('');
                           }}
-                          className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                          className={`px-2.5 py-1 cursor-pointer switch-transition ${
                             checkoutAuthMode === 'register'
-                              ? 'bg-amber-500 text-black font-bold'
-                              : 'text-neutral-400 hover:text-white'
+                              ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold'
+                              : 'text-[#888885] hover:text-[#EDEDEB]'
                           }`}
                         >
                           Nuovo Cliente (Registrati)
@@ -1399,10 +1399,10 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                             setCheckoutOtpSent(false);
                             setFormError('');
                           }}
-                          className={`px-2.5 py-1 rounded cursor-pointer transition-colors ${
+                          className={`px-2.5 py-1 cursor-pointer switch-transition ${
                             checkoutAuthMode === 'login'
-                              ? 'bg-amber-500 text-black font-bold'
-                              : 'text-neutral-400 hover:text-white'
+                              ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold'
+                              : 'text-[#888885] hover:text-[#EDEDEB]'
                           }`}
                         >
                           Già Cliente (Accedi)
@@ -1411,8 +1411,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </div>
 
                     {checkoutAuthMode === 'login' && (
-                      <div className="flex items-center justify-between pt-1 border-t border-white/10">
-                        <span className="text-[11px] font-mono text-neutral-400">
+                      <div className="flex items-center justify-between pt-1 border-t border-white/[0.12]">
+                        <span className="text-[11px] font-mono text-[#888885]">
                           Inserisci la tua Email e Password qui sotto, oppure:
                         </span>
                         <button
@@ -1421,7 +1421,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                             const ok = await loginWithGoogle();
                             if (ok) toast.success('Accesso Google completato! Le tue scelte sono state mantenute.');
                           }}
-                          className="text-[11px] font-mono text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                          className="text-[11px] font-mono text-[#FF4D00] hover:text-[#EDEDEB] underline cursor-pointer switch-transition"
                         >
                           Accedi con Google →
                         </button>
@@ -1430,31 +1430,31 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   </div>
                 )}
 
-                <div className="p-4 rounded-xl bg-neutral-950/90 border border-neutral-800 hover:border-amber-500/40 transition-colors">
+                <div className="p-4 bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/40 switch-transition">
               <label className="flex items-start gap-3 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={privacyAccepted}
                   onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40 cursor-pointer shrink-0 accent-amber-500"
+                  className="mt-0.5 w-4 h-4 border-white/[0.12] bg-[#141414] text-[#FF4D00] focus:ring-[#FF4D00]/40 cursor-pointer shrink-0 accent-[#FF4D00]"
                 />
-                <span className="text-xs text-neutral-300 leading-relaxed">
+                <span className="text-xs text-[#B5B5B0] leading-relaxed">
                   Dichiaro di aver letto e accettato la{' '}
                   <button
                     type="button"
                     onClick={() => onNavigate('privacy-termini')}
-                    className="text-amber-400 underline hover:text-amber-300 font-semibold cursor-pointer"
+                    className="text-[#FF4D00] underline hover:text-[#EDEDEB] font-semibold cursor-pointer"
                   >
                     Privacy Policy &amp; Termini e Condizioni
                   </button>{' '}
-                  (Reg. UE 2016/679 GDPR) per l&apos;invio della richiesta di preventivo e la gestione della prenotazione. <span className="text-amber-400">*</span>
+                  (Reg. UE 2016/679 GDPR) per l&apos;invio della richiesta di preventivo e la gestione della prenotazione. <span className="text-[#FF4D00]">*</span>
                 </span>
               </label>
             </div>
 
             {formError && (
-                  <div role="alert" aria-live="assertive" className="p-3.5 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-xs font-mono flex items-center gap-2">
-                    <Info className="w-4 h-4 text-red-400 shrink-0" />
+                  <div role="alert" aria-live="assertive" className="p-3.5 bg-[#E52521]/10 border border-[#E52521]/50 text-[#E52521] text-xs font-mono flex items-center gap-2">
+                    <Info className="w-4 h-4 text-[#E52521] shrink-0" />
                     <span>{formError}</span>
                   </div>
                 )}
@@ -1540,22 +1540,22 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                 )}
 
                 {/* Scelta Microfono Vocale per la Sessione (Interactive Mic Locker) */}
-                <div className="space-y-2.5 text-left p-5 rounded-xl bg-[#0A0A0B] border border-white/10">
+                <div className="space-y-2.5 text-left p-5 bg-[#0A0A0B] border border-white/[0.12]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label className="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5">
+                    <label className="text-xs font-mono uppercase tracking-wider text-[#FF4D00] font-bold flex items-center gap-1.5">
                       <Mic2 className="w-4 h-4" />
                       <span>Scegli il Tipo di Microfono per la Sessione</span>
                     </label>
-                    <span className="inline-flex items-center text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                    <span className="inline-flex items-center text-[10px] font-mono text-emerald-400 font-bold px-2.5 py-0.5 bg-[#141414] border border-emerald-500/40">
                       MICROFONO INCLUSO NELLA SESSIONE
                     </span>
                   </div>
                   
-                  <div className="p-3 rounded-lg bg-[#111113] border border-white/10 text-[11px] text-neutral-300 font-light space-y-1">
+                  <div className="p-3 bg-[#141414] border border-white/[0.12] text-[11px] text-[#B5B5B0] font-light space-y-1">
                     <p>
-                      <strong className="text-white">Il setup hardware dello studio è sempre identico:</strong> stessa conversione Universal Audio Apollo Twin X Duo Heritage a 192 kHz, controller Palmer Monicon, casse Kali Audio LP-6 2nd Wave & Auratone C5A (5C Super Sound Cube), cuffie Sennheiser HD 600 / Audio-Technica ATH-M50x/M30x e alimentazione Black Lion Audio PG-1 Type F.
+                      <strong className="text-[#EDEDEB]">Il setup hardware dello studio è sempre identico:</strong> stessa conversione Universal Audio Apollo Twin X Duo Heritage a 192 kHz, controller Palmer Monicon, casse Kali Audio LP-6 2nd Wave &amp; Auratone C5A (5C Super Sound Cube), cuffie Sennheiser HD 600 / Audio-Technica ATH-M50x/M30x e alimentazione Black Lion Audio PG-1 Type F.
                     </p>
-                    <p className="text-neutral-400">
+                    <p className="text-[#888885]">
                       <strong>Solo il microfono vocale cambia</strong> sull'asta di ripresa. Il costo aggiuntivo a sessione è congruo al valore di mercato della capsula scelta, in linea con gli standard degli studi professionali online:
                     </p>
                   </div>
@@ -1567,49 +1567,49 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                         <div
                           key={mic.id}
                           onClick={() => setSelectedMic(mic.id)}
-                          className={`p-3.5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2 ${
+                          className={`p-3.5 border switch-transition cursor-pointer flex flex-col justify-between gap-2 ${
                             isSelected 
-                              ? 'border-amber-400 bg-amber-500/10'
-                              : 'border-white/10 bg-[#111113] hover:border-white/20 text-neutral-300'
+                              ? 'border-[#FF4D00] bg-[#FF4D00]/10'
+                              : 'border-white/[0.12] bg-[#141414] hover:border-white/30 text-[#B5B5B0]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="font-heading font-black text-xs text-white">
+                            <span className="font-display font-bold text-xs text-[#EDEDEB]">
                               {mic.name}
                             </span>
-                            <span className={`text-[9.5px] font-mono px-2 py-0.5 rounded-md font-bold border ${
-                              mic.fee > 0 ? 'border-amber-500/40 bg-amber-500/10 text-amber-300' : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                            <span className={`text-[9.5px] font-mono px-2 py-0.5 font-bold border ${
+                              mic.fee > 0 ? 'border-[#FF4D00]/40 bg-[#0A0A0A] text-[#FF4D00]' : 'border-emerald-500/40 bg-[#0A0A0A] text-emerald-400'
                             }`}>
                               {mic.badge}
                             </span>
                           </div>
-                          <p className="text-[10.5px] text-neutral-400 font-light leading-snug">
+                          <p className="text-[10.5px] text-[#888885] font-light leading-snug">
                             {mic.desc}
                           </p>
-                          <div className="pt-2 border-t border-neutral-900 flex items-center justify-between gap-2 text-[9.5px]">
+                          <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between gap-2 text-[9.5px]">
                             <div className="flex flex-col">
-                              <span className="text-neutral-500">Capsula Studio: <strong className="text-neutral-300">Inclusa</strong></span>
-                              <span className="text-[9px] text-amber-400/80">Incluso nella richiesta</span>
+                              <span className="text-[#888885]">Capsula Studio: <strong className="text-[#EDEDEB]">Inclusa</strong></span>
+                              <span className="text-[9px] text-[#FF4D00]">Incluso nella richiesta</span>
                             </div>
 
                             <button
                               type="button"
                               onClick={(e) => handleToggleMicPreview(e, mic.id)}
-                              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer border ${
+                              className={`px-2.5 py-1 text-[10px] font-mono flex items-center gap-1.5 switch-transition cursor-pointer border ${
                                 playingMicId === mic.id
-                                  ? 'bg-amber-400 text-black font-bold border-amber-400 animate-pulse'
-                                  : 'bg-[#0A0A0B] hover:bg-white/[0.04] text-neutral-300 hover:text-white border-white/10 hover:border-amber-400/50'
+                                  ? 'bg-[#FF4D00] text-[#0A0A0A] font-bold border-[#FF4D00]'
+                                  : 'bg-[#0A0A0A] hover:bg-[#1A1A1A] text-[#EDEDEB] border-white/[0.12] hover:border-[#FF4D00]'
                               }`}
                               title={`Ascolta timbro acustico simulato ${mic.name}`}
                             >
                               {playingMicId === mic.id ? (
                                 <>
-                                  <VolumeX className="w-3 h-3 text-black" />
+                                  <VolumeX className="w-3 h-3 text-[#0A0A0A]" />
                                   <span>Stop (3s)</span>
                                 </>
                               ) : (
                                 <>
-                                  <Volume2 className="w-3 h-3 text-amber-400" />
+                                  <Volume2 className="w-3 h-3 text-[#FF4D00]" />
                                   <span>Ascolta Timbro</span>
                                 </>
                               )}
@@ -1623,8 +1623,8 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
                 {/* Note Aggiuntive */}
                 <div className="space-y-1.5 text-left">
-                  <label htmlFor="field-note" className="block text-xs font-mono uppercase tracking-wider text-neutral-300">
-                    Note Aggiuntive & Dettagli del Progetto
+                  <label htmlFor="field-note" className="block text-xs font-mono uppercase tracking-wider text-[#EDEDEB]">
+                    Note Aggiuntive &amp; Dettagli del Progetto
                   </label>
                   <textarea
                     id="field-note"
@@ -1632,23 +1632,23 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     placeholder={siteContent.bookingNotesPlaceholder || "Descrivi il genere musicale, se porti una base tua, link provini/demo o esigenze particolari..."}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0A0B] border border-white/10 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 text-sm text-white placeholder-neutral-600 outline-none transition-colors resize-none"
+                    className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] text-sm text-[#EDEDEB] placeholder-[#888885]/60 outline-none switch-transition resize-none"
                   />
                 </div>
 
                 {/* Mobile Preview Summary (Visible only on < lg screens, no prices shown before quote generation) */}
-                <div className="lg:hidden p-4 rounded-xl bg-[#0A0A0B] border border-white/10 flex items-center justify-between gap-3 text-xs font-mono">
+                <div className="lg:hidden p-4 bg-[#0A0A0A] border border-white/[0.12] flex items-center justify-between gap-3 text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-neutral-400 block uppercase">
+                    <span className="text-[10px] text-[#888885] block uppercase">
                       Preventivo Personalizzato
                     </span>
-                    <span className="text-sm font-heading font-black text-amber-400">
+                    <span className="text-sm font-display font-bold text-[#FF4D00]">
                       Calcolato al prossimo passo
                     </span>
                   </div>
-                  <div className="text-right text-[11px] text-neutral-300">
-                    <span className="block font-semibold text-white">{currentServiceObj.title}</span>
-                    <span className="text-neutral-400">{oraPreferita} ({formatDurationLabel(effectiveHours)})</span>
+                  <div className="text-right text-[11px] text-[#EDEDEB]">
+                    <span className="block font-semibold text-[#EDEDEB]">{currentServiceObj.title}</span>
+                    <span className="text-[#888885]">{oraPreferita} ({formatDurationLabel(effectiveHours)})</span>
                   </div>
                 </div>
 
@@ -1658,7 +1658,7 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                   variant="primary"
                   size="lg"
                   isLoading={isSubmitting}
-                  className="w-full mt-2"
+                  className="w-full mt-2 !rounded-none !bg-none !bg-[#FF4D00] hover:!bg-[#E52521] !text-[#0A0A0A] hover:!text-[#EDEDEB] !border-[#FF4D00] !shadow-none"
                 >
                   <span>Richiedi Preventivo</span>
                   <Send className="w-4 h-4 ml-1" />
@@ -1670,54 +1670,54 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
               <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-28 self-start">
                 
                 {/* Dynamic Selection Summary Card */}
-                <div className="p-6 rounded-2xl bg-[#111113] border border-white/10 relative">
-                  <span className="text-[11px] font-mono tracking-widest uppercase text-amber-400 block mb-1">
+                <div className="p-6 bg-[#141414] border border-white/[0.12] relative">
+                  <span className="text-[11px] font-mono tracking-widest uppercase text-[#FF4D00] block mb-1">
                     RIEPILOGO DELLA SESSIONE
                   </span>
                   
-                  <h3 className="font-heading font-bold text-xl text-white mb-4">
+                  <h3 className="font-display font-bold text-xl text-[#EDEDEB] mb-4">
                     La Tua Prenotazione
                   </h3>
 
-                  <div className="p-4 rounded-xl bg-[#0A0A0B] border border-white/10 space-y-3 mb-4">
+                  <div className="p-4 bg-[#0A0A0A] border border-white/[0.12] space-y-3 mb-4">
                     
                     {/* Service */}
                     <div className="flex justify-between items-start gap-2">
-                      <span className="text-xs text-neutral-400 font-mono">Servizio:</span>
-                      <span className="text-xs font-semibold text-white text-right">
+                      <span className="text-xs text-[#888885] font-mono">Servizio:</span>
+                      <span className="text-xs font-semibold text-[#EDEDEB] text-right">
                         {currentServiceObj.title}
                       </span>
                     </div>
 
                     {/* Date */}
                     <div className="flex justify-between items-start gap-2">
-                      <span className="text-xs text-neutral-400 font-mono">Data:</span>
-                      <span className="text-xs font-mono font-medium text-amber-300 text-right capitalize">
+                      <span className="text-xs text-[#888885] font-mono">Data:</span>
+                      <span className="text-xs font-mono font-medium text-[#FF4D00] text-right capitalize">
                         {formattedSelectedDate}
                       </span>
                     </div>
 
                     {/* Time Slot & Computed End Time */}
                     <div className="flex justify-between items-start gap-2">
-                      <span className="text-xs text-neutral-400 font-mono">Orario Calcolato:</span>
-                      <span className="text-xs font-mono font-bold text-white text-right">
+                      <span className="text-xs text-[#888885] font-mono">Orario Calcolato:</span>
+                      <span className="text-xs font-mono font-bold text-[#EDEDEB] text-right">
                         {oraPreferita} ➔ {calculatedEndTime} ({formatDurationLabel(effectiveHours)})
                       </span>
                     </div>
 
                     {/* Preferred Fascia */}
                     <div className="flex justify-between items-start gap-2">
-                      <span className="text-xs text-neutral-400 font-mono">Fascia Oraria:</span>
-                      <span className="text-xs font-mono font-medium text-amber-300 text-right capitalize">
+                      <span className="text-xs text-[#888885] font-mono">Fascia Oraria:</span>
+                      <span className="text-xs font-mono font-medium text-[#FF4D00] text-right capitalize">
                         {preferredFascia === 'tutti' ? 'Flessibile (15:00 - 20:00)' : `Fascia ${preferredFascia}`}
                       </span>
                     </div>
 
                     {/* Slot Status indicator */}
-                    <div className="flex justify-between items-center text-xs pt-1 border-t border-neutral-800/80" role="status" aria-live="polite">
-                      <span className="text-neutral-400 font-mono">Stato Disponibilità:</span>
+                    <div className="flex justify-between items-center text-xs pt-1 border-t border-white/[0.08]" role="status" aria-live="polite">
+                      <span className="text-[#888885] font-mono">Stato Disponibilità:</span>
                       {isSlotBookedOrBlocked ? (
-                        <span className="text-red-400 font-mono text-[11px] font-semibold flex items-center gap-1">
+                        <span className="text-[#E52521] font-mono text-[11px] font-semibold flex items-center gap-1">
                           <Lock className="w-3 h-3" />
                           <span>Non Disponibile / Conflitto</span>
                         </span>
@@ -1730,12 +1730,12 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                     </div>
 
                     {/* Quote status (no upfront prices or discount codes shown before Master sets quote) */}
-                    <div className="pt-2 border-t border-neutral-800 space-y-2 text-xs font-mono">
-                      <div className="flex justify-between text-neutral-400">
+                    <div className="pt-2 border-t border-white/[0.12] space-y-2 text-xs font-mono">
+                      <div className="flex justify-between text-[#888885]">
                         <span>Servizio selezionato:</span>
-                        <span className="text-white font-bold">{currentServiceObj.title}</span>
+                        <span className="text-[#EDEDEB] font-bold">{currentServiceObj.title}</span>
                       </div>
-                      <div className="flex justify-between text-neutral-400">
+                      <div className="flex justify-between text-[#888885]">
                         <span>Microfono:</span>
                         <span className="text-emerald-400 font-bold">{selectedMicObj.name}</span>
                       </div>
@@ -1745,11 +1745,11 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
                           <span className="font-bold">Attivo</span>
                         </div>
                       )}
-                      <div className="pt-2 border-t border-neutral-800/80 flex justify-between items-baseline">
-                        <span className="text-xs uppercase text-neutral-300 font-bold">
+                      <div className="pt-2 border-t border-white/[0.08] flex justify-between items-baseline">
+                        <span className="text-xs uppercase text-[#EDEDEB] font-bold">
                           Preventivo:
                         </span>
-                        <span className="text-sm font-heading font-bold text-amber-400">
+                        <span className="text-sm font-display font-bold text-[#FF4D00]">
                           Automatico su misura
                         </span>
                       </div>
@@ -1757,13 +1757,13 @@ export const BookingSessionPage: React.FC<BookingSessionPageProps> = ({ onNaviga
 
                   </div>
 
-                  <div className="text-[11px] text-neutral-400 space-y-1.5 font-light">
-                    <p className="flex items-center gap-1.5 text-neutral-300">
+                  <div className="text-[11px] text-[#888885] space-y-1.5 font-light">
+                    <p className="flex items-center gap-1.5 text-[#B5B5B0]">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>Richiesta di preventivo 100% gratuita e senza impegno.</span>
                     </p>
-                    <p className="flex items-center gap-1.5 text-neutral-300">
-                      <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <p className="flex items-center gap-1.5 text-[#B5B5B0]">
+                      <Mail className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
                       <span>Confermi sul sito con il tuo account e ricevi l&apos;email con i metodi di pagamento.</span>
                     </p>
                   </div>

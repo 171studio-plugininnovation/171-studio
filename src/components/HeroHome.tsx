@@ -63,7 +63,7 @@ const STUDIO_PHOTOS = [
   },
   {
     src: '/assets/studio-gallery/lounge-messina.jpg',
-    code: 'LOUNGE // VIA PLACIDA 75, MESSINA',
+    code: 'LOUNGE // VIA GIUSEPPE LA FARINA 171, MESSINA',
     title: 'Area Lounge Vista Messina',
     caption: "Spazio relax riservato agli artisti tra una take e l'altra",
   },
@@ -139,34 +139,55 @@ const GEAR_SHEET = [
   },
 ];
 
-const SELECTED_WORKS = [
+const SELECTED_WORKS: Array<{
+  side: string;
+  artist: string;
+  title: string;
+  role: string;
+  hrefType?: 'spotify' | 'youtube';
+  pageId?: PageId;
+}> = [
   {
     side: 'A1',
-    artist: '171 COLLECTIVE',
-    title: 'THE GOD CYPHER (ALBUM · 14 TRACCE)',
-    role: 'REC / MIX / MASTER',
-    pageId: 'the-god-cypher' as PageId,
+    artist: 'IGOR ROZANOV',
+    title: 'MOSCA-MESSINA',
+    role: 'MIXED BY US · REC & PROD',
+    hrefType: 'spotify',
   },
   {
     side: 'A2',
-    artist: '171 ROSTER',
-    title: 'MESSINA SESSIONS VOL. 01',
-    role: 'REC / MIX / MASTER',
-    hrefType: 'spotify' as const,
+    artist: 'IGOR ROZANOV',
+    title: "UN PO' COME TE",
+    role: 'MIXED BY US · VOCAL & MIX',
+    hrefType: 'spotify',
+  },
+  {
+    side: 'A3',
+    artist: 'EUGENIO MARICCHIOLO & IGOR ROZANOV',
+    title: 'STRETTO CYPHER',
+    role: 'MIXED BY US · REC & MASTER',
+    hrefType: 'youtube',
   },
   {
     side: 'B1',
-    artist: '171 STUDIO LIVE',
-    title: 'CONTROL ROOM CYPHER & VIDEO',
-    role: 'REC / MIX / VIDEO',
-    hrefType: 'youtube' as const,
+    artist: 'EUGENIO MARICCHIOLO FEAT. SKILLA',
+    title: 'DUE PASSI',
+    role: 'MIXED BY US · MIX & MASTER',
+    hrefType: 'spotify',
   },
   {
     side: 'B2',
-    artist: '171 LABS',
-    title: 'KEY & BPM ANALYZER + MIX TOOLS',
-    role: 'DSP / TOOLS',
-    pageId: 'strumenti-online' as PageId,
+    artist: 'EUGENIO MARICCHIOLO',
+    title: 'A MESSINA',
+    role: 'MIXED BY US · MIX & MASTER',
+    hrefType: 'youtube',
+  },
+  {
+    side: 'B3',
+    artist: '171 STUDIO',
+    title: 'THE GOD CYPHER',
+    role: 'MIXED BY US · FULL ALBUM',
+    pageId: 'the-god-cypher',
   },
 ];
 
@@ -181,6 +202,9 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     isMaster,
     visitorCount,
     liveOnlineCount,
+    currentUser,
+    openAuthModal,
+    createSupportThread,
   } = useStudio();
 
   const [internalHasEntered, setInternalHasEntered] = useState(false);
@@ -196,12 +220,13 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
     Boolean((window as unknown as { __spotifyIsPlaying?: boolean }).__spotifyIsPlaying)
   );
 
-  // Inline quick-contact form state
-  const [contactName, setContactName] = useState('');
+  // Inline info-request form state (requires authenticated account)
   const [contactProjectType, setContactProjectType] = useState('Recording + Mix & Master');
   const [contactDemoLink, setContactDemoLink] = useState('');
   const [contactMessage, setContactMessage] = useState('');
+  const [contactSending, setContactSending] = useState(false);
   const [contactSent, setContactSent] = useState(false);
+  const [contactAuthNotice, setContactAuthNotice] = useState(false);
 
   const landingSectionRef = useRef<HTMLElement | null>(null);
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
@@ -291,14 +316,35 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
   const youtubeId = cleanYoutubeId(siteContent.youtubePlaylistId);
   const splineLandingUrl = (siteContent as { splineLandingUrl?: string }).splineLandingUrl || '';
 
-  const handleQuickContactSubmit = (e: React.FormEvent) => {
+  const handleQuickContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`[171 STUDIO] ${contactProjectType} — ${contactName || 'Artista'}`);
-    const body = encodeURIComponent(
-      `Nome: ${contactName || '-'}\nTipo di progetto: ${contactProjectType}\nLink demo: ${contactDemoLink || 'Nessuno'}\n\nMessaggio:\n${contactMessage || '-'}`
-    );
-    window.open(`mailto:info@171studio.it?subject=${subject}&body=${body}`, '_self');
-    setContactSent(true);
+    if (!currentUser) {
+      setContactAuthNotice(true);
+      openAuthModal(
+        'Registrati o accedi per inviare una richiesta di informazioni allo Staff di 171 Studio.',
+        { initialMode: 'register' }
+      );
+      return;
+    }
+
+    const trimmedMsg = contactMessage.trim();
+    if (!trimmedMsg || contactSending) return;
+
+    setContactSending(true);
+    setContactAuthNotice(false);
+    try {
+      const demoLine = contactDemoLink.trim() ? `\nLink demo: ${contactDemoLink.trim()}` : '';
+      await createSupportThread({
+        reason: 'Richiesta Informazioni',
+        subject: `Richiesta Info — ${contactProjectType}`,
+        message: `Tipo di progetto: ${contactProjectType}${demoLine}\n\nDescrizione progetto:\n${trimmedMsg}`,
+      });
+      setContactMessage('');
+      setContactDemoLink('');
+      setContactSent(true);
+    } finally {
+      setContactSending(false);
+    }
   };
 
   const currentPhoto = STUDIO_PHOTOS[activeSlide];
@@ -429,7 +475,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
             <h1 className="sr-only">171 Studio Messina — Studio di Registrazione, Mix e Master</h1>
             <span className="relative z-10 text-[10px] font-mono uppercase tracking-[0.25em] text-[#888885] text-center">
-              VIA PLACIDA 75 • MESSINA • 192KHZ / 24-BIT
+              VIA GIUSEPPE LA FARINA 171 • MESSINA • 192KHZ / 24-BIT
             </span>
           </motion.section>
         ) : (
@@ -445,7 +491,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
           >
             {/* TOP TELEMETRY BAR */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
-              <span>171 STUDIO · VIA PLACIDA 75 · MESSINA</span>
+              <span>171 STUDIO · VIA GIUSEPPE LA FARINA 171 · MESSINA</span>
               <span className="flex items-center gap-3">
                 <span>
                   LIVE REACH: <strong className="text-[#EDEDEB]">{visitorCount.toLocaleString('it-IT')}</strong>
@@ -476,7 +522,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </h1>
 
                   <p className="text-sm sm:text-base text-[#888885] font-normal leading-relaxed max-w-xl">
-                    Via Placida 75 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.
+                    Via Giuseppe La Farina 171 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.
                   </p>
                 </div>
 
@@ -801,11 +847,11 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                       <div className="md:col-span-3 font-mono text-xs uppercase tracking-wider text-[#888885]">
                         {work.artist}
                       </div>
-                      <div className="md:col-span-4 font-heading font-bold uppercase text-sm sm:text-base text-[#EDEDEB]">
+                      <div className="md:col-span-3 font-heading font-bold uppercase text-sm sm:text-base text-[#EDEDEB]">
                         {work.title}
                       </div>
-                      <div className="md:col-span-2 font-mono text-[11px] uppercase text-[#888885]">
-                        RUOLO: {work.role}
+                      <div className="md:col-span-3 font-mono text-[11px] uppercase tracking-wider text-[#FF4D00]">
+                        {work.role}
                       </div>
                       <div className="md:col-span-2 flex md:justify-end">
                         {externalHref ? (
@@ -899,38 +945,29 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* =============================================================== */}
-            {/* 05 · PRENOTAZIONE & CONTATTI DIRETTA                            */}
+            {/* 05 · PRENOTA SESSIONE O RICHIEDI INFORMAZIONI                   */}
             {/* =============================================================== */}
             <section
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 border border-white/[0.12] bg-[#141414] p-6 sm:p-10 studio-scroll-reveal"
-              aria-label="Prenotazione e Contatti Diretta"
+              aria-label="Prenota Sessione o Richiedi Informazioni"
             >
               <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block">
-                    [05 // BOOKING &amp; CONTATTO DIRETTO]
+                    [05 // PRENOTA O RICHIEDI INFORMAZIONI]
                   </span>
                   <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] leading-tight">
-                    Blocca la tua sessione in regia.
+                    Prenota una sessione o chiedi allo Staff.
                   </h2>
                   <p className="text-sm text-[#888885] leading-relaxed">
-                    Preventivo immediato per registrazione vocale, mix &amp; master o produzione completa.
+                    Per prenotare una sessione o inviare una richiesta di informazioni sul tuo progetto è necessario registrarsi o accedere al proprio Account 171 Studio.
                   </p>
                 </div>
 
                 <div className="space-y-3 border-t border-white/[0.12] pt-5 font-mono text-xs">
                   <div className="flex items-start gap-2.5 text-[#EDEDEB]">
                     <MapPin className="w-4 h-4 text-[#FF4D00] shrink-0 mt-0.5" />
-                    <span>Via Placida 75, 98121 Messina (ME)</span>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="w-4 h-4 text-[#FF4D00] shrink-0" />
-                    <a
-                      href="mailto:info@171studio.it"
-                      className="text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms]"
-                    >
-                      info@171studio.it
-                    </a>
+                    <span>Via Giuseppe La Farina 171, 98123 Messina (ME)</span>
                   </div>
                 </div>
 
@@ -941,42 +978,48 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     className="px-5 py-3 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer"
                   >
                     <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
-                    <span>Calendario Sessioni</span>
+                    <span>Prenota Sessione</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('il-mio-account')}
-                    className="px-4 py-3 bg-[#0A0A0A] hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
-                  >
-                    Area Cliente
-                  </button>
+                  {!currentUser ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openAuthModal('Crea il tuo account 171 Studio per prenotare o richiedere informazioni.', {
+                          initialMode: 'register',
+                        })
+                      }
+                      className="px-4 py-3 bg-[#0A0A0A] hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                    >
+                      Registrati / Accedi
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('il-mio-account')}
+                      className="px-4 py-3 bg-[#0A0A0A] hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                    >
+                      Il Mio Account
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Essential Inline Mini-Form */}
+              {/* Essential Info Request Form (Account Required) */}
               <form
                 onSubmit={handleQuickContactSubmit}
                 className="lg:col-span-7 space-y-4 border-t lg:border-t-0 lg:border-l border-white/[0.12] pt-6 lg:pt-0 lg:pl-8"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="block space-y-1.5">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
-                      NOME / ARTISTA *
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      value={contactName}
-                      onChange={(e) => {
-                        setContactName(e.target.value);
-                        setContactSent(false);
-                      }}
-                      placeholder="Es. Marco / AK71"
-                      className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-sans"
-                    />
-                  </label>
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.12] pb-3">
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#EDEDEB]">
+                    Richiedi Informazioni
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#888885]">
+                    {currentUser ? `ACCOUNT: ${currentUser.name}` : 'REGISTRAZIONE OBBLIGATORIA'}
+                  </span>
+                </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block space-y-1.5">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
                       TIPO DI PROGETTO
@@ -995,36 +1038,38 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                       <option value="Produzione Custom / Beat">Produzione Custom / Beat</option>
                     </select>
                   </label>
+
+                  <label className="block space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                      LINK DEMO (OPZIONALE)
+                    </span>
+                    <input
+                      type="url"
+                      value={contactDemoLink}
+                      onChange={(e) => {
+                        setContactDemoLink(e.target.value);
+                        setContactSent(false);
+                      }}
+                      placeholder="https://..."
+                      className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-mono"
+                    />
+                  </label>
                 </div>
 
                 <label className="block space-y-1.5">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
-                    LINK DEMO (SPOTIFY / DRIVE / SOUNDCLOUD)
-                  </span>
-                  <input
-                    type="url"
-                    value={contactDemoLink}
-                    onChange={(e) => {
-                      setContactDemoLink(e.target.value);
-                      setContactSent(false);
-                    }}
-                    placeholder="https://..."
-                    className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-mono"
-                  />
-                </label>
-
-                <label className="block space-y-1.5">
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
-                    MESSAGGIO / NOTE TECNICHE
+                    DESCRIVI IL TUO PROGETTO *
                   </span>
                   <textarea
-                    rows={3}
+                    rows={4}
+                    required
                     value={contactMessage}
                     onChange={(e) => {
                       setContactMessage(e.target.value);
                       setContactSent(false);
+                      setContactAuthNotice(false);
                     }}
-                    placeholder="Numero di tracce, reference o disponibilità oraria..."
+                    placeholder="Descrivi il tuo progetto (numero di tracce, genere, reference, disponibilità o domande per lo staff)..."
                     className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-sans resize-none"
                   />
                 </label>
@@ -1032,20 +1077,31 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <button
                     type="submit"
-                    className="px-6 py-3 bg-[#FF4D00] hover:bg-[#EDEDEB] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
+                    disabled={contactSending}
+                    className="px-6 py-3 bg-[#FF4D00] hover:bg-[#EDEDEB] disabled:opacity-60 text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
                   >
-                    Invia Richiesta Diretta
+                    {contactSending
+                      ? 'Invio in corso...'
+                      : currentUser
+                        ? 'Richiedi Informazioni'
+                        : 'Registrati per Richiedere Info'}
                   </button>
+
+                  {contactAuthNotice && !currentUser && (
+                    <span role="status" className="font-mono text-xs text-[#FF4D00]">
+                      Registrati o accedi prima di inviare la richiesta.
+                    </span>
+                  )}
 
                   {contactSent && (
                     <span role="status" className="font-mono text-xs text-[#EDEDEB]">
-                      ✓ Client email aperto. Oppure{' '}
+                      ✓ Richiesta inviata allo Staff! Trovi la chat in{' '}
                       <button
                         type="button"
-                        onClick={() => onNavigate('prenota-sessione')}
+                        onClick={() => onNavigate('il-mio-account')}
                         className="underline text-[#FF4D00] cursor-pointer"
                       >
-                        prenota dal calendario
+                        Il Mio Account
                       </button>
                       .
                     </span>

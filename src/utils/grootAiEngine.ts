@@ -16,7 +16,7 @@ const DEFAULT_QUICK_REPLIES = [
   'Dove si trova 171 Studio?',
 ];
 
-export const GROOT_171_SYSTEM_PROMPT = `Sei Groot, l'assistente virtuale ufficiale di 171 Studio Messina (Via Placida 75, 98121 Messina, Sicilia), guidato dal fonico Igor.
+export const GROOT_171_SYSTEM_PROMPT = `Sei Groot, l'assistente virtuale ufficiale di 171 Studio Messina (Via Giuseppe La Farina 171, 98123 Messina, Sicilia), guidato dal fonico Igor.
 Rispondi sempre in italiano naturale, diretto, cordiale e preciso.
 Conoscenze ufficiali di 171 Studio:
 - Servizi in Studio (Messina): Sessioni di registrazione vocale/strumentale (orarie, pack 4h, 8h, weekend 16h), Mix & Master in studio (con 1h di rec inclusa), Brano Completo (base non esclusiva o esclusiva).
@@ -131,7 +131,7 @@ const INTENT_RULES: IntentRule[] = [
   {
     patterns: [/\b(dove|indirizz\w*|messina|via|studio|sede|orar\w*|quando|apert\w*|raggiunger\w*|parcheggio)\b/i],
     reply:
-      '171 Studio si trova a Messina in Via Placida 75 (98121 Messina, Sicilia). Riceviamo su prenotazione dal lunedì alla domenica, con fasce pomeridiane, serali e pack weekend.',
+      '171 Studio si trova a Messina in Via Giuseppe La Farina 171 (98123 Messina, Sicilia). Riceviamo su prenotazione dal lunedì alla domenica, con fasce pomeridiane, serali e pack weekend.',
     suggestedReason: 'Richiesta Informazioni',
     quickReplies: ['Come funziona il preventivo?', 'Quali microfoni avete in studio?'],
   },
