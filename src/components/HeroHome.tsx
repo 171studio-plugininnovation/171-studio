@@ -74,21 +74,27 @@ const DEFAULT_SECTION_PHOTOS: SectionPhotoSlot[] = [
   },
 ];
 
-interface ControlRoomPhotoFrameProps {
+interface EditorialPhotoPlateProps {
   photo: SectionPhotoSlot;
   indexLabel: string;
   priority?: boolean;
   splineUrl?: string;
+  aspectClass?: string;
+  className?: string;
+  badgePosition?: 'top-right' | 'bottom-right';
 }
 
-const ControlRoomPhotoFrame: React.FC<ControlRoomPhotoFrameProps> = ({
+const EditorialPhotoPlate: React.FC<EditorialPhotoPlateProps> = ({
   photo,
   indexLabel,
   priority = false,
   splineUrl,
+  aspectClass = 'aspect-[16/10]',
+  className = '',
+  badgePosition = 'top-right',
 }) => (
-  <figure className="border border-white/[0.12] bg-[#141414]">
-    <div className="relative aspect-[16/9] sm:aspect-[21/9] w-full overflow-hidden bg-[#0A0A0A] border-b border-white/[0.12]">
+  <figure className={`relative overflow-hidden border border-white/[0.12] bg-[#141414] ${className}`}>
+    <div className={`relative w-full overflow-hidden bg-[#0A0A0A] ${aspectClass}`}>
       {splineUrl ? (
         <SplineScene
           sceneUrl={splineUrl}
@@ -99,21 +105,29 @@ const ControlRoomPhotoFrame: React.FC<ControlRoomPhotoFrameProps> = ({
         src={getAssetUrl(photo.src)}
         alt={`171 Studio Messina - ${photo.title}`}
         width={1600}
-        height={686}
+        height={1000}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
         className="w-full h-full object-cover contrast-105"
       />
-      <div className="absolute top-3 left-3 z-20 px-2.5 py-1 bg-[#0A0A0A]/90 border border-white/[0.12] font-mono text-[10px] uppercase tracking-widest text-[#EDEDEB]">
-        {indexLabel} // CONTROL ROOM
+      <div
+        className={`absolute ${
+          badgePosition === 'bottom-right' ? 'bottom-9 right-2.5' : 'top-2.5 right-2.5'
+        } z-20 px-2 py-0.5 bg-[#0A0A0A]/85 border border-white/[0.12] font-mono text-[10px] uppercase tracking-widest text-[#EDEDEB]`}
+      >
+        {indexLabel} // PLATE
       </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0A0A0A]/90 via-[#0A0A0A]/45 to-transparent z-10"
+      />
     </div>
-    <figcaption className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 px-3.5 py-2.5 bg-[#141414] font-mono">
-      <span className="text-[11px] uppercase tracking-wider text-[#FF4D00] truncate">
+    <figcaption className="flex items-center justify-between gap-3 px-3 py-2 bg-[#141414] border-t border-white/[0.12] font-mono">
+      <span className="text-[10px] uppercase tracking-wider text-[#FF4D00] truncate">
         {photo.code}
       </span>
-      <span className="text-[11px] text-[#888885] leading-snug sm:text-right">
+      <span className="hidden sm:inline text-[10px] text-[#888885] truncate max-w-[50%] text-right">
         {photo.caption}
       </span>
     </figcaption>
@@ -610,10 +624,10 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-24 space-y-20 sm:space-y-24"
+            className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16 space-y-12 sm:space-y-16 overflow-x-clip"
           >
             {/* TOP TELEMETRY BAR */}
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#888885] border-b border-white/[0.12] pb-2.5">
               <div className="flex items-center gap-3">
                 <img
                   src={getAssetUrl('/assets/171-logo-original-light.png')}
@@ -636,313 +650,357 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             </div>
 
             {/* =============================================================== */}
-            {/* 00 · ASYMMETRIC LEFT-ALIGNED EDITORIAL HERO                     */}
+            {/* 00 · EDITORIAL COLLAGE HERO (TEXT OVERLAPPING PHOTO PLATE)      */}
             {/* =============================================================== */}
             <section
-              className="space-y-8 border-b border-white/[0.12] pb-16"
+              className="border-b border-white/[0.12] pb-10 sm:pb-12"
               aria-label="171 Studio Control Room"
             >
-              {/* Full-width Asymmetric Editorial Headline + Concrete Subtitle + CTAs */}
-              <div className="space-y-7 max-w-4xl">
-                <div className="space-y-5">
-                  <span className="inline-block text-[11px] font-mono uppercase tracking-[0.18em] text-[#FF4D00]">
-                    [00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]
-                  </span>
-
-                  <h1 className="text-3xl sm:text-5xl xl:text-[3.5rem] font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]">
-                    171 STUDIO — REGISTRAZIONE, MIX &amp; MASTER A MESSINA.
-                  </h1>
-
-                  <p className="text-sm sm:text-base text-[#888885] font-normal leading-relaxed max-w-xl">
-                    Via Giuseppe La Farina 171 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.
-                  </p>
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-0">
+                {/* Right/Back Photo Plate (overlapped on its left edge by Hero Copy) */}
+                <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 relative order-2 lg:order-none">
+                  <EditorialPhotoPlate
+                    photo={sectionPhotos[0]}
+                    indexLabel="00"
+                    priority
+                    splineUrl={splineLandingUrl}
+                    aspectClass="aspect-[16/10]"
+                  />
+                  {/* Directional scrim on desktop so overlapping headline remains 100% legible */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent z-10"
+                  />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleSpinningLogoToBooking}
-                    className="px-6 py-3.5 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs sm:text-sm uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2.5 cursor-pointer active:scale-[0.98]"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
-                    <span>Prenota una sessione</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                {/* Left Headline + Subtitle + CTAs overlapping photo */}
+                <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 relative z-20 space-y-5 lg:py-4 lg:pr-6 order-1 lg:order-none">
+                  <div className="space-y-3.5 bg-[#0A0A0A]/85 lg:bg-gradient-to-r lg:from-[#0A0A0A] lg:via-[#0A0A0A]/90 lg:to-[#0A0A0A]/65 p-4 sm:p-5 lg:p-6 border border-white/[0.12] backdrop-blur-[2px]">
+                    <span className="inline-block text-[11px] font-mono uppercase tracking-[0.18em] text-[#FF4D00]">
+                      [00 // CONTROL ROOM · MESSINA · 192KHZ / 24-BIT]
+                    </span>
 
-                  <button
-                    type="button"
-                    onClick={scrollToSetup}
-                    className="px-5 py-3.5 bg-[#141414] hover:bg-[#1E1E1E] text-[#EDEDEB] border border-white/[0.12] hover:border-white/30 font-mono text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
-                  >
-                    Scopri il Setup
-                  </button>
-                </div>
+                    <h1 className="text-2xl sm:text-4xl xl:text-[2.85rem] font-heading font-black uppercase tracking-[-0.03em] leading-[0.98] text-[#EDEDEB]">
+                      171 STUDIO — REGISTRAZIONE, MIX &amp; MASTER A MESSINA.
+                    </h1>
 
-                {/* Hardware Quick Telemetry */}
-                <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/[0.12] font-mono text-[11px] max-w-2xl">
-                  <div>
-                    <span className="text-[#888885] block">CONVERSIONE</span>
-                    <span className="text-[#EDEDEB]">192 KHZ / 24-BIT</span>
-                  </div>
-                  <div>
-                    <span className="text-[#888885] block">MICROFONI</span>
-                    <span className="text-[#EDEDEB]">LEWITT + RØDE</span>
-                  </div>
-                  <div>
-                    <span className="text-[#888885] block">MONITOR</span>
-                    <span className="text-[#EDEDEB]">KALI + AURATONE</span>
-                  </div>
-                </div>
-              </div>
+                    <p className="text-sm text-[#888885] font-normal leading-relaxed max-w-lg">
+                      Via Giuseppe La Farina 171 · Catena ibrida analogico/digitale senza vetro tra artista e fonico.
+                    </p>
 
-              {/* Widescreen Control Room Photo Frame (+ Spline when configured) */}
-              <ControlRoomPhotoFrame
-                photo={sectionPhotos[0]}
-                indexLabel="00"
-                priority
-                splineUrl={splineLandingUrl}
-              />
-            </section>
-
-            {/* =============================================================== */}
-            {/* 01 · SEZIONE SERVIZI (INTERACTIVE TECHNICAL LIST, NO CARDS)     */}
-            {/* =============================================================== */}
-            <section className="space-y-6 studio-scroll-reveal" aria-label="Servizi di Studio">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                    [01 // SERVIZI DI REGIA]
-                  </span>
-                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                    Workflow Operativo
-                  </h2>
-                </div>
-                <span className="text-[11px] font-mono text-[#888885] uppercase">
-                  Seleziona un servizio per prenotare
-                </span>
-              </div>
-
-              <div className="border-t border-white/[0.12]">
-                {SERVICES_LIST.map((service) => {
-                  const isActive = hoveredService === service.num;
-                  return (
-                    <button
-                      key={service.num}
-                      type="button"
-                      onClick={() => onNavigate('prenota-sessione')}
-                      onMouseEnter={() => setHoveredService(service.num)}
-                      onMouseLeave={() => setHoveredService(null)}
-                      onFocus={() => setHoveredService(service.num)}
-                      onBlur={() => setHoveredService(null)}
-                      className="w-full text-left border-b border-white/[0.12] py-5 sm:py-6 px-3 sm:px-5 bg-[#0A0A0A] hover:bg-[#141414] transition-colors duration-[140ms] cursor-pointer group"
-                    >
-                      <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 items-baseline">
-                        <div className="md:col-span-4 flex items-baseline gap-3">
-                          <span className="font-mono text-xs text-[#FF4D00]">
-                            {service.num} //
-                          </span>
-                          <h3 className="text-xl sm:text-2xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] group-hover:text-[#FF4D00] transition-colors duration-[140ms]">
-                            {service.title}
-                          </h3>
-                        </div>
-
-                        <div className="md:col-span-7 space-y-1.5">
-                          <p className="text-sm text-[#EDEDEB]/90">
-                            {service.summary}
-                          </p>
-                          <p
-                            className={`font-mono text-[11px] uppercase tracking-wider transition-colors duration-[140ms] ${
-                              isActive ? 'text-[#FF4D00]' : 'text-[#888885]'
-                            }`}
-                          >
-                            {service.specs}
-                          </p>
-                        </div>
-
-                        <div className="md:col-span-1 flex md:justify-end items-center">
-                          <ArrowUpRight className="w-4 h-4 text-[#888885] group-hover:text-[#FF4D00] transition-colors duration-[140ms]" />
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <ControlRoomPhotoFrame photo={sectionPhotos[1]} indexLabel="01" />
-            </section>
-
-            {/* =============================================================== */}
-            {/* 02 · THE GEAR / SETUP (TECHNICAL SPEC SHEET TABLE)              */}
-            {/* =============================================================== */}
-            <section id="gear-setup" className="space-y-6 studio-scroll-reveal" aria-label="The Gear e Setup">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                    [02 // THE GEAR &amp; SIGNAL CHAIN]
-                  </span>
-                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                    Hardware Spec Sheet
-                  </h2>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('chi-siamo')}
-                  className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] border border-white/[0.12] hover:border-[#FF4D00] bg-[#141414] px-3.5 py-2 transition-colors duration-[140ms] cursor-pointer self-start sm:self-auto"
-                >
-                  <span>Schede 3D &amp; Filosofia</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="border border-white/[0.12] bg-[#0A0A0A] overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-white/[0.12] bg-[#141414] font-mono text-[10px] uppercase tracking-widest text-[#888885]">
-                      <th className="py-3 px-4">CATEGORIA</th>
-                      <th className="py-3 px-4">HARDWARE</th>
-                      <th className="py-3 px-4">SPECIFICHE / RUOLO IN REGIA</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.12] text-xs sm:text-sm">
-                    {GEAR_SHEET.map((item) => (
-                      <tr
-                        key={item.model}
-                        className="hover:bg-[#141414] transition-colors duration-[140ms]"
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleSpinningLogoToBooking}
+                        className="px-5 py-3 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer active:scale-[0.98]"
                       >
-                        <td className="py-3.5 px-4 font-mono text-[11px] uppercase tracking-wider text-[#FF4D00] whitespace-nowrap">
-                          {item.category}
-                        </td>
-                        <td className="py-3.5 px-4 font-heading font-bold text-[#EDEDEB] whitespace-nowrap">
-                          {item.model}
-                        </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-[#888885]">
-                          {item.role}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
+                        <span>Prenota una sessione</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
 
-              <ControlRoomPhotoFrame photo={sectionPhotos[2]} indexLabel="02" />
-            </section>
+                      <button
+                        type="button"
+                        onClick={scrollToSetup}
+                        className="px-4 py-3 bg-[#141414] hover:bg-[#1E1E1E] text-[#EDEDEB] border border-white/[0.12] hover:border-white/30 font-mono text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
+                      >
+                        Scopri il Setup
+                      </button>
+                    </div>
 
-            {/* =============================================================== */}
-            {/* 03 · SELECTED WORKS / CREDITI (VINYL TRACKLIST STYLE)           */}
-            {/* =============================================================== */}
-            <section className="space-y-6 studio-scroll-reveal" aria-label="Selected Works e Crediti">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                <div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
-                    [03 // SELECTED WORKS · VINYL TRACKLIST]
-                  </span>
-                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
-                    Crediti &amp; Produzioni
-                  </h2>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMediaEmbeds((v) => !v)}
-                    className="px-3.5 py-2 border border-white/[0.12] bg-[#141414] hover:border-[#FF4D00] text-xs font-mono uppercase tracking-wider text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
-                  >
-                    {showMediaEmbeds ? 'Chiudi Player' : 'Player Spotify / YT'}
-                  </button>
-
-                  {isMaster && (
-                    <button
-                      type="button"
-                      onClick={() => setShowConfig((v) => !v)}
-                      className="p-2 bg-[#141414] border border-white/[0.12] text-[#888885] hover:text-[#FF4D00] transition-colors duration-[140ms] cursor-pointer"
-                      title="Configura ID Playlist (Solo Master)"
-                      aria-label="Configura playlist"
-                    >
-                      <Settings2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {showConfig && isMaster && (
-                <div className="p-4 bg-[#141414] border border-[#FF4D00]/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input
-                    type="text"
-                    value={siteContent.spotifyPlaylistId || ''}
-                    onChange={(e) => updateSiteContent({ spotifyPlaylistId: e.target.value.trim() })}
-                    placeholder="ID Playlist Spotify"
-                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
-                  />
-                  <input
-                    type="text"
-                    value={siteContent.youtubePlaylistId || ''}
-                    onChange={(e) => updateSiteContent({ youtubePlaylistId: e.target.value.trim() })}
-                    placeholder="ID Playlist YouTube"
-                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
-                  />
-                  <input
-                    type="text"
-                    value={splineLandingUrl}
-                    onChange={(e) => updateSiteContent({ splineLandingUrl: e.target.value.trim() } as Record<string, unknown>)}
-                    placeholder="URL Scena Spline (.splinecode)"
-                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
-                  />
-                </div>
-              )}
-
-              {/* Asymmetric Vinyl Tracklist */}
-              <div className="border-t border-b border-white/[0.12] divide-y divide-white/[0.12]">
-                {SELECTED_WORKS.map((work) => {
-                  const externalHref =
-                    work.hrefType === 'spotify'
-                      ? `https://open.spotify.com/playlist/${spotifyId}`
-                      : work.hrefType === 'youtube'
-                        ? `https://www.youtube.com/playlist?list=${youtubeId}`
-                        : null;
-
-                  return (
-                    <div
-                      key={work.side}
-                      className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 items-center py-4 px-3 bg-[#0A0A0A] hover:bg-[#141414] transition-colors duration-[140ms]"
-                    >
-                      <div className="md:col-span-1 font-mono text-xs text-[#FF4D00]">
-                        {work.side}
+                    {/* Hardware Quick Telemetry */}
+                    <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/[0.12] font-mono text-[10px] sm:text-[11px]">
+                      <div>
+                        <span className="text-[#888885] block">CONVERSIONE</span>
+                        <span className="text-[#EDEDEB]">192 KHZ / 24-BIT</span>
                       </div>
-                      <div className="md:col-span-3 font-mono text-xs uppercase tracking-wider text-[#888885]">
-                        {work.artist}
+                      <div>
+                        <span className="text-[#888885] block">MICROFONI</span>
+                        <span className="text-[#EDEDEB]">LEWITT + RØDE</span>
                       </div>
-                      <div className="md:col-span-3 font-heading font-bold uppercase text-sm sm:text-base text-[#EDEDEB]">
-                        {work.title}
-                      </div>
-                      <div className="md:col-span-3 font-mono text-[11px] uppercase tracking-wider text-[#FF4D00]">
-                        {work.role}
-                      </div>
-                      <div className="md:col-span-2 flex md:justify-end">
-                        {externalHref ? (
-                          <a
-                            href={externalHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms]"
-                          >
-                            <span>ASCOLTA</span>
-                            <ExternalLink className="w-3.5 h-3.5" />
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => work.pageId && onNavigate(work.pageId)}
-                            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms] cursor-pointer"
-                          >
-                            <span>ASCOLTA</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </button>
-                        )}
+                      <div>
+                        <span className="text-[#888885] block">MONITOR</span>
+                        <span className="text-[#EDEDEB]">KALI + AURATONE</span>
                       </div>
                     </div>
-                  );
-                })}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 01 · SEZIONE SERVIZI (ASYMMETRIC COLLAGE + TECHNICAL LIST)      */}
+            {/* =============================================================== */}
+            <section className="studio-scroll-reveal" aria-label="Servizi di Studio">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                {/* Left: Overlapping Header + Compact Technical Service List */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="relative z-10 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                        [01 // SERVIZI DI REGIA]
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                        Workflow Operativo
+                      </h2>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#888885] uppercase">
+                      Seleziona un servizio per prenotare
+                    </span>
+                  </div>
+
+                  <div className="border-t border-white/[0.12]">
+                    {SERVICES_LIST.map((service) => {
+                      const isActive = hoveredService === service.num;
+                      return (
+                        <button
+                          key={service.num}
+                          type="button"
+                          onClick={() => onNavigate('prenota-sessione')}
+                          onMouseEnter={() => setHoveredService(service.num)}
+                          onMouseLeave={() => setHoveredService(null)}
+                          onFocus={() => setHoveredService(service.num)}
+                          onBlur={() => setHoveredService(null)}
+                          className="w-full text-left border-b border-white/[0.12] py-3.5 sm:py-4 px-2.5 sm:px-4 bg-[#0A0A0A] hover:bg-[#141414] transition-colors duration-[140ms] cursor-pointer group"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex items-baseline gap-2.5">
+                                <span className="font-mono text-xs text-[#FF4D00] shrink-0">
+                                  {service.num} //
+                                </span>
+                                <h3 className="text-lg sm:text-xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] group-hover:text-[#FF4D00] transition-colors duration-[140ms]">
+                                  {service.title}
+                                </h3>
+                              </div>
+                              <p className="text-xs sm:text-sm text-[#EDEDEB]/90">
+                                {service.summary}
+                              </p>
+                              <p
+                                className={`font-mono text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors duration-[140ms] ${
+                                  isActive ? 'text-[#FF4D00]' : 'text-[#888885]'
+                                }`}
+                              >
+                                {service.specs}
+                              </p>
+                            </div>
+                            <ArrowUpRight className="w-4 h-4 text-[#888885] group-hover:text-[#FF4D00] transition-colors duration-[140ms] shrink-0 mt-1" />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right: Editorial Photo Plate */}
+                <div className="lg:col-span-5 lg:pt-6">
+                  <EditorialPhotoPlate
+                    photo={sectionPhotos[1]}
+                    indexLabel="01"
+                    aspectClass="aspect-[4/3] lg:aspect-[4/5]"
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 02 · THE GEAR / SETUP (LEFT PHOTO PLATE + OVERLAPPING SPEC)     */}
+            {/* =============================================================== */}
+            <section id="gear-setup" className="studio-scroll-reveal" aria-label="The Gear e Setup">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                {/* Left: Editorial Photo Plate */}
+                <div className="lg:col-span-5 order-2 lg:order-1 lg:pt-6">
+                  <EditorialPhotoPlate
+                    photo={sectionPhotos[2]}
+                    indexLabel="02"
+                    aspectClass="aspect-[4/3] lg:aspect-[4/5]"
+                  />
+                </div>
+
+                {/* Right: Overlapping Header + Compact Spec Sheet Table */}
+                <div className="lg:col-span-7 order-1 lg:order-2 space-y-4">
+                  <div className="relative z-10 lg:-ml-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                        [02 // THE GEAR &amp; SIGNAL CHAIN]
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                        Hardware Spec Sheet
+                      </h2>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('chi-siamo')}
+                      className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] border border-white/[0.12] hover:border-[#FF4D00] bg-[#141414] px-3 py-1.5 transition-colors duration-[140ms] cursor-pointer self-start sm:self-auto"
+                    >
+                      <span>Schede 3D &amp; Filosofia</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="border border-white/[0.12] bg-[#0A0A0A] overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-white/[0.12] bg-[#141414] font-mono text-[10px] uppercase tracking-widest text-[#888885]">
+                          <th className="py-2.5 px-3">CAT</th>
+                          <th className="py-2.5 px-3">HARDWARE</th>
+                          <th className="py-2.5 px-3">RUOLO IN REGIA</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.12] text-xs">
+                        {GEAR_SHEET.map((item) => (
+                          <tr
+                            key={item.model}
+                            className="hover:bg-[#141414] transition-colors duration-[140ms]"
+                          >
+                            <td className="py-2.5 px-3 font-mono text-[10px] uppercase tracking-wider text-[#FF4D00] whitespace-nowrap">
+                              {item.category}
+                            </td>
+                            <td className="py-2.5 px-3 font-heading font-bold text-[#EDEDEB] whitespace-nowrap">
+                              {item.model}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-[11px] text-[#888885]">
+                              {item.role}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* =============================================================== */}
+            {/* 03 · SELECTED WORKS / CREDITI (COMPACT TRACKLIST + PHOTO PLATE) */}
+            {/* =============================================================== */}
+            <section className="space-y-4 studio-scroll-reveal" aria-label="Selected Works e Crediti">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                {/* Left: Overlapping Header + Compact Vinyl Tracklist */}
+                <div className="lg:col-span-8 space-y-4">
+                  <div className="relative z-10 lg:-mr-12 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                        [03 // SELECTED WORKS · VINYL TRACKLIST]
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                        Crediti &amp; Produzioni
+                      </h2>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowMediaEmbeds((v) => !v)}
+                        className="px-3 py-1.5 border border-white/[0.12] bg-[#141414] hover:border-[#FF4D00] text-[11px] font-mono uppercase tracking-wider text-[#EDEDEB] transition-colors duration-[140ms] cursor-pointer"
+                      >
+                        {showMediaEmbeds ? 'Chiudi Player' : 'Player Spotify / YT'}
+                      </button>
+
+                      {isMaster && (
+                        <button
+                          type="button"
+                          onClick={() => setShowConfig((v) => !v)}
+                          className="p-1.5 bg-[#141414] border border-white/[0.12] text-[#888885] hover:text-[#FF4D00] transition-colors duration-[140ms] cursor-pointer"
+                          title="Configura ID Playlist (Solo Master)"
+                          aria-label="Configura playlist"
+                        >
+                          <Settings2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {showConfig && isMaster && (
+                    <div className="p-3.5 bg-[#141414] border border-[#FF4D00]/40 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        value={siteContent.spotifyPlaylistId || ''}
+                        onChange={(e) => updateSiteContent({ spotifyPlaylistId: e.target.value.trim() })}
+                        placeholder="ID Playlist Spotify"
+                        className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
+                      />
+                      <input
+                        type="text"
+                        value={siteContent.youtubePlaylistId || ''}
+                        onChange={(e) => updateSiteContent({ youtubePlaylistId: e.target.value.trim() })}
+                        placeholder="ID Playlist YouTube"
+                        className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
+                      />
+                      <input
+                        type="text"
+                        value={splineLandingUrl}
+                        onChange={(e) => updateSiteContent({ splineLandingUrl: e.target.value.trim() } as Record<string, unknown>)}
+                        placeholder="URL Scena Spline (.splinecode)"
+                        className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] font-mono"
+                      />
+                    </div>
+                  )}
+
+                  {/* Compact Vinyl Tracklist */}
+                  <div className="border-t border-b border-white/[0.12] divide-y divide-white/[0.12]">
+                    {SELECTED_WORKS.map((work) => {
+                      const externalHref =
+                        work.hrefType === 'spotify'
+                          ? `https://open.spotify.com/playlist/${spotifyId}`
+                          : work.hrefType === 'youtube'
+                            ? `https://www.youtube.com/playlist?list=${youtubeId}`
+                            : null;
+
+                      return (
+                        <div
+                          key={work.side}
+                          className="grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-3 items-center py-2.5 px-3 bg-[#0A0A0A] hover:bg-[#141414] transition-colors duration-[140ms]"
+                        >
+                          <div className="md:col-span-1 font-mono text-xs text-[#FF4D00]">
+                            {work.side}
+                          </div>
+                          <div className="md:col-span-3 font-mono text-[11px] uppercase tracking-wider text-[#888885] truncate">
+                            {work.artist}
+                          </div>
+                          <div className="md:col-span-4 font-heading font-bold uppercase text-sm text-[#EDEDEB] truncate">
+                            {work.title}
+                          </div>
+                          <div className="md:col-span-2 font-mono text-[10px] uppercase tracking-wider text-[#FF4D00] truncate">
+                            {work.role}
+                          </div>
+                          <div className="md:col-span-2 flex md:justify-end">
+                            {externalHref ? (
+                              <a
+                                href={externalHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms]"
+                              >
+                                <span>ASCOLTA</span>
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => work.pageId && onNavigate(work.pageId)}
+                                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-[#EDEDEB] hover:text-[#FF4D00] transition-colors duration-[140ms] cursor-pointer"
+                              >
+                                <span>ASCOLTA</span>
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right: Editorial Works Photo Plate */}
+                <div className="lg:col-span-4 lg:pt-6">
+                  <EditorialPhotoPlate
+                    photo={sectionPhotos[3]}
+                    indexLabel="03"
+                    aspectClass="aspect-[4/3] lg:aspect-[3/4]"
+                  />
+                </div>
               </div>
 
               {/* Optional Inline Spotify & YouTube Embeds */}
@@ -1000,86 +1058,125 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </div>
                 </div>
               )}
-
-              <ControlRoomPhotoFrame photo={sectionPhotos[3]} indexLabel="03" />
             </section>
 
             {/* =============================================================== */}
-            {/* 04 · MIX BEFORE / AFTER A-B SWITCH                              */}
+            {/* 04 · MIX BEFORE / AFTER A-B SWITCH (OVERLAPPING PHOTO STRIP)    */}
             {/* =============================================================== */}
-            <section className="space-y-6 studio-scroll-reveal" aria-label="Mix Before After">
+            <section className="space-y-4 studio-scroll-reveal" aria-label="Mix Before After">
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 lg:gap-0">
+                <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1 relative z-10 bg-[#0A0A0A]/90 border border-white/[0.12] p-4 sm:p-5">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block mb-1">
+                    [04 // CONFRONTO SONORO IN REGIA]
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB]">
+                    Production Desk · Raw vs Mastered
+                  </h2>
+                </div>
+                <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 relative">
+                  <EditorialPhotoPlate
+                    photo={sectionPhotos[4]}
+                    indexLabel="04"
+                    aspectClass="aspect-[21/9] sm:aspect-[24/9]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent z-10"
+                  />
+                </div>
+              </div>
+
               <MixBeforeAfterSection />
-              <ControlRoomPhotoFrame photo={sectionPhotos[4]} indexLabel="04" />
             </section>
 
             {/* =============================================================== */}
             {/* 05 · PRENOTA SESSIONE O RICHIEDI INFORMAZIONI                   */}
             {/* =============================================================== */}
             <section
-              className="space-y-6 studio-scroll-reveal"
+              className="studio-scroll-reveal"
               aria-label="Prenota Sessione o Richiedi Informazioni"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border border-white/[0.12] bg-[#141414] p-6 sm:p-10">
-              <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
-                <div className="space-y-4">
-                  <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] block">
-                    [05 // PRENOTA O RICHIEDI INFORMAZIONI]
-                  </span>
-                  <h2 className="text-2xl sm:text-4xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] leading-tight">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border border-white/[0.12] bg-[#141414] p-5 sm:p-7">
+              <div className="lg:col-span-5 relative overflow-hidden border border-white/[0.12] bg-[#0A0A0A] flex flex-col justify-between p-5 sm:p-6 space-y-5 min-h-[320px]">
+                {/* Integrated Lounge Photo Layer with Partial Text Overlap */}
+                <img
+                  src={getAssetUrl(sectionPhotos[5].src)}
+                  alt={`171 Studio Messina - ${sectionPhotos[5].title}`}
+                  width={1200}
+                  height={900}
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover opacity-55 contrast-105"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/85 to-[#0A0A0A]/35"
+                />
+
+                <div className="relative z-10 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#FF4D00] bg-[#0A0A0A]/85 px-2 py-0.5 border border-white/[0.12]">
+                      [05 // PRENOTA O RICHIEDI INFORMAZIONI]
+                    </span>
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-heading font-black uppercase tracking-[-0.02em] text-[#EDEDEB] leading-tight">
                     Prenota una sessione o chiedi allo Staff.
                   </h2>
-                  <p className="text-sm text-[#888885] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#EDEDEB]/80 leading-relaxed">
                     Per prenotare una sessione o inviare una richiesta di informazioni sul tuo progetto è necessario registrarsi o accedere al proprio Account 171 Studio.
                   </p>
                 </div>
 
-                <div className="space-y-3 border-t border-white/[0.12] pt-5 font-mono text-xs">
+                <div className="relative z-10 space-y-3 border-t border-white/[0.12] pt-4 font-mono text-xs">
                   <div className="flex items-start gap-2.5 text-[#EDEDEB]">
                     <MapPin className="w-4 h-4 text-[#FF4D00] shrink-0 mt-0.5" />
                     <span>Via Giuseppe La Farina 171, 98123 Messina (ME)</span>
                   </div>
-                </div>
+                  <span className="block text-[10px] uppercase tracking-wider text-[#888885] truncate">
+                    {sectionPhotos[5].code}
+                  </span>
 
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleSpinningLogoToBooking}
-                    className="px-5 py-3 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
-                    <span>Prenota Sessione</span>
-                  </button>
-
-                  {!currentUser ? (
+                  <div className="flex flex-wrap gap-2.5 pt-1">
                     <button
                       type="button"
-                      onClick={() =>
-                        openAuthModal('Crea il tuo account 171 Studio per prenotare o richiedere informazioni.', {
-                          initialMode: 'register',
-                        })
-                      }
-                      className="px-4 py-3 bg-[#0A0A0A] hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                      onClick={handleSpinningLogoToBooking}
+                      className="px-4 py-2.5 bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] flex items-center gap-2 cursor-pointer"
                     >
-                      Registrati / Accedi
+                      <span className="w-2 h-2 rounded-full bg-[#E52521]" aria-hidden="true" />
+                      <span>Prenota Sessione</span>
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('il-mio-account')}
-                      className="px-4 py-3 bg-[#0A0A0A] hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
-                    >
-                      Il Mio Account
-                    </button>
-                  )}
+
+                    {!currentUser ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openAuthModal('Crea il tuo account 171 Studio per prenotare o richiedere informazioni.', {
+                            initialMode: 'register',
+                          })
+                        }
+                        className="px-3.5 py-2.5 bg-[#0A0A0A]/90 hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                      >
+                        Registrati / Accedi
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('il-mio-account')}
+                        className="px-3.5 py-2.5 bg-[#0A0A0A]/90 hover:border-white/30 text-[#EDEDEB] border border-white/[0.12] font-mono text-xs uppercase tracking-wider transition-colors duration-[140ms] cursor-pointer"
+                      >
+                        Il Mio Account
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
               {/* Essential Info Request Form (Account Required) */}
               <form
                 onSubmit={handleQuickContactSubmit}
-                className="lg:col-span-7 space-y-4 border-t lg:border-t-0 lg:border-l border-white/[0.12] pt-6 lg:pt-0 lg:pl-8"
+                className="lg:col-span-7 space-y-3.5 lg:pl-2"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-white/[0.12] pb-3">
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.12] pb-2.5">
                   <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#EDEDEB]">
                     Richiedi Informazioni
                   </span>
@@ -1088,8 +1185,8 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <label className="block space-y-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <label className="block space-y-1">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
                       TIPO DI PROGETTO
                     </span>
@@ -1099,7 +1196,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                         setContactProjectType(e.target.value);
                         setContactSent(false);
                       }}
-                      className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] font-sans"
+                      className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] font-sans"
                     >
                       <option value="Recording + Mix & Master">Recording + Mix &amp; Master</option>
                       <option value="Solo Recording">Solo Recording</option>
@@ -1108,7 +1205,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                     </select>
                   </label>
 
-                  <label className="block space-y-1.5">
+                  <label className="block space-y-1">
                     <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
                       LINK DEMO (OPZIONALE)
                     </span>
@@ -1120,17 +1217,17 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                         setContactSent(false);
                       }}
                       placeholder="https://..."
-                      className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-mono"
+                      className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-mono"
                     />
                   </label>
                 </div>
 
-                <label className="block space-y-1.5">
+                <label className="block space-y-1">
                   <span className="font-mono text-[10px] uppercase tracking-widest text-[#888885]">
                     DESCRIVI IL TUO PROGETTO *
                   </span>
                   <textarea
-                    rows={4}
+                    rows={3}
                     required
                     value={contactMessage}
                     onChange={(e) => {
@@ -1139,7 +1236,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                       setContactAuthNotice(false);
                     }}
                     placeholder="Descrivi il tuo progetto (numero di tracce, genere, reference, disponibilità o domande per lo staff)..."
-                    className="w-full px-3.5 py-2.5 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-sans resize-none"
+                    className="w-full px-3 py-2 bg-[#0A0A0A] border border-white/[0.12] focus:border-[#FF4D00] focus:outline-none text-sm text-[#EDEDEB] placeholder:text-[#888885]/60 font-sans resize-none"
                   />
                 </label>
 
@@ -1147,7 +1244,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                   <button
                     type="submit"
                     disabled={contactSending}
-                    className="px-6 py-3 bg-[#FF4D00] hover:bg-[#EDEDEB] disabled:opacity-60 text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
+                    className="px-5 py-2.5 bg-[#FF4D00] hover:bg-[#EDEDEB] disabled:opacity-60 text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-[0.14em] transition-colors duration-[140ms] cursor-pointer"
                   >
                     {contactSending
                       ? 'Invio in corso...'
@@ -1178,8 +1275,6 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 </div>
               </form>
               </div>
-
-              <ControlRoomPhotoFrame photo={sectionPhotos[5]} indexLabel="05" />
             </section>
           </motion.div>
         )}

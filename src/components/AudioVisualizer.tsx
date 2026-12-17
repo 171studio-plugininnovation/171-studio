@@ -88,13 +88,13 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
 
   return (
     <div className="relative">
-      {/* COMPACT CAPSULE BAR */}
-      <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-neutral-950/90 border border-amber-500/35 backdrop-blur-md shadow-lg shadow-black/60 group">
+      {/* COMPACT CONTROL ROOM RACK MODULE */}
+      <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-sm bg-[#141414] border border-white/[0.14] group">
         {/* SPOTIFY LOGO & "THE GOD CYPHER" TITLE: Clicking toggles Play & Pause! */}
         <button
           type="button"
           onClick={handleTogglePlay}
-          className="flex items-center gap-1.5 text-xs text-amber-400 font-mono hover:text-amber-300 transition-colors cursor-pointer group/disc focus:outline-none"
+          className="flex items-center gap-1.5 text-xs text-[#888885] font-mono hover:text-[#EDEDEB] switch-transition cursor-pointer group/disc focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
           title={
             isPlaying
               ? 'Clicca per mettere in Pausa (Album The God Cypher)'
@@ -104,21 +104,21 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         >
           <div className="relative flex items-center justify-center">
             <SpotifyLogoIcon
-              className={`w-4 h-4 text-[#1DB954] transition-transform ${
+              className={`w-4 h-4 text-[#1DB954] transition-transform duration-150 ${
                 isPlaying ? 'scale-105' : 'opacity-90 group-hover/disc:scale-105'
               }`}
             />
           </div>
-          <span className="hidden xl:inline tracking-wider font-bold uppercase text-[11px] text-white group-hover/disc:text-amber-300">
+          <span className="hidden xl:inline tracking-wider font-bold uppercase text-[11px] text-[#EDEDEB] group-hover/disc:text-[#FF4D00] switch-transition">
             THE GOD CYPHER
           </span>
         </button>
 
-        {/* DYNAMIC SPECTRUM VU METER */}
+        {/* DYNAMIC 16-BAR SPECTRUM VU METER */}
         <button
           type="button"
           onClick={handleTogglePlay}
-          className="flex items-end gap-0.5 sm:gap-1 h-5 w-18 sm:w-26 px-1 cursor-pointer bg-transparent border-0 p-0 focus:outline-none"
+          className="flex items-end gap-0.5 sm:gap-1 h-5 w-18 sm:w-26 px-1 cursor-pointer bg-[#0A0A0A] border border-white/[0.14] rounded-sm p-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
           aria-label={
             isPlaying ? 'VU Meter attivo - Clicca per Pausa' : 'VU Meter a riposo - Clicca per Avviare'
           }
@@ -128,40 +128,37 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         >
           {meterBars.map((height, i) => {
             const isHigh = height > 80;
-            const isMid = height > 48;
             return (
               <div
                 key={i}
-                className={`w-1 rounded-t transition-all duration-75 ease-out ${
+                className={`w-1 h-full origin-bottom transition-transform duration-75 ease-out ${
                   !isPlaying
-                    ? 'bg-amber-500/30'
+                    ? 'bg-white/[0.16]'
                     : isHigh
-                    ? 'bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.95)]'
-                    : isMid
-                    ? 'bg-emerald-400'
-                    : 'bg-amber-500'
+                    ? 'bg-[#E52521]'
+                    : 'bg-[#FF4D00]'
                 }`}
-                style={{ height: `${height}%` }}
+                style={{ transform: `scaleY(${height / 100})` }}
               />
             );
           })}
         </button>
 
-        {/* DEDICATED PLAY/PAUSE BUTTON */}
+        {/* DEDICATED PLAY/PAUSE HARDWARE SWITCH */}
         {interactive && (
           <button
             type="button"
             onClick={handleTogglePlay}
             aria-label={isPlaying ? 'Pausa riproduzione Spotify' : 'Riproduci direttamente album Spotify'}
             title={isPlaying ? 'Pausa' : 'Riproduci direttamente album Spotify'}
-            className={`p-1.5 rounded-full transition-all duration-300 cursor-pointer shadow-md focus:outline-none ${
+            className={`p-1.5 rounded-sm switch-transition cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] ${
               isPlaying
-                ? 'bg-emerald-500 text-black shadow-emerald-500/50 hover:bg-emerald-400 scale-105 ring-2 ring-emerald-400/50'
-                : 'bg-neutral-900 text-emerald-400 hover:text-white hover:bg-neutral-800 border border-emerald-500/50 hover:scale-105'
+                ? 'bg-[#FF4D00] text-[#0A0A0A] hover:bg-[#EDEDEB]'
+                : 'bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A]'
             }`}
           >
             {isPlaying ? (
-              <Pause className="w-3.5 h-3.5 fill-black" />
+              <Pause className="w-3.5 h-3.5 fill-current" />
             ) : (
               <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
             )}
@@ -172,14 +169,14 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         <button
           type="button"
           onClick={handleRepeatClick}
-          className="hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-emerald-300 bg-emerald-500/20 border border-emerald-500/40 cursor-pointer transition-all hover:bg-emerald-500/30 focus:outline-none"
+          className="hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-mono font-bold text-[#888885] hover:text-[#EDEDEB] bg-[#0A0A0A] border border-white/[0.14] hover:border-[#FF4D00]/60 cursor-pointer switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
           title="Riproduzione a ripetizione continua (Loop)"
         >
-          <Repeat className="w-2.5 h-2.5" />
+          <Repeat className="w-2.5 h-2.5 text-[#FF4D00]" />
           <span>LOOP</span>
         </button>
 
-        {/* Expand / Collapse Chevron Button for Spotify sheet */}
+        {/* Expand / Collapse Chevron Button for Spotify Rack Drawer */}
         {!hideMenu && (
           <button
             type="button"
@@ -187,12 +184,12 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
               e.stopPropagation();
               setIsExpanded(!isExpanded);
             }}
-            className="text-neutral-400 hover:text-emerald-400 transition-colors p-1 rounded-full hover:bg-neutral-900 cursor-pointer flex items-center gap-0.5 focus:outline-none"
+            className="text-[#888885] hover:text-[#EDEDEB] switch-transition p-1 rounded-sm hover:bg-white/[0.06] cursor-pointer flex items-center gap-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
             title={isExpanded ? 'Chiudi scheda Spotify' : 'Apri dettagli player Spotify'}
             aria-label={isExpanded ? 'Chiudi player Spotify' : 'Apri player Spotify'}
           >
             {isExpanded ? (
-              <ChevronUp className="w-3.5 h-3.5 text-emerald-400" />
+              <ChevronUp className="w-3.5 h-3.5 text-[#FF4D00]" />
             ) : (
               <ChevronDown className="w-3.5 h-3.5" />
             )}
@@ -200,46 +197,51 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
         )}
       </div>
 
-      {/* SPOTIFY SHEET */}
+      {/* EXPANDED CONTROL ROOM RACK DRAWER */}
       {!hideMenu && isExpanded && (
-        <div className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-3xl bg-neutral-950/98 border border-emerald-500/40 backdrop-blur-2xl p-5 shadow-2xl shadow-black z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+        <div className="absolute right-0 top-full mt-2 w-84 sm:w-96 rounded-sm bg-[#0A0A0A] border border-white/[0.14] p-5 z-50">
+          <div className="flex items-center justify-between pb-3 border-b border-white/[0.14]">
             <div className="flex items-center gap-2">
               <SpotifyLogoIcon className="w-4 h-4 text-[#1DB954]" />
-              <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-[#EDEDEB] font-bold">
                 SPOTIFY • THE GOD CYPHER
               </span>
             </div>
             <button
               type="button"
               onClick={() => setIsExpanded(false)}
-              className="text-neutral-400 hover:text-white text-xs font-mono px-2 py-0.5 rounded hover:bg-neutral-900 cursor-pointer"
+              className="text-[#888885] hover:text-[#EDEDEB] text-xs font-mono px-2 py-0.5 rounded-sm border border-transparent hover:border-white/[0.14] hover:bg-[#141414] switch-transition cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
               title="Chiudi tendina (L'audio continua a suonare in background)"
             >
               Chiudi
             </button>
           </div>
 
-          <div className="my-2.5 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-bold">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isPlaying ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'
-                }`}
-              />
-              {isPlaying ? 'In Riproduzione Continua' : 'In Pausa — Premi Play per ascoltare'}
-            </span>
+          <div className="my-2.5 p-2.5 rounded-sm bg-[#141414] border border-white/[0.14] text-[#EDEDEB] text-xs font-mono flex items-center justify-between gap-2">
+            <div className="flex flex-col gap-0.5">
+              <span className="flex items-center gap-1.5 font-bold">
+                <span
+                  className={`w-2 h-2 rounded-sm ${
+                    isPlaying ? 'bg-[#E52521]' : 'bg-[#888885]'
+                  }`}
+                />
+                {isPlaying ? 'In Riproduzione Continua' : 'In Pausa — Premi Play'}
+              </span>
+              <span className="text-[10px] text-[#888885] tracking-wider uppercase">
+                33⅓ RPM · STREAMING
+              </span>
+            </div>
             <button
               type="button"
               onClick={handleTogglePlay}
-              className="px-2 py-1 rounded bg-emerald-500 text-black font-bold text-[10px] uppercase hover:bg-emerald-400 transition-all cursor-pointer"
+              className="px-2.5 py-1 rounded-sm bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-bold text-[10px] uppercase switch-transition cursor-pointer shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
             >
               {isPlaying ? 'Pausa' : 'Play Ora'}
             </button>
           </div>
 
-          <div className="my-2 p-2.5 rounded-xl bg-neutral-900/80 border border-neutral-800 flex items-center gap-3">
-            <Volume2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="my-2 p-2.5 rounded-sm bg-[#141414] border border-white/[0.14] flex items-center gap-3">
+            <Volume2 className="w-4 h-4 text-[#FF4D00] shrink-0" />
             <input
               type="range"
               min="0"
@@ -247,30 +249,30 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
               step="0.05"
               value={volume}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+              className="w-full h-1.5 bg-[#0A0A0A] border border-white/[0.14] rounded-sm appearance-none cursor-pointer accent-[#FF4D00]"
               aria-label="Volume audio"
             />
-            <span className="text-[10px] font-mono text-neutral-400 w-8 text-right shrink-0">
+            <span className="text-[10px] font-mono text-[#EDEDEB] w-8 text-right shrink-0">
               {Math.round(volume * 100)}%
             </span>
           </div>
 
           {repeatNotice && (
-            <div className="my-2 p-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-mono flex items-center gap-2">
-              <Repeat className="w-3.5 h-3.5 shrink-0" />
+            <div className="my-2 p-2 rounded-sm bg-[#141414] border border-[#FF4D00]/60 text-[#EDEDEB] text-[11px] font-mono flex items-center gap-2">
+              <Repeat className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
               <span>Modalità continua: suona su ogni pagina del sito finché non metti pausa!</span>
             </div>
           )}
 
           <div className="py-2.5 flex items-center justify-between gap-3">
             <div>
-              <h4 className="text-white font-heading font-black text-base flex items-center gap-1.5">
+              <h4 className="text-[#EDEDEB] font-heading font-black text-base flex items-center gap-2">
                 <span>The God Cypher</span>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] font-mono text-[#888885] bg-[#141414] px-2 py-0.5 rounded-sm border border-white/[0.14]">
                   OFFICIAL SPOTIFY
                 </span>
               </h4>
-              <p className="text-neutral-400 text-xs font-light mt-0.5">
+              <p className="text-[#888885] text-xs font-light mt-0.5">
                 Album ufficiale di 171 Studio • Messina, Sicilia
               </p>
             </div>
@@ -279,23 +281,23 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
               href={spotifyDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-black border border-emerald-500/30 transition-all shrink-0 cursor-pointer"
+              className="p-2 rounded-sm bg-[#141414] hover:bg-[#FF4D00] text-[#EDEDEB] hover:text-[#0A0A0A] border border-white/[0.14] hover:border-[#FF4D00] switch-transition shrink-0 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00]"
               title="Apri direttamente nell'applicazione Spotify"
             >
               <ExternalLink className="w-4 h-4" />
             </a>
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-neutral-900 flex items-center justify-between text-[11px] font-mono text-neutral-400">
-            <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-              <Repeat className="w-3.5 h-3.5" />
-              <span>Attivo su tutte le pagine del sito</span>
+          <div className="mt-3 pt-2.5 border-t border-white/[0.14] flex items-center justify-between text-[11px] font-mono text-[#888885]">
+            <span className="flex items-center gap-1.5 text-[#EDEDEB] font-semibold">
+              <Repeat className="w-3.5 h-3.5 text-[#FF4D00]" />
+              <span>Attivo su tutte le pagine</span>
             </span>
             <a
               href={spotifyDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-neutral-400 hover:text-amber-400 flex items-center gap-1 transition-colors"
+              className="text-[#888885] hover:text-[#FF4D00] flex items-center gap-1 switch-transition"
             >
               <span>Apri su Spotify</span>
               <ExternalLink className="w-3 h-3" />
@@ -303,10 +305,10 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({
           </div>
 
           {isMaster && (
-            <div className="mt-3 pt-2 border-t border-neutral-900 text-center">
-              <span className="text-[10px] font-mono text-neutral-400">
+            <div className="mt-3 pt-2 border-t border-white/[0.14] text-center">
+              <span className="text-[10px] font-mono text-[#888885]">
                 Pannello Master: puoi cambiare il link della playlist Spotify in{' '}
-                <strong className="text-amber-400">Master CMS ➔ 5. Album &quot;The God Cypher&quot;</strong>.
+                <strong className="text-[#FF4D00]">Master CMS ➔ 5. Album &quot;The God Cypher&quot;</strong>.
               </span>
             </div>
           )}
