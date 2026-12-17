@@ -409,7 +409,15 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
   const landingSectionRef = useRef<HTMLElement | null>(null);
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
+  const transitionTimersRef = useRef<number[]>([]);
   const [vinylCenter, setVinylCenter] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      transitionTimersRef.current.forEach((id) => window.clearTimeout(id));
+      transitionTimersRef.current = [];
+    };
+  }, []);
 
   useEffect(() => {
     const onSpotifyState = (e: Event) => {
@@ -446,7 +454,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
   const handleEnterSite = () => {
     setIsEntering(true);
-    window.setTimeout(() => {
+    const id = window.setTimeout(() => {
       if (onEnterSite) {
         onEnterSite();
       } else {
@@ -455,14 +463,16 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
       setIsEntering(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 550);
+    transitionTimersRef.current.push(id);
   };
 
   const handleSpinningLogoToBooking = () => {
     setIsBookingTransition(true);
-    window.setTimeout(() => {
+    const id = window.setTimeout(() => {
       setIsBookingTransition(false);
       onNavigate('prenota-sessione');
     }, 900);
+    transitionTimersRef.current.push(id);
   };
 
   const scrollToSetup = () => {

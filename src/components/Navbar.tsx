@@ -66,23 +66,6 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const activeNavItem = navItems.find((item) => item.id === currentPage);
 
-  const handleIslandMouseEnter = () => {
-    if (islandTimeoutRef.current) {
-      clearTimeout(islandTimeoutRef.current);
-      islandTimeoutRef.current = null;
-    }
-    setIsIslandOpen(true);
-  };
-
-  const handleIslandMouseLeave = () => {
-    if (islandTimeoutRef.current) {
-      clearTimeout(islandTimeoutRef.current);
-    }
-    islandTimeoutRef.current = setTimeout(() => {
-      setIsIslandOpen(false);
-    }, 240);
-  };
-
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 12);
@@ -114,6 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
       if (islandTimeoutRef.current) clearTimeout(islandTimeoutRef.current);
+      if (pluginsMenuTimeoutRef.current) clearTimeout(pluginsMenuTimeoutRef.current);
     };
   }, []);
 
@@ -343,9 +327,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 4 Core Plugins Grid (Available for Download) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {/* 171 RealTune */}
-              <div 
+              <button
+                type="button"
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-realtune')}
-                className="p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
+                className="text-left w-full p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -357,12 +342,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v2.2.1 • Win (.ZIP 19.20 MB) • macOS (.ZIP 8.67 MB)</span>
                 </div>
                 <span className="text-neutral-500 group-hover:text-[#FF4D00] switch-transition text-sm mt-1">→</span>
-              </div>
+              </button>
 
               {/* 171 EasyVoice */}
-              <div 
+              <button
+                type="button"
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-easyvoice')}
-                className="p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
+                className="text-left w-full p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -374,12 +360,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v3.2.1 • Win (.ZIP 35.19 MB) • macOS (.ZIP 506 KB)</span>
                 </div>
                 <span className="text-neutral-500 group-hover:text-[#FF4D00] switch-transition text-sm mt-1">→</span>
-              </div>
+              </button>
 
               {/* 171 CleanReso */}
-              <div 
+              <button
+                type="button"
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-cleanreso')}
-                className="p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
+                className="text-left w-full p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -391,12 +378,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v2.3.0 • Win (.ZIP 11.66 MB) • macOS (.ZIP 21.05 MB)</span>
                 </div>
                 <span className="text-neutral-500 group-hover:text-[#FF4D00] switch-transition text-sm mt-1">→</span>
-              </div>
+              </button>
 
               {/* 171 PerfectPre */}
-              <div 
+              <button
+                type="button"
                 onClick={() => handleNavClick('plugin-innovation', 'plugin-perfectpre')}
-                className="p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
+                className="text-left w-full p-4 rounded-sm bg-[#111111] hover:bg-white/[0.04] border border-white/[0.12] hover:border-[#FF4D00]/60 switch-transition cursor-pointer group flex items-start justify-between gap-3"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -408,7 +396,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="text-[10px] font-mono text-emerald-400 font-semibold mt-1.5 inline-block">v2.2.0 • Win (.ZIP 18.56 MB) • macOS (.ZIP 8.18 MB)</span>
                 </div>
                 <span className="text-neutral-500 group-hover:text-[#FF4D00] switch-transition text-sm mt-1">→</span>
-              </div>
+              </button>
             </div>
 
             {/* Bottom Spec Footer */}

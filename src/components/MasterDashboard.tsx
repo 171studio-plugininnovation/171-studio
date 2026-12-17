@@ -409,7 +409,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
     }
   };
 
-  const [tabCategory, setTabCategory] = useState<'all' | 'studio' | 'products' | 'cms' | 'admin'>('all');
+  const [tabCategory, setTabCategory] = useState<'all' | 'operativo' | 'cms' | 'amministrazione'>('all');
   const [tabSearchFilter, setTabSearchFilter] = useState('');
 
   const handleExportDatabaseBackup = () => {
@@ -492,6 +492,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
   
   // Local editable form state for CMS with subtabs
   const [cmsSubTab, setCmsSubTab] = useState<'frontpage' | 'chi-siamo' | 'plugin-innovation' | 'prenota-sessione' | 'album'>('frontpage');
+  const [frontpageSectionFilter, setFrontpageSectionFilter] = useState<'all' | 'hero' | 'services' | 'gear' | 'works' | 'mix' | 'booking' | 'layout_photos'>('all');
   const [formData, setFormData] = useState<SiteContent>(() => ({
     ...siteContent,
     frontpageSpecs: siteContent.frontpageSpecs || DEFAULT_FRONTPAGE_SPECS,
@@ -1543,66 +1544,63 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  </div>
  </div>
 
+ {/* Sticky Quick Control Bar (Always Accessible) */}
+ <div className="sticky top-2 z-30 mb-5 px-4 py-2.5 rounded-sm bg-[#0A0A0A]/95 backdrop-blur-md border border-white/[0.14] shadow-2xl flex flex-wrap items-center justify-between gap-3">
+ <div className="flex items-center gap-2.5 text-xs font-mono">
+ <span className="w-2 h-2 rounded-full bg-[#FF4D00]" />
+ <span className="text-[#888885] uppercase tracking-wider hidden sm:inline">Control Room:</span>
+ <span className="text-[#EDEDEB] font-bold uppercase tracking-wider">{activeTab.replace(/_/g, ' ')}</span>
+ {savedNotice && (
+ <span className="ml-2 px-2.5 py-0.5 rounded-sm bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 font-bold flex items-center gap-1.5 animate-in fade-in duration-200">
+ <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+ <span>Salvato su Firestore!</span>
+ </span>
+ )}
+ </div>
+ <div className="flex items-center gap-2">
+ <button
+ type="button"
+ onClick={() => setActiveTab('preview')}
+ className="px-3 py-1.5 rounded-sm bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-[11px] font-mono uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+ >
+ <Eye className="w-3.5 h-3.5" />
+ <span className="hidden sm:inline">Anteprima Live</span>
+ </button>
+ <button
+ type="button"
+ onClick={onClose}
+ className="px-3.5 py-1.5 rounded-sm bg-[#EDEDEB] hover:bg-[#FF4D00] text-[#0A0A0A] font-heading font-black text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+ >
+ <ArrowLeft className="w-3.5 h-3.5" />
+ <span>Torna al Sito</span>
+ </button>
+ </div>
+ </div>
+
  {/* Categorized Tabs Navigation Controls */}
- <div className="space-y-3 mb-8 border-b border-white/[0.12] pb-4">
+ <div className="space-y-4 mb-8 border-b border-white/[0.12] pb-5">
  {/* Category Filter Pills & Instant Tab Search */}
  <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
  <div className="flex flex-wrap items-center gap-1.5">
+ {[
+ { id: 'all', label: 'Tutte le Schede (18)' },
+ { id: 'operativo', label: '01 · Operativo (5)' },
+ { id: 'cms', label: '02 · CMS & Contenuti (5)' },
+ { id: 'amministrazione', label: '03 · Amministrazione (8)' },
+ ].map((cat) => (
  <button
+ key={cat.id}
  type="button"
- onClick={() => setTabCategory('all')}
- className={`px-3 py-1.5 rounded-sm text-xs font-mono transition-all cursor-pointer ${
- tabCategory === 'all'
+ onClick={() => setTabCategory(cat.id as 'all' | 'operativo' | 'cms' | 'amministrazione')}
+ className={`px-3 py-1.5 rounded-sm text-xs font-mono uppercase tracking-wider transition-all cursor-pointer ${
+ tabCategory === cat.id
  ? 'bg-[#FF4D00] text-black font-extrabold shadow-sm'
- : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border border-white/[0.12] hover:border-white/[0.12]'
+ : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border border-white/[0.12] hover:border-white/[0.25]'
  }`}
  >
- 🌟 Tutte le Schede (16)
+ {cat.label}
  </button>
- <button
- type="button"
- onClick={() => setTabCategory('studio')}
- className={`px-3 py-1.5 rounded-sm text-xs font-mono transition-all cursor-pointer ${
- tabCategory === 'studio'
- ? 'bg-[#FF4D00] text-black font-extrabold shadow-sm'
- : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border border-white/[0.12] hover:border-white/[0.12]'
- }`}
- >
- 🎛️ Studio Core (3)
- </button>
- <button
- type="button"
- onClick={() => setTabCategory('products')}
- className={`px-3 py-1.5 rounded-sm text-xs font-mono transition-all cursor-pointer ${
- tabCategory === 'products'
- ? 'bg-[#FF4D00] text-black font-extrabold shadow-sm'
- : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border border-white/[0.12] hover:border-white/[0.12]'
- }`}
- >
- 🎵 Prodotti & Vendite (4)
- </button>
- <button
- type="button"
- onClick={() => setTabCategory('cms')}
- className={`px-3 py-1.5 rounded-sm text-xs font-mono transition-all cursor-pointer ${
- tabCategory === 'cms'
- ? 'bg-[#FF4D00] text-black font-extrabold shadow-sm'
- : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border border-white/[0.12] hover:border-white/[0.12]'
- }`}
- >
- ✉️ CMS & Comunicazione (3)
- </button>
- <button
- type="button"
- onClick={() => setTabCategory('admin')}
- className={`px-3 py-1.5 rounded-sm text-xs font-mono transition-all cursor-pointer ${
- tabCategory === 'admin'
- ? 'bg-[#FF4D00] text-black font-extrabold shadow-sm'
- : 'bg-[#141414] text-[#888885] hover:text-[#EDEDEB] border border-white/[0.12] hover:border-white/[0.12]'
- }`}
- >
- 🛡️ Gestione & Sicurezza (6)
- </button>
+ ))}
  </div>
 
  {/* Quick Search inside Tabs */}
@@ -1627,13 +1625,13 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  </div>
  </div>
 
- {/* Tab Buttons Grid / Flex */}
- <div className="flex flex-wrap items-center gap-2 pt-2">
- {[
+ {/* Grouped Tab Sections */}
+ {(() => {
+ const allTabs = [
  {
  id: 'desk',
  label: 'Desk Prenotazioni',
- category: 'studio',
+ category: 'operativo' as const,
  icon: Inbox,
  badge: pendingBookings.length > 0 ? `${pendingBookings.length} nuove` : '0',
  badgeClass: pendingBookings.length > 0 ? 'bg-[#FF4D00] text-black font-bold animate-pulse' : 'bg-[#1C1C1C] text-[#888885]',
@@ -1642,7 +1640,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  {
  id: 'calendar',
  label: 'Orari & Impegni Calendario',
- category: 'studio',
+ category: 'operativo' as const,
  icon: Calendar,
  badge: siteContent.calendarSettings?.blockedCommitments?.length ? `${siteContent.calendarSettings.blockedCommitments.length}` : undefined,
  badgeClass: 'bg-red-500/30 text-red-300 font-bold',
@@ -1651,7 +1649,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  {
  id: 'deliveries',
  label: 'Consegna File Drive',
- category: 'studio',
+ category: 'operativo' as const,
  icon: FolderOpen,
  badge: clientFiles.filter(f => f.isDriveDelivery && f.deliveryStatus !== 'download_confermato').length > 0
  ? `${clientFiles.filter(f => f.isDriveDelivery && f.deliveryStatus !== 'download_confermato').length} in attesa`
@@ -1662,101 +1660,9 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  description: 'Stems e Master WAV caricati su Google Drive'
  },
  {
- id: 'plugins',
- label: '171 Plugin Innovation',
- category: 'products',
- icon: Cpu,
- badge: `${siteContent.plugins.length} (${siteContent.plugins.reduce((acc, p) => acc + (p.downloadCount || 0), 0)} dl)`,
- badgeClass: 'bg-emerald-500/20 text-emerald-300 font-mono font-bold',
- description: `Suite ${siteContent.plugins.length} plugin, pacchetti ZIP Win/Mac e roadmap`
- },
- {
- id: 'album_orders',
- label: 'Ordini "The God Cypher"',
- category: 'products',
- icon: Disc,
- badge: albumOrders.length > 0 ? `${albumOrders.length}` : '0',
- badgeClass: albumOrders.filter(o => o.status === 'in_attesa_pagamento').length > 0
- ? 'bg-red-700 text-[#EDEDEB] font-bold animate-pulse'
- : 'bg-[#1C1C1C] text-[#EDEDEB]/80',
- description: 'Ordini fisici e digitali del disco TGC'
- },
- {
- id: 'pricing',
- label: 'Tariffe & PayPal Builder',
- category: 'products',
- icon: DollarSign,
- badge: undefined,
- badgeClass: '',
- description: 'Listino orario, pacchetti e opzioni aggiuntive'
- },
- {
- id: 'vouchers',
- label: 'Voucher & Codici Sconto',
- category: 'products',
- icon: Tag,
- badge: `${(siteContent.vouchers || []).filter(v => v.active).length} attivi`,
- badgeClass: 'bg-[#FF4D00]/20 text-[#FF4D00] font-mono',
- description: 'Codici promozionali 5%, 10% e benvenuto'
- },
- {
- id: 'preview',
- label: 'Anteprima Live Sito',
- category: 'cms',
- icon: Eye,
- badge: 'LIVE',
- badgeClass: 'bg-emerald-500 text-black font-extrabold',
- description: 'Visualizza il sito in modalità Desktop, Tablet e Mobile'
- },
- {
- id: 'cms',
- label: 'Contenuti & Testi (CMS)',
- category: 'cms',
- icon: Edit3,
- badge: undefined,
- badgeClass: '',
- description: 'Modifica testi, playlist Spotify/YouTube e banner'
- },
- {
- id: 'emails',
- label: 'Registro Email Automatiche',
- category: 'cms',
- icon: Mail,
- badge: `${emailLogs.length}`,
- badgeClass: 'bg-emerald-500/20 text-emerald-300 font-mono',
- description: 'Template e log delle email inviate da Gmail'
- },
- {
- id: 'users',
- label: 'Utenti Registrati',
- category: 'admin',
- icon: Users,
- badge: `${registeredUsers.length}`,
- badgeClass: 'bg-blue-500/20 text-blue-300 font-bold',
- description: 'Profili clienti, voucher personali e ruoli'
- },
- {
- id: 'audit',
- label: 'Audit Log Eventi',
- category: 'admin',
- icon: Activity,
- badge: `${activities.length}`,
- badgeClass: 'bg-[#1C1C1C] text-emerald-400 font-mono',
- description: 'Registro cronologico di tutte le azioni su 171studio.it'
- },
- {
- id: 'analytics',
- label: 'Analytics & Trend',
- category: 'admin',
- icon: BarChart3,
- badge: undefined,
- badgeClass: '',
- description: 'Metriche di conversione, fasce orarie e servizi più richiesti'
- },
- {
  id: 'support_messages',
  label: 'Messaggi & Groot',
- category: 'admin',
+ category: 'operativo' as const,
  icon: MessageSquare,
  badge: supportThreads.filter((t) => t.unreadByStaff || t.status === 'aperto').length > 0
  ? `${supportThreads.filter((t) => t.unreadByStaff || t.status === 'aperto').length}`
@@ -1765,12 +1671,104 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  description: 'Chat diretta clienti e richieste inoltrate da Groot AI'
  },
  {
+ id: 'users',
+ label: 'Utenti Registrati',
+ category: 'operativo' as const,
+ icon: Users,
+ badge: `${registeredUsers.length}`,
+ badgeClass: 'bg-blue-500/20 text-blue-300 font-bold',
+ description: 'Profili clienti, voucher personali e ruoli'
+ },
+ {
+ id: 'cms',
+ label: 'Contenuti & Testi (CMS)',
+ category: 'cms' as const,
+ icon: Edit3,
+ badge: undefined,
+ badgeClass: '',
+ description: 'Modifica testi, foto sezioni, layout, playlist e banner'
+ },
+ {
+ id: 'preview',
+ label: 'Anteprima Live Sito',
+ category: 'cms' as const,
+ icon: Eye,
+ badge: 'LIVE',
+ badgeClass: 'bg-emerald-500 text-black font-extrabold',
+ description: 'Visualizza il sito in modalità Desktop, Tablet e Mobile'
+ },
+ {
+ id: 'plugins',
+ label: '171 Plugin Innovation',
+ category: 'cms' as const,
+ icon: Cpu,
+ badge: `${siteContent.plugins.length} (${siteContent.plugins.reduce((acc, p) => acc + (p.downloadCount || 0), 0)} dl)`,
+ badgeClass: 'bg-emerald-500/20 text-emerald-300 font-mono font-bold',
+ description: `Suite ${siteContent.plugins.length} plugin, pacchetti ZIP Win/Mac e roadmap`
+ },
+ {
+ id: 'pricing',
+ label: 'Tariffe & PayPal Builder',
+ category: 'cms' as const,
+ icon: DollarSign,
+ badge: undefined,
+ badgeClass: '',
+ description: 'Listino orario, pacchetti e opzioni aggiuntive'
+ },
+ {
+ id: 'emails',
+ label: 'Registro Email Automatiche',
+ category: 'cms' as const,
+ icon: Mail,
+ badge: `${emailLogs.length}`,
+ badgeClass: 'bg-emerald-500/20 text-emerald-300 font-mono',
+ description: 'Template e log delle email inviate da Gmail'
+ },
+ {
+ id: 'album_orders',
+ label: 'Ordini "The God Cypher"',
+ category: 'amministrazione' as const,
+ icon: Disc,
+ badge: albumOrders.length > 0 ? `${albumOrders.length}` : '0',
+ badgeClass: albumOrders.filter(o => o.status === 'in_attesa_pagamento').length > 0
+ ? 'bg-red-700 text-[#EDEDEB] font-bold animate-pulse'
+ : 'bg-[#1C1C1C] text-[#EDEDEB]/80',
+ description: 'Ordini fisici e digitali del disco TGC'
+ },
+ {
+ id: 'vouchers',
+ label: 'Voucher & Codici Sconto',
+ category: 'amministrazione' as const,
+ icon: Tag,
+ badge: `${(siteContent.vouchers || []).filter(v => v.active).length} attivi`,
+ badgeClass: 'bg-[#FF4D00]/20 text-[#FF4D00] font-mono',
+ description: 'Codici promozionali 5%, 10% e benvenuto'
+ },
+ {
+ id: 'fiscal',
+ label: 'Fiscalità & Tasse',
+ category: 'amministrazione' as const,
+ icon: Landmark,
+ badge: 'IVA 22%',
+ badgeClass: 'bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-bold',
+ description: 'IVA 22% automatica, accantonamento tasse ed export F24'
+ },
+ {
+ id: 'analytics',
+ label: 'Analytics & Trend',
+ category: 'amministrazione' as const,
+ icon: BarChart3,
+ badge: undefined,
+ badgeClass: '',
+ description: 'Metriche di conversione, fasce orarie e servizi più richiesti'
+ },
+ {
  id: 'plugin_bug_reports',
  label: 'Plugin Bug Reports',
- category: 'admin',
+ category: 'amministrazione' as const,
  icon: Bug,
- badge: pluginBugReports.filter((b) => b.status !== 'risolto').length > 0 
- ? `${pluginBugReports.filter((b) => b.status !== 'risolto').length}` 
+ badge: pluginBugReports.filter((b) => b.status !== 'risolto').length > 0
+ ? `${pluginBugReports.filter((b) => b.status !== 'risolto').length}`
  : undefined,
  badgeClass: 'bg-red-950 text-red-300 border border-red-700/60 font-bold animate-pulse',
  description: 'Segnalazioni anomalie dai beta tester dei plugin'
@@ -1778,40 +1776,69 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  {
  id: 'plugin_donations',
  label: 'Donazioni & Supporter',
- category: 'admin',
+ category: 'amministrazione' as const,
  icon: Heart,
  badge: pluginDonations.length > 0 ? `${pluginDonations.length}` : undefined,
  badgeClass: 'bg-[#141414] text-[#FF4D00] border border-[#FF4D00]/40 font-bold',
  description: 'Donazioni PayPal e pass Early Supporter'
  },
  {
- id: 'fiscal',
- label: 'Fiscalità & Tasse',
- category: 'admin',
- icon: Landmark,
- badge: 'IVA 22%',
- badgeClass: 'bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-bold',
- description: 'IVA 22% automatica, accantonamento tasse ed export F24'
+ id: 'audit',
+ label: 'Audit Log Eventi',
+ category: 'amministrazione' as const,
+ icon: Activity,
+ badge: `${activities.length}`,
+ badgeClass: 'bg-[#1C1C1C] text-emerald-400 font-mono',
+ description: 'Registro cronologico di tutte le azioni su 171studio.it'
  },
  {
  id: 'history',
  label: 'Storico & Archivio',
- category: 'admin',
+ category: 'amministrazione' as const,
  icon: Archive,
  badge: `${historicalBookings.length}`,
  badgeClass: 'bg-[#1C1C1C] text-[#EDEDEB]/80 font-mono',
  description: 'Archivio prenotazioni completate o annullate'
  },
- ]
- .filter((tab) => {
- const matchesCategory = tabCategory === 'all' || tab.category === tabCategory;
- const matchesSearch = !tabSearchFilter.trim() || 
- tab.label.toLowerCase().includes(tabSearchFilter.toLowerCase().trim()) ||
- tab.description.toLowerCase().includes(tabSearchFilter.toLowerCase().trim()) ||
- tab.id.toLowerCase().includes(tabSearchFilter.toLowerCase().trim());
- return matchesCategory && matchesSearch;
- })
- .map((tab) => {
+ ];
+
+ const groups: Array<{ key: 'operativo' | 'cms' | 'amministrazione'; title: string; subtitle: string }> = [
+ { key: 'operativo', title: '01 // Operativo', subtitle: 'Prenotazioni, calendario, Drive, messaggi staff e utenti' },
+ { key: 'cms', title: '02 // CMS & Contenuti', subtitle: 'Frontpage, testi, foto, anteprima live, plugin, listino ed email' },
+ { key: 'amministrazione', title: '03 // Amministrazione', subtitle: 'Ordini TGC, voucher, fiscalità, analytics, bug report e log' },
+ ];
+
+ const searchLower = tabSearchFilter.toLowerCase().trim();
+
+ return (
+ <div className="space-y-3 pt-1">
+ {groups
+ .filter((g) => tabCategory === 'all' || tabCategory === g.key)
+ .map((group) => {
+ const groupTabs = allTabs.filter((tab) => {
+ if (tab.category !== group.key) return false;
+ if (!searchLower) return true;
+ return (
+ tab.label.toLowerCase().includes(searchLower) ||
+ tab.description.toLowerCase().includes(searchLower) ||
+ tab.id.toLowerCase().includes(searchLower)
+ );
+ });
+
+ if (groupTabs.length === 0) return null;
+
+ return (
+ <div key={group.key} className="p-3 rounded-sm bg-[#141414]/60 border border-white/[0.08] space-y-2">
+ <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+ <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#FF4D00]">
+ {group.title}
+ </span>
+ <span className="text-[10px] font-mono text-[#888885] hidden sm:inline">
+ {group.subtitle}
+ </span>
+ </div>
+ <div className="flex flex-wrap items-center gap-2">
+ {groupTabs.map((tab) => {
  const IconComponent = tab.icon;
  const isActive = activeTab === tab.id;
  return (
@@ -1820,7 +1847,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  type="button"
  onClick={() => setActiveTab(tab.id as any)}
  title={tab.description}
- className={`flex items-center gap-2 px-3.5 py-2.5 rounded-sm text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border ${
+ className={`flex items-center gap-2 px-3 py-2 rounded-sm text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border ${
  isActive
  ? tab.id === 'preview'
  ? 'bg-emerald-500 text-black font-black border-emerald-400 shadow-md shadow-emerald-500/20'
@@ -1828,11 +1855,11 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  ? 'bg-red-700 text-[#EDEDEB] font-black border-red-500 shadow-md shadow-red-900/50'
  : tab.id === 'users'
  ? 'bg-blue-600 text-[#EDEDEB] font-black border-blue-400 shadow-md shadow-blue-600/30'
- : 'bg-[#FF4D00] text-black font-black border-[#FF4D00] shadow-md '
- : 'text-[#888885] hover:text-[#EDEDEB] bg-[#141414] hover:bg-[#1C1C1C] border-white/[0.12] hover:border-white/[0.12]'
+ : 'bg-[#FF4D00] text-black font-black border-[#FF4D00] shadow-md'
+ : 'text-[#888885] hover:text-[#EDEDEB] bg-[#0A0A0A] hover:bg-[#1C1C1C] border-white/[0.12]'
  }`}
  >
- <IconComponent className={`w-3.5 h-3.5 ${isActive ? (tab.id === 'preview' || tab.id === 'desk' || tab.id === 'pricing' ? 'text-black' : 'text-[#EDEDEB]') : 'text-[#888885]'}`} />
+ <IconComponent className={`w-3.5 h-3.5 ${isActive ? (tab.id === 'preview' || tab.id === 'desk' || tab.id === 'pricing' || tab.id === 'cms' ? 'text-black' : 'text-[#EDEDEB]') : 'text-[#888885]'}`} />
  <span>{tab.label}</span>
  {tab.badge && (
  <span className={`px-1.5 py-0.2 rounded-sm text-[10px] ${tab.badgeClass}`}>
@@ -1846,6 +1873,12 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  );
  })}
  </div>
+ </div>
+ );
+ })}
+ </div>
+ );
+ })()}
  </div>
 
  {/* Desk and Calendar Action Feedback Banners */}
@@ -1882,10 +1915,16 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  )}
 
  {savedNotice && (
+ <>
  <div className="mb-6 p-4 rounded-sm bg-emerald-950/80 border border-emerald-500 text-emerald-300 font-mono text-xs flex items-center gap-2 shadow-xl animate-in fade-in duration-200">
  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
  <span>Modifiche salvate e sincronizzate con successo nel Database di 171 Studio!</span>
  </div>
+ <div className="fixed bottom-20 right-6 z-50 px-4 py-3 rounded-sm bg-emerald-950/95 border border-emerald-400 text-emerald-200 font-mono text-xs flex items-center gap-2.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2">
+ <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+ <span className="font-bold">Modifiche salvate e sincronizzate su Firestore!</span>
+ </div>
+ </>
  )}
 
  {activeTab === 'support_messages' && <AdminSupportInbox />}
@@ -2231,6 +2270,48 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  </div>
  </div>
 
+ {/* Frontpage Section Filter Pills */}
+ <div className="p-3.5 rounded-sm bg-[#141414] border border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+ <span className="text-[11px] font-mono uppercase tracking-wider text-[#888885] shrink-0">
+ Sezione Frontpage:
+ </span>
+ <div className="flex flex-wrap items-center gap-1.5">
+ {[
+ { id: 'all', label: 'Tutte le Sezioni' },
+ { id: 'hero', label: '00 Hero' },
+ { id: 'services', label: '01 Servizi' },
+ { id: 'gear', label: '02 Gear' },
+ { id: 'works', label: '03 Lavori' },
+ { id: 'mix', label: '04 Confronto' },
+ { id: 'booking', label: '05 Contatti' },
+ { id: 'layout_photos', label: 'Layout & Foto' },
+ ].map((pill) => (
+ <button
+ key={pill.id}
+ type="button"
+ onClick={() => {
+ const next = pill.id as 'all' | 'hero' | 'services' | 'gear' | 'works' | 'mix' | 'booking' | 'layout_photos';
+ setFrontpageSectionFilter(next);
+ if (next === 'hero') {
+ setOpenHomeTextGroups((prev) => ({ ...prev, landing: true, hero: true }));
+ } else if (next !== 'all' && next !== 'layout_photos') {
+ setOpenHomeTextGroups((prev) => ({ ...prev, [next]: true }));
+ }
+ }}
+ className={`px-3 py-1.5 rounded-sm text-xs font-mono uppercase tracking-wider transition-all cursor-pointer border ${
+ frontpageSectionFilter === pill.id
+ ? 'bg-[#FF4D00] text-black font-extrabold border-[#FF4D00] shadow-sm'
+ : 'bg-[#0A0A0A] text-[#888885] hover:text-[#EDEDEB] border-white/[0.12] hover:border-white/[0.25]'
+ }`}
+ >
+ {pill.label}
+ </button>
+ ))}
+ </div>
+ </div>
+
+ {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'hero') && (
+ <>
  {/* Form: Hero Tagline & Headings */}
  <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-4">
  <h3 className="text-lg font-heading font-bold text-[#EDEDEB] flex items-center gap-2">
@@ -2414,8 +2495,11 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  </div>
  </div>
  </div>
+ </>
+ )}
 
  {/* Playlists */}
+ {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'works') && (
  <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-4">
  <h3 className="text-lg font-heading font-bold text-[#EDEDEB] flex items-center gap-2">
  <Disc className="w-5 h-5 text-[#FF4D00]" />
@@ -2448,7 +2532,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  </div>
  </div>
  </div>
+ )}
 
+ {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'layout_photos') && (
+ <>
  {/* Foto Sezioni Home (Control Room) */}
  <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-6">
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
@@ -2737,9 +2824,11 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
      })}
    </div>
  </div>
+ </>
+ )}
 
  {/* Editor Completo Tutte le Scritte della Home */}
- {(() => {
+ {frontpageSectionFilter !== 'layout_photos' && (() => {
    const ht = mergeHomeTexts(formData.homeTexts);
    return (
      <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-5">
@@ -2774,6 +2863,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
        </div>
 
        {/* Group 1: Landing & Top Bar */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'hero') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -2827,8 +2917,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
 
        {/* Group 2: 00 Hero */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'hero') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -2961,8 +3053,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
 
        {/* Group 3: 01 Servizi (Titoli + 4 righe) */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'services') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -3078,8 +3172,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
 
        {/* Group 4: 02 Gear */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'gear') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -3133,8 +3229,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
 
        {/* Group 5: 03 Selected Works (Titoli + 6 tracce) */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'works') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -3260,8 +3358,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
 
        {/* Group 6: 04 Mix */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'mix') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -3304,8 +3404,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
 
        {/* Group 7: 05 Prenota */}
+       {(frontpageSectionFilter === 'all' || frontpageSectionFilter === 'booking') && (
        <div className="rounded-sm bg-[#0A0A0A] border border-white/[0.12] overflow-hidden">
          <button
            type="button"
@@ -3396,6 +3498,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
            </div>
          )}
        </div>
+       )}
      </div>
    );
  })()}

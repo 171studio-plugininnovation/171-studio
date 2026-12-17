@@ -334,7 +334,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
         <div className="lg:col-span-7 p-5 sm:p-6 rounded-sm bg-[#141414] border border-white/[0.12] flex flex-col justify-between shadow-xl">
           
           {/* Month Navigation Toolbar */}
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-widest text-[#888885] block">
                 MESE CORRENTE
@@ -406,7 +406,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                   type="button"
                   disabled={item.isPast || !item.isCurrentMonth}
                   onClick={() => handleDayClick(item.dateStr, item.isPast)}
-                  className={`relative flex flex-col items-center justify-between p-1.5 sm:p-2 rounded-sm text-center min-h-[64px] sm:min-h-[72px] transition-all border ${
+                  className={`relative flex flex-col items-center justify-between p-1 sm:p-2 rounded-sm text-center min-h-[56px] sm:min-h-[72px] overflow-hidden transition-all border ${
                     !item.isCurrentMonth
                       ? 'opacity-20 border-transparent text-[#888885] cursor-not-allowed'
                       : item.isPast
@@ -437,7 +437,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
 
                   {availability && (
                     <div className="w-full flex flex-col items-center gap-0.5 mt-auto pt-1">
-                      <span className={`text-[9px] font-mono leading-none px-1 py-0.5 rounded-sm border ${availability.badgeColor} max-w-full truncate`}>
+                      <span className={`text-[8px] sm:text-[9px] font-mono leading-none px-1 py-0.5 rounded-sm border ${availability.badgeColor} max-w-full truncate`}>
                         {isDayBlockedByMaster ? 'Impegno' : availability.count === 0 ? 'Pieno' : `${availability.count} slot`}
                       </span>
                     </div>
@@ -570,7 +570,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                       onClick={() => {
                         if (isAvailable) onSelectTime(slot.startTime);
                       }}
-                      className={`w-full p-3 rounded-sm border text-left transition-all flex items-center justify-between group ${
+                      className={`w-full p-3 rounded-sm border text-left transition-all flex items-center justify-between gap-2 group ${
                         isCurrent
                           ? 'bg-[#FF4D00]/15 border-[#FF4D00] text-[#EDEDEB] ring-1 ring-[#FF4D00] cursor-pointer'
                           : !isAvailable
@@ -606,7 +606,7 @@ export const BookingCalendar: React.FC<BookingCalendarProps> = ({
                       </div>
 
                       {/* Right Slot Status Badge */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         {isCurrent ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-[#FF4D00] text-black text-[10px] font-mono font-bold uppercase tracking-wider">
                             <Check className="w-3 h-3 stroke-[3]" />
@@ -696,17 +696,17 @@ const UserActiveBookingsPanel: React.FC<UserActiveBookingsPanelProps> = ({
           <div
             key={bk.id}
             onClick={() => onSelectBookingDate(bk.date, bk.time)}
-            className="p-2.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/50 transition-colors flex items-center justify-between cursor-pointer"
+            className="p-2.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/50 transition-colors flex items-center justify-between gap-2 cursor-pointer"
             title="Visualizza questa data nel calendario"
           >
-            <div>
-              <span className="font-semibold text-[#EDEDEB] block">{bk.serviceTitle}</span>
+            <div className="min-w-0">
+              <span className="font-semibold text-[#EDEDEB] block truncate">{bk.serviceTitle}</span>
               <span className="text-[11px] font-mono text-[#888885]">
                 {bk.date} alle {bk.time} ({formatDurationLabel(bk.hours || 1)})
               </span>
             </div>
 
-            <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-sm border ${
+            <span className={`shrink-0 text-[10px] font-mono uppercase px-2 py-0.5 rounded-sm border ${
               bk.status === 'confermata'
                 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
                 : bk.status === 'completata'

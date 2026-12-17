@@ -1150,6 +1150,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         startTime,
         endTime,
         status: booking.status,
+        ownerUid: auth.currentUser?.uid || '',
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
@@ -1560,42 +1561,36 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       try {
         unsubAlbumOrders = onSnapshot(scopedQuery('album_orders'), (snap) => {
-          if (!snap.empty) {
-            const remote: AlbumOrderRecord[] = snap.docs.map((d) => d.data() as AlbumOrderRecord);
-            setAlbumOrders((prev) => {
-              const remoteIds = new Set(remote.map((o) => o.id));
-              const localOnly = prev.filter((o) => !remoteIds.has(o.id));
-              const combined = [...remote, ...localOnly];
-              return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-            });
-          }
+          const remote: AlbumOrderRecord[] = snap.docs.map((d) => d.data() as AlbumOrderRecord);
+          setAlbumOrders((prev) => {
+            const remoteIds = new Set(remote.map((o) => o.id));
+            const localOnly = prev.filter((o) => !remoteIds.has(o.id) && o.id.startsWith('local-'));
+            const combined = [...remote, ...localOnly];
+            return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          });
         }, () => {});
       } catch {}
 
       try {
         unsubDonations = onSnapshot(scopedQuery('plugin_donations'), (snap) => {
-          if (!snap.empty) {
-            const remote: PluginDonationRecord[] = snap.docs.map((d) => d.data() as PluginDonationRecord);
-            setPluginDonations((prev) => {
-              const remoteIds = new Set(remote.map((d) => d.id));
-              const localOnly = prev.filter((d) => !remoteIds.has(d.id));
-              const combined = [...remote, ...localOnly];
-              return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-            });
-          }
+          const remote: PluginDonationRecord[] = snap.docs.map((d) => d.data() as PluginDonationRecord);
+          setPluginDonations((prev) => {
+            const remoteIds = new Set(remote.map((d) => d.id));
+            const localOnly = prev.filter((d) => !remoteIds.has(d.id) && d.id.startsWith('local-'));
+            const combined = [...remote, ...localOnly];
+            return combined.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          });
         }, () => {});
       } catch {}
 
       try {
         unsubSupportThreads = onSnapshot(scopedQuery('support_threads'), (snap) => {
-          if (!snap.empty) {
-            const remote: SupportThread[] = snap.docs.map((d) => d.data() as SupportThread);
-            setSupportThreads((prev) => {
-              const remoteIds = new Set(remote.map((t) => t.id));
-              const localOnly = prev.filter((t) => !remoteIds.has(t.id));
-              return [...remote, ...localOnly].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-            });
-          }
+          const remote: SupportThread[] = snap.docs.map((d) => d.data() as SupportThread);
+          setSupportThreads((prev) => {
+            const remoteIds = new Set(remote.map((t) => t.id));
+            const localOnly = prev.filter((t) => !remoteIds.has(t.id) && t.id.startsWith('local-'));
+            return [...remote, ...localOnly].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+          });
         }, () => {});
       } catch {}
     }
@@ -1603,43 +1598,39 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (isMasterSession) {
       try {
         unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
-          if (!snap.empty) {
-            try {
-              const firestoreUsersMap: Record<string, UserAccount> = {};
-              snap.docs.forEach((d) => {
-                if (d.id === 'system_stats' || d.id === 'master-171-studio') {
-                  return; // NEVER purge system metadata or master from users collection
-                }
-                const u = d.data() as UserAccount;
-                const email = (u?.email || '').trim().toLowerCase();
-                if (!email || isIgnoredUserEmail(email) || isDisposableOrSpamEmail(email) || !validateEmailQuality(email).isValid) {
-                  // Auto-purge invalid / fake / non-existent domain document from Firestore
-                  deleteDoc(doc(db, 'users', d.id)).catch(() => {});
-                } else {
-                  firestoreUsersMap[email] = u;
-                }
-              });
-              // Merge into localStorage registered users map
-              const existing = getSavedRegisteredUsers();
-              const merged = { ...existing, ...firestoreUsersMap };
-              localStorage.setItem('171_registered_users_map', JSON.stringify(merged));
-              setRegisteredUsersMap(merged);
-            } catch {}
-          }
+          try {
+            const firestoreUsersMap: Record<string, UserAccount> = {};
+            snap.docs.forEach((d) => {
+              if (d.id === 'system_stats' || d.id === 'master-171-studio') {
+                return; // NEVER purge system metadata or master from users collection
+              }
+              const u = d.data() as UserAccount;
+              const email = (u?.email || '').trim().toLowerCase();
+              if (!email || isIgnoredUserEmail(email) || isDisposableOrSpamEmail(email) || !validateEmailQuality(email).isValid) {
+                // Auto-purge invalid / fake / non-existent domain document from Firestore
+                deleteDoc(doc(db, 'users', d.id)).catch(() => {});
+              } else {
+                firestoreUsersMap[email] = u;
+              }
+            });
+            // Merge into localStorage registered users map
+            const existing = getSavedRegisteredUsers();
+            const merged = { ...existing, ...firestoreUsersMap };
+            localStorage.setItem('171_registered_users_map', JSON.stringify(merged));
+            setRegisteredUsersMap(merged);
+          } catch {}
         }, () => {});
       } catch {}
 
       try {
         unsubActivities = onSnapshot(collection(db, 'activities'), (snap) => {
-          if (!snap.empty) {
-            const remote: UserActivity[] = snap.docs.map((d) => d.data() as UserActivity);
-            setActivities((prev) => {
-              const remoteIds = new Set(remote.map((a) => a.id));
-              const localOnly = prev.filter((a) => !remoteIds.has(a.id));
-              const combined = [...remote, ...localOnly];
-              return combined.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
-            });
-          }
+          const remote: UserActivity[] = snap.docs.map((d) => d.data() as UserActivity);
+          setActivities((prev) => {
+            const remoteIds = new Set(remote.map((a) => a.id));
+            const localOnly = prev.filter((a) => !remoteIds.has(a.id) && a.id.startsWith('local-'));
+            const combined = [...remote, ...localOnly];
+            return combined.sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''));
+          });
         }, () => {});
       } catch {}
     }
@@ -1873,8 +1864,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       );
     }
 
-    if (!password && !auth.currentUser) {
-      throw new Error('Inserisci la password oppure accedi con Google per continuare.');
+    if (!password && auth.currentUser?.email?.toLowerCase() !== cleanEmail) {
+      throw new Error('Inserisci la password per accedere al tuo account.');
     }
 
     // Verify password with Firebase Auth whenever a password is supplied
@@ -1980,6 +1971,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const validation = validateEmailQuality(cleanEmail);
     if (!validation.isValid && !isMasterEmail) {
       throw new Error(validation.error || 'Indirizzo email non valido o temporaneo.');
+    }
+
+    if (!password || password.length < 6) {
+      throw new Error('La password è obbligatoria e deve contenere almeno 6 caratteri.');
     }
 
     if (password && password.length >= 6) {

@@ -14,6 +14,10 @@ import { doc, setDoc } from 'firebase/firestore';
 import { sendGmailMessage } from './gmailService';
 import { getAssetUrl } from './assetPath';
 import { buildVerificationEmailContent } from './emailVerification';
+import { escapeHtml, isSafeExternalUrl } from './security';
+
+const STUDIO_ADDRESS = 'Via Giuseppe La Farina 171, 98123 Messina (ME), Sicilia';
+const STUDIO_SHORT_LOCATION = '171 Studio — Via Giuseppe La Farina 171, Messina (ME)';
 
 /**
  * Generate a unique and clear order/booking code for 171 Studio.
@@ -99,6 +103,9 @@ export async function sendEmailViaWebhook(
   webhookUrl: string,
   payload: Record<string, any>
 ): Promise<{ success: boolean; error?: string }> {
+  if (!isSafeExternalUrl(webhookUrl)) {
+    return { success: false, error: 'URL webhook non valido o protocollo non sicuro' };
+  }
   try {
     const targetEmail = payload.to || payload.recipientEmail || payload.email || payload.recipient || '';
     const subject = payload.subject || '';
@@ -430,15 +437,28 @@ export function buildBookingReceivedEmailHtml(
   customTemplates?: Partial<EmailTemplatesConfig>
 ): string {
   const tpl = getActiveEmailTemplates(customTemplates);
-  const heading = interpolateEmailTemplate(tpl.receiptHeading, booking, orderCode);
-  const intro = interpolateEmailTemplate(tpl.receiptIntro, booking, orderCode);
-  const nextStep = interpolateEmailTemplate(tpl.receiptNextStep, booking, orderCode);
-  const signature = interpolateEmailTemplate(tpl.receiptSignature, booking, orderCode);
+  const heading = escapeHtml(interpolateEmailTemplate(tpl.receiptHeading, booking, orderCode));
+  const intro = escapeHtml(interpolateEmailTemplate(tpl.receiptIntro, booking, orderCode));
+  const nextStep = escapeHtml(interpolateEmailTemplate(tpl.receiptNextStep, booking, orderCode));
+  const signature = escapeHtml(interpolateEmailTemplate(tpl.receiptSignature, booking, orderCode));
+
+  const safeUserName = escapeHtml(booking.userName?.trim() || 'Artista');
+  const safeOrderCode = escapeHtml(orderCode);
+  const safeServiceTitle = escapeHtml(booking.serviceTitle || 'Sessione in Studio');
+  const safeDate = escapeHtml(booking.date || '');
+  const safeTime = escapeHtml(booking.time || '');
+  const safeEndTime = escapeHtml(booking.endTime || 'fine sessione');
+  const safeMic = escapeHtml(booking.selectedMic || 'RØDE NT1-A Signature (Incluso)');
+  const safeNotes = booking.notes ? escapeHtml(booking.notes) : '';
+  const safeProjectName = booking.artistProjectName ? escapeHtml(booking.artistProjectName) : '';
+  const safePaypalEmail = escapeHtml(paypalEmail);
+  const safeMasterEmail = escapeHtml(MASTER_EMAIL);
+  const safeAddress = escapeHtml(STUDIO_ADDRESS);
 
   const discountRowHtml = booking.discountCode
     ? `<tr>
          <td style="padding: 6px 0; color: #a3a3a3;">Voucher / Sconto Applicato:</td>
-         <td style="padding: 6px 0; font-weight: 700; color: #f59e0b;">${booking.discountCode} (-${booking.discountAmount || 0} € su ${booking.originalPrice || booking.estimatedPrice} €)</td>
+         <td style="padding: 6px 0; font-weight: 700; color: #f59e0b;">${escapeHtml(booking.discountCode)} (-${booking.discountAmount || 0} € su ${booking.originalPrice || booking.estimatedPrice} €)</td>
        </tr>`
     : '';
 
@@ -461,7 +481,7 @@ export function buildBookingReceivedEmailHtml(
 
     <!-- Intro -->
     <p style="font-size: 15px; line-height: 1.6; color: #d4d4d4;">
-      Gentile <strong>${booking.userName}</strong>,<br><br>
+      Gentile <strong>${safeUserName}</strong>,<br><br>
       ${intro}
     </p>
 
@@ -471,29 +491,34 @@ export function buildBookingReceivedEmailHtml(
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #e5e5e5;">
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3; width: 40%;">Codice Ordine:</td>
-          <td style="padding: 6px 0; font-weight: 700; color: #f59e0b; font-family: monospace;">#${orderCode}</td>
+          <td style="padding: 6px 0; font-weight: 700; color: #f59e0b; font-family: monospace;">#${safeOrderCode}</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Servizio Richiesto:</td>
-          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${booking.serviceTitle}</td>
+          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${safeServiceTitle}</td>
         </tr>
+        ${safeProjectName ? `
+        <tr>
+          <td style="padding: 6px 0; color: #a3a3a3;">Progetto / Artista:</td>
+          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${safeProjectName}</td>
+        </tr>` : ''}
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Data Sessione:</td>
-          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${booking.date}</td>
+          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${safeDate}</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Orario Richiesto:</td>
-          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">dalle ore ${booking.time} alle ${booking.endTime || 'fine sessione'} (${booking.hours}h)</td>
+          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">dalle ore ${safeTime} alle ${safeEndTime} (${booking.hours}h)</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Microfono Vocale:</td>
-          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${booking.selectedMic || 'RØDE NT1-A Signature (Incluso)'} ${booking.selectedMicFee && booking.selectedMicFee > 0 ? `(+${booking.selectedMicFee} €)` : ''}</td>
+          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${safeMic} ${booking.selectedMicFee && booking.selectedMicFee > 0 ? `(+${booking.selectedMicFee} €)` : ''}</td>
         </tr>
         ${discountRowHtml}
-        ${booking.notes ? `
+        ${safeNotes ? `
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Note & Specifiche:</td>
-          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${booking.notes}</td>
+          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${safeNotes}</td>
         </tr>` : ''}
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Importo Totale:</td>
@@ -501,7 +526,7 @@ export function buildBookingReceivedEmailHtml(
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Indirizzo Studio:</td>
-          <td style="padding: 6px 0; color: #ffffff;">Messina (ME), Sicilia — Italia</td>
+          <td style="padding: 6px 0; color: #ffffff;">${safeAddress}</td>
         </tr>
       </table>
     </div>
@@ -515,7 +540,7 @@ export function buildBookingReceivedEmailHtml(
     <!-- Signature -->
     <div style="border-top: 1px solid #262626; padding-top: 20px; margin-top: 30px; font-size: 13px; color: #a3a3a3;">
       <p style="margin: 0 0 4px; color: #ffffff; font-weight: 700;">${signature}</p>
-      <p style="margin: 0; color: #737373;">Messina (ME), Sicilia • Email: ${MASTER_EMAIL} • PayPal: ${paypalEmail}</p>
+      <p style="margin: 0; color: #737373;">${safeAddress} • Email: ${safeMasterEmail} • PayPal: ${safePaypalEmail}</p>
     </div>
 
   </div>
@@ -534,18 +559,42 @@ export function buildBookingConfirmedEmailHtml(
   customTemplates?: Partial<EmailTemplatesConfig>
 ): string {
   const tpl = getActiveEmailTemplates(customTemplates);
-  const heading = interpolateEmailTemplate(tpl.confirmationHeading, booking, orderCode);
-  const intro = interpolateEmailTemplate(tpl.confirmationIntro, booking, orderCode);
-  const paypalCta = interpolateEmailTemplate(tpl.confirmationPayPalCta, booking, orderCode);
-  const signature = interpolateEmailTemplate(tpl.confirmationSignature, booking, orderCode);
+  const heading = escapeHtml(interpolateEmailTemplate(tpl.confirmationHeading, booking, orderCode));
+  const intro = escapeHtml(interpolateEmailTemplate(tpl.confirmationIntro, booking, orderCode));
+  const paypalCta = escapeHtml(interpolateEmailTemplate(tpl.confirmationPayPalCta, booking, orderCode));
+  const signature = escapeHtml(interpolateEmailTemplate(tpl.confirmationSignature, booking, orderCode));
 
-  const paypalUrl = getPayPalPaymentUrl(booking.estimatedPrice, orderCode, paypalEmail);
-  const paypalMeUrl = getPayPalMeUrl(booking.estimatedPrice);
+  const safeUserName = escapeHtml(booking.userName?.trim() || 'Artista');
+  const safeOrderCode = escapeHtml(orderCode);
+  const safeServiceTitle = escapeHtml(booking.serviceTitle || 'Sessione in Studio');
+  const safeDate = escapeHtml(booking.date || '');
+  const safeTime = escapeHtml(booking.time || '');
+  const safeEndTime = escapeHtml(booking.endTime || 'fine sessione');
+  const safeMic = escapeHtml(booking.selectedMic || 'RØDE NT1-A Signature (Incluso)');
+  const safeNotes = booking.notes ? escapeHtml(booking.notes) : '';
+  const safeProjectName = booking.artistProjectName ? escapeHtml(booking.artistProjectName) : '';
+  const safePaypalEmail = escapeHtml(paypalEmail);
+  const safeMasterEmail = escapeHtml(MASTER_EMAIL);
+  const safeAddress = escapeHtml(STUDIO_ADDRESS);
+
+  const rawPaypalUrl =
+    booking.paypalPaymentUrl && isSafeExternalUrl(booking.paypalPaymentUrl)
+      ? booking.paypalPaymentUrl
+      : getPayPalPaymentUrl(booking.estimatedPrice, orderCode, paypalEmail);
+  const safePaypalUrl = isSafeExternalUrl(rawPaypalUrl) ? escapeHtml(rawPaypalUrl) : '#';
+
+  const rawPaypalMeUrl = getPayPalMeUrl(booking.estimatedPrice);
+  const safePaypalMeUrl = isSafeExternalUrl(rawPaypalMeUrl) ? escapeHtml(rawPaypalMeUrl) : '#';
+
+  const safeDriveDeliveryUrl =
+    booking.driveDeliveryUrl && isSafeExternalUrl(booking.driveDeliveryUrl)
+      ? escapeHtml(booking.driveDeliveryUrl)
+      : '';
 
   const discountRowHtml = booking.discountCode
     ? `<tr>
          <td style="padding: 6px 0; color: #a3a3a3;">Voucher / Sconto Applicato:</td>
-         <td style="padding: 6px 0; font-weight: 700; color: #f59e0b;">${booking.discountCode} (-${booking.discountAmount || 0} € su ${booking.originalPrice || booking.estimatedPrice} €)</td>
+         <td style="padding: 6px 0; font-weight: 700; color: #f59e0b;">${escapeHtml(booking.discountCode)} (-${booking.discountAmount || 0} € su ${booking.originalPrice || booking.estimatedPrice} €)</td>
        </tr>`
     : '';
 
@@ -574,7 +623,7 @@ export function buildBookingConfirmedEmailHtml(
 
     <!-- Intro -->
     <p style="font-size: 15px; line-height: 1.6; color: #d4d4d4;">
-      Gentile <strong>${booking.userName}</strong>,<br><br>
+      Gentile <strong>${safeUserName}</strong>,<br><br>
       ${intro}
     </p>
 
@@ -584,29 +633,39 @@ export function buildBookingConfirmedEmailHtml(
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; color: #e5e5e5;">
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3; width: 42%;">Codice Ordine Ufficiale:</td>
-          <td style="padding: 6px 0; font-weight: 700; color: #f59e0b; font-family: monospace;">#${orderCode}</td>
+          <td style="padding: 6px 0; font-weight: 700; color: #f59e0b; font-family: monospace;">#${safeOrderCode}</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Servizio:</td>
-          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${booking.serviceTitle}</td>
+          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${safeServiceTitle}</td>
         </tr>
+        ${safeProjectName ? `
+        <tr>
+          <td style="padding: 6px 0; color: #a3a3a3;">Progetto / Artista:</td>
+          <td style="padding: 6px 0; font-weight: 600; color: #ffffff;">${safeProjectName}</td>
+        </tr>` : ''}
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Data Confermata:</td>
-          <td style="padding: 6px 0; font-weight: 700; color: #ffffff;">${booking.date}</td>
+          <td style="padding: 6px 0; font-weight: 700; color: #ffffff;">${safeDate}</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Orario Confermato:</td>
-          <td style="padding: 6px 0; font-weight: 700; color: #ffffff;">dalle ore ${booking.time} alle ${booking.endTime || 'fine sessione'} (${booking.hours}h)</td>
+          <td style="padding: 6px 0; font-weight: 700; color: #ffffff;">dalle ore ${safeTime} alle ${safeEndTime} (${booking.hours}h)</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Microfono Vocale:</td>
-          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${booking.selectedMic || 'RØDE NT1-A Signature (Incluso)'} ${booking.selectedMicFee && booking.selectedMicFee > 0 ? `(+${booking.selectedMicFee} €)` : ''}</td>
+          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${safeMic} ${booking.selectedMicFee && booking.selectedMicFee > 0 ? `(+${booking.selectedMicFee} €)` : ''}</td>
         </tr>
         ${discountRowHtml}
-        ${booking.notes ? `
+        ${safeNotes ? `
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Note & Specifiche:</td>
-          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${booking.notes}</td>
+          <td style="padding: 6px 0; color: #f59e0b; font-weight: 600;">${safeNotes}</td>
+        </tr>` : ''}
+        ${safeDriveDeliveryUrl ? `
+        <tr>
+          <td style="padding: 6px 0; color: #a3a3a3;">Consegna File Drive:</td>
+          <td style="padding: 6px 0;"><a href="${safeDriveDeliveryUrl}" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: underline;">Apri cartella Google Drive</a></td>
         </tr>` : ''}
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Importo da Saldare:</td>
@@ -614,7 +673,7 @@ export function buildBookingConfirmedEmailHtml(
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #a3a3a3;">Studio / Indirizzo:</td>
-          <td style="padding: 6px 0; color: #ffffff;">Messina (ME), Sicilia — Italia</td>
+          <td style="padding: 6px 0; color: #ffffff;">${safeAddress}</td>
         </tr>
       </table>
     </div>
@@ -626,12 +685,12 @@ export function buildBookingConfirmedEmailHtml(
         Puoi saldare comodamente l'importo stabilito di <strong>${booking.estimatedPrice} €</strong> prima di arrivare in studio con PayPal protetto:
       </p>
       
-      <a href="${paypalUrl}" target="_blank" style="display: inline-block; background-color: #f59e0b; color: #000000; font-size: 15px; font-weight: 900; text-decoration: none; padding: 14px 28px; border-radius: 10px; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); text-transform: uppercase;">
+      <a href="${safePaypalUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background-color: #f59e0b; color: #000000; font-size: 15px; font-weight: 900; text-decoration: none; padding: 14px 28px; border-radius: 10px; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); text-transform: uppercase;">
         ${paypalCta} (${booking.estimatedPrice} €)
       </a>
 
       <p style="margin: 14px 0 0; font-size: 12px; color: #93c5fd;">
-        Link diretto PayPal: <a href="${paypalUrl}" style="color: #60a5fa; text-decoration: underline;">Clicca qui</a> • Link rapido PayPal.Me: <a href="${paypalMeUrl}" style="color: #60a5fa; text-decoration: underline;">paypal.me/171studiomessina</a>
+        Link diretto PayPal: <a href="${safePaypalUrl}" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: underline;">Clicca qui</a> • Link rapido PayPal.Me: <a href="${safePaypalMeUrl}" target="_blank" rel="noopener noreferrer" style="color: #60a5fa; text-decoration: underline;">paypal.me/171studiomessina</a>
       </p>
     </div>
 
@@ -639,8 +698,8 @@ export function buildBookingConfirmedEmailHtml(
     <div style="border-top: 1px solid #262626; padding-top: 24px; margin-top: 32px;">
       <p style="margin: 0 0 4px; font-size: 15px; color: #ffffff; font-weight: 800;">A presto in studio,</p>
       <p style="margin: 0 0 6px; font-size: 16px; color: #f59e0b; font-weight: 900; font-style: italic;">${signature}</p>
-      <p style="margin: 0; font-size: 13px; color: #a3a3a3;">171 Studio — Messina, Sicilia</p>
-      <p style="margin: 2px 0 0; font-size: 12px; color: #737373;">Email: ${MASTER_EMAIL} • PayPal: ${paypalEmail}</p>
+      <p style="margin: 0; font-size: 13px; color: #a3a3a3;">171 Studio — ${safeAddress}</p>
+      <p style="margin: 2px 0 0; font-size: 12px; color: #737373;">Email: ${safeMasterEmail} • PayPal: ${safePaypalEmail}</p>
     </div>
 
   </div>
@@ -687,7 +746,7 @@ DATA RICHIESTA: ${booking.date}
 ORARIO: dalle ore ${booking.time} alle ${booking.endTime || 'fine sessione'} (${booking.hours}h)
 MICROFONO: ${booking.selectedMic || 'RØDE NT1-A Signature (Incluso 0€)'}${booking.selectedMicFee && booking.selectedMicFee > 0 ? ` (+${booking.selectedMicFee}€)` : ''}
 ${discountLine}IMPORTO STIMATO: ${booking.estimatedPrice} €
-STUDIO: 171 Studio — Messina (ME), Sicilia
+STUDIO: ${STUDIO_SHORT_LOCATION}
 --------------------------------------------------
 
 ${nextStep}
@@ -775,7 +834,7 @@ Mittente Ufficiale: ${MASTER_EMAIL}
           calendarEventTitle: `171 STUDIO: ${booking.serviceTitle} - ${booking.userName}`,
           calendarEventStart: startIso,
           calendarEventEnd: endIso,
-          calendarLocation: '171 Studio - Messina (ME), Sicilia, Italia',
+          calendarLocation: STUDIO_SHORT_LOCATION,
           calendarDescription: textBody,
         });
         if (whRes.success) {
@@ -885,7 +944,7 @@ DATA CONFERMATA: ${booking.date}
 ORARIO CONFERMATO: dalle ore ${booking.time} alle ${booking.endTime || 'fine sessione'} (${booking.hours}h)
 MICROFONO CONFERMATO: ${booking.selectedMic || 'RØDE NT1-A Signature (Incluso 0€)'}${booking.selectedMicFee && booking.selectedMicFee > 0 ? ` (+${booking.selectedMicFee}€)` : ''}
 ${discountLine}IMPORTO FINALE DA SALDARE: ${booking.estimatedPrice} €
-INDIRIZZO STUDIO: Messina (ME), Sicilia — Italia
+INDIRIZZO STUDIO: ${STUDIO_ADDRESS}
 --------------------------------------------------
 
 ${paypalCta.toUpperCase()}:
@@ -901,7 +960,7 @@ Per qualsiasi necessità urgente puoi contattarmi direttamente a ${MASTER_EMAIL}
 A presto in studio,
 
 ${signature}
-171 Studio — Messina, Sicilia
+${STUDIO_SHORT_LOCATION}
 Mittente Ufficiale: ${MASTER_EMAIL}
   `.trim();
 
@@ -983,7 +1042,7 @@ Mittente Ufficiale: ${MASTER_EMAIL}
           calendarEventTitle: `171 STUDIO: ${booking.serviceTitle} - ${booking.userName}`,
           calendarEventStart: startIso,
           calendarEventEnd: endIso,
-          calendarLocation: '171 Studio - Messina (ME), Sicilia, Italia',
+          calendarLocation: STUDIO_SHORT_LOCATION,
           calendarDescription: textBody,
         });
         if (whRes.success) {
@@ -1120,18 +1179,28 @@ Pannello Gestione: https://171studio-plugininnovation.github.io/171-studio/
 =========================================
 `.trim();
 
+  const safeOrderCode = escapeHtml(orderCode);
+  const safeUserName = escapeHtml(booking.userName || '');
+  const safeUserEmail = escapeHtml(booking.userEmail || '');
+  const safeUserPhone = escapeHtml(booking.userPhone || 'Non specificato');
+  const safeServiceTitle = escapeHtml(booking.serviceTitle || '');
+  const safeDate = escapeHtml(booking.date || '');
+  const safeTime = escapeHtml(booking.time || '');
+  const safeEndTime = escapeHtml(booking.endTime || '');
+  const safeNotes = booking.notes ? escapeHtml(booking.notes) : '';
+
   const htmlBody = `
 <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; background: #0c0a09; color: #f5f5f4; padding: 24px; border-radius: 12px; border: 1px solid #292524;">
   <h2 style="color: #f59e0b; margin-top: 0;">Nuova Prenotazione Ricevuta</h2>
   <table style="width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px;">
-    <tr><td style="padding: 6px; color: #a8a29e; width: 35%;">Codice Ordine:</td><td style="padding: 6px; font-weight: bold; color: #f59e0b;">#${orderCode}</td></tr>
-    <tr><td style="padding: 6px; color: #a8a29e;">Cliente:</td><td style="padding: 6px; font-weight: bold;">${booking.userName}</td></tr>
-    <tr><td style="padding: 6px; color: #a8a29e;">Email:</td><td style="padding: 6px;"><a href="mailto:${booking.userEmail}" style="color: #38bdf8;">${booking.userEmail}</a></td></tr>
-    <tr><td style="padding: 6px; color: #a8a29e;">Telefono:</td><td style="padding: 6px;">${booking.userPhone || 'Non specificato'}</td></tr>
-    <tr><td style="padding: 6px; color: #a8a29e;">Servizio:</td><td style="padding: 6px; font-weight: bold;">${booking.serviceTitle}</td></tr>
-    <tr><td style="padding: 6px; color: #a8a29e;">Data:</td><td style="padding: 6px;">${booking.date} (${booking.time} - ${booking.endTime || ''})</td></tr>
+    <tr><td style="padding: 6px; color: #a8a29e; width: 35%;">Codice Ordine:</td><td style="padding: 6px; font-weight: bold; color: #f59e0b;">#${safeOrderCode}</td></tr>
+    <tr><td style="padding: 6px; color: #a8a29e;">Cliente:</td><td style="padding: 6px; font-weight: bold;">${safeUserName}</td></tr>
+    <tr><td style="padding: 6px; color: #a8a29e;">Email:</td><td style="padding: 6px;"><a href="mailto:${encodeURIComponent(booking.userEmail || '')}" style="color: #38bdf8;">${safeUserEmail}</a></td></tr>
+    <tr><td style="padding: 6px; color: #a8a29e;">Telefono:</td><td style="padding: 6px;">${safeUserPhone}</td></tr>
+    <tr><td style="padding: 6px; color: #a8a29e;">Servizio:</td><td style="padding: 6px; font-weight: bold;">${safeServiceTitle}</td></tr>
+    <tr><td style="padding: 6px; color: #a8a29e;">Data:</td><td style="padding: 6px;">${safeDate} (${safeTime} - ${safeEndTime})</td></tr>
     <tr><td style="padding: 6px; color: #a8a29e;">Importo Stimato:</td><td style="padding: 6px; font-weight: bold; color: #10b981;">${booking.estimatedPrice} €</td></tr>
-    ${booking.notes ? `<tr><td style="padding: 6px; color: #a8a29e;">Note:</td><td style="padding: 6px;">${booking.notes}</td></tr>` : ''}
+    ${safeNotes ? `<tr><td style="padding: 6px; color: #a8a29e;">Note:</td><td style="padding: 6px;">${safeNotes}</td></tr>` : ''}
   </table>
   <div style="margin-top: 20px; text-align: center;">
     <a href="https://171studio-plugininnovation.github.io/171-studio/" style="background: #f59e0b; color: #000; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; display: inline-block;">Apri Pannello Master</a>
@@ -1225,6 +1294,10 @@ Pannello Master: https://171studio-plugininnovation.github.io/171-studio/
   }
 
   // 2. Send confirmation to Customer via webhook
+  const safeAlbumPaypalUrl =
+    order.paypalPaymentUrl && isSafeExternalUrl(order.paypalPaymentUrl)
+      ? order.paypalPaymentUrl
+      : `https://www.paypal.com/paypalme/171studiomessina/${order.totalAmount.toFixed(2)}`;
   const clientSubject = `171 Studio — Conferma Ordine Ricevuto #${order.orderCode} (${order.productTitle})`;
   const clientText = `
 Gentile ${order.userName},
@@ -1233,14 +1306,14 @@ Abbiamo ricevuto il tuo ordine per "${order.productTitle}" (Codice #${order.orde
 Importo totale: €${order.totalAmount.toFixed(2)}
 
 ${order.shippingMethod === 'pickup'
-  ? 'Puoi ritirare la tua copia in studio a Messina dal Lunedì al Sabato 10:00 - 20:00.'
+  ? `Puoi ritirare la tua copia in studio (${STUDIO_ADDRESS}) dal Lunedì al Sabato 10:00 - 20:00.`
   : `La spedizione verrà effettuata all'indirizzo: ${order.shippingAddress}, ${order.shippingCity || ''}. Ti invieremo il tracking non appena affidato al corriere.`}
 
 Link per saldare con PayPal protetto:
-${order.paypalPaymentUrl || `https://www.paypal.com/paypalme/171studiomessina/${order.totalAmount.toFixed(2)}`}
+${safeAlbumPaypalUrl}
 
 Grazie per sostenere la musica indipendente di 171 Studio!
-Igor Rozanov — 171 Studio Messina
+Igor Rozanov — ${STUDIO_SHORT_LOCATION}
 Email: ${MASTER_EMAIL}
 `.trim();
 
@@ -1269,14 +1342,14 @@ Email: ${MASTER_EMAIL}
         from: `171 Studio Notifiche <${MASTER_EMAIL}>`,
         subject,
         text: textBody,
-        html: `<div style="font-family:sans-serif;line-height:1.6;color:#222;"><pre style="font-family:inherit;white-space:pre-wrap;">${textBody}</pre></div>`,
+        html: `<div style="font-family:sans-serif;line-height:1.6;color:#222;"><pre style="font-family:inherit;white-space:pre-wrap;">${escapeHtml(textBody)}</pre></div>`,
       });
       await sendGmailMessage(token, {
         to: order.userEmail,
         from: `171 Studio Messina <${MASTER_EMAIL}>`,
         subject: clientSubject,
         text: clientText,
-        html: `<div style="font-family:sans-serif;line-height:1.6;color:#222;"><pre style="font-family:inherit;white-space:pre-wrap;">${clientText}</pre></div>`,
+        html: `<div style="font-family:sans-serif;line-height:1.6;color:#222;"><pre style="font-family:inherit;white-space:pre-wrap;">${escapeHtml(clientText)}</pre></div>`,
       });
     } catch {}
   }

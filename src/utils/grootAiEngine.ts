@@ -16,7 +16,7 @@ const DEFAULT_QUICK_REPLIES = [
   'Dove si trova 171 Studio?',
 ];
 
-export const GROOT_171_SYSTEM_PROMPT = `Sei Groot, l'assistente virtuale ufficiale di 171 Studio Messina (Via Giuseppe La Farina 171, 98123 Messina, Sicilia), guidato dal fonico Igor.
+export const GROOT_171_SYSTEM_PROMPT = `Sei GROOT, l'assistente virtuale ufficiale di 171 Studio Messina (Via Giuseppe La Farina 171, 98123 Messina, Sicilia), guidato dal fonico Igor.
 Rispondi sempre in italiano naturale, diretto, cordiale e preciso.
 Conoscenze ufficiali di 171 Studio:
 - Servizi in Studio (Messina): Sessioni di registrazione vocale/strumentale (orarie, pack 4h, 8h, weekend 16h), Mix & Master in studio (con 1h di rec inclusa), Brano Completo (base non esclusiva o esclusiva).
@@ -32,7 +32,7 @@ Regole di comportamento:
 
 export function getGrootInitialGreeting(userName?: string): string {
   const salute = userName ? `Ciao ${userName}!` : 'Ciao!';
-  return `${salute} Sono Groot, l'assistente AI di 171 Studio Messina. Scrivimi qualsiasi domanda su sessioni, preventivi, mix & master, microfoni o plugin — e se vuoi parlare direttamente con Igor puoi inoltrargli tutto con un click.`;
+  return `${salute} Sono GROOT, l'assistente AI di 171 Studio Messina. Scrivimi qualsiasi domanda su sessioni, preventivi, mix & master, microfoni o plugin — e se vuoi parlare direttamente con Igor puoi inoltrargli tutto con un click.`;
 }
 
 interface IntentRule {
@@ -51,7 +51,7 @@ const INTENT_RULES: IntentRule[] = [
       /\b(come stai|tutto bene|come va)\b/i,
     ],
     reply:
-      'Buongiorno! Qui è Groot di 171 Studio Messina. Tutto carico in regia! Dimmi pure cosa ti serve: vuoi prenotare una sessione, chiedere un preventivo per Mix & Master o scoprire i microfoni e i plugin?',
+      'Buongiorno! Qui è GROOT di 171 Studio Messina. Tutto carico in regia! Dimmi pure cosa ti serve: vuoi prenotare una sessione, chiedere un preventivo per Mix & Master o scoprire i microfoni e i plugin?',
     suggestedReason: 'Richiesta Informazioni',
     quickReplies: ['Voglio registrare un brano', 'Come funziona il preventivo?', 'Quali microfoni avete in studio?'],
   },
@@ -67,7 +67,7 @@ const INTENT_RULES: IntentRule[] = [
   {
     patterns: [/\b(chi sei|cosa fai|come funzion\w* questa chat|sei un bot|sei un ai)\b/i],
     reply:
-      'Sono Groot, l\'assistente virtuale di 171 Studio Messina! Ti aiuto subito con informazioni su studio, preventivi, microfoni, consegna stems e plugin DSP — e se hai una richiesta particolare la inoltro direttamente a Igor nel suo pannello Staff.',
+      'Sono GROOT, l\'assistente virtuale di 171 Studio Messina! Ti aiuto subito con informazioni su studio, preventivi, microfoni, consegna stems e plugin DSP — e se hai una richiesta particolare la inoltro direttamente a Igor nel suo pannello Staff.',
     suggestedReason: 'Richiesta Informazioni',
     quickReplies: DEFAULT_QUICK_REPLIES,
   },
@@ -199,7 +199,7 @@ export async function askGrootSmart(
 
     const recentHistory = history
       .slice(-6)
-      .map((m) => `${m.sender === 'user' ? 'Utente' : 'Groot'}: ${m.text}`)
+      .map((m) => `${m.sender === 'user' ? 'Utente' : 'GROOT'}: ${m.text}`)
       .join('\n');
 
     const prompt = recentHistory

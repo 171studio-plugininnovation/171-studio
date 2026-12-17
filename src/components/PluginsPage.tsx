@@ -10,6 +10,7 @@ import { useStudio } from '../context/StudioContext';
 import { PluginItem, STUDIO_PAYPAL_EMAIL, PluginDonationRecord } from '../types/cms';
 import { getPayPalDonationUrl, getPayPalMeUrl, triggerPluginZipFileDownload } from '../utils/emailService';
 import { getAssetUrl } from '../utils/assetPath';
+import { isSafeExternalUrl } from '../utils/security';
 import { HardwareTiltCard } from './HardwareTiltCard';
 import { PluginDetailPage } from './PluginDetailPage';
 import { RackPluginCard } from './RackPluginCard';
@@ -756,15 +757,17 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>{isVerifyingDonation ? 'Verifica in corso...' : 'Convalida Transazione & Aggiorna Cumulo'}</span>
                             </button>
-                            <a
-                              href={activeDonation.paypalPaymentUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="py-2.5 px-3 bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] text-xs font-mono flex items-center gap-1 switch-transition"
-                              title="Riapri PayPal"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
+                            {activeDonation.paypalPaymentUrl && isSafeExternalUrl(activeDonation.paypalPaymentUrl) && (
+                              <a
+                                href={activeDonation.paypalPaymentUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="py-2.5 px-3 bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] text-xs font-mono flex items-center gap-1 switch-transition"
+                                title="Riapri PayPal"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
+                            )}
                           </div>
                         </form>
                       )}
@@ -1743,15 +1746,17 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                         <CheckCircle2 className="w-4 h-4" />
                         <span>{isVerifyingDonation ? 'Verifica in corso...' : 'Convalida Transazione & Aggiorna Cumulo'}</span>
                       </button>
-                      <a
-                        href={activeDonation.paypalPaymentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="py-3 px-4 bg-[#141414] hover:bg-[#1A1A1A] border border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] text-xs font-mono flex items-center gap-1 switch-transition"
-                        title="Riapri PayPal"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
+                      {activeDonation.paypalPaymentUrl && isSafeExternalUrl(activeDonation.paypalPaymentUrl) && (
+                        <a
+                          href={activeDonation.paypalPaymentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-3 px-4 bg-[#141414] hover:bg-[#1A1A1A] border border-white/[0.12] text-[#888885] hover:text-[#EDEDEB] text-xs font-mono flex items-center gap-1 switch-transition"
+                          title="Riapri PayPal"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                        </a>
+                      )}
                     </div>
                   </form>
                 )}

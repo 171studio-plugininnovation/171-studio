@@ -12,6 +12,7 @@ import { ALBUM_MP3_DOWNLOAD_URL, ALBUM_MASTER_DOWNLOAD_URL } from '../utils/albu
 import { getAssetUrl } from '../utils/assetPath';
 import { HardwareTiltCard } from './HardwareTiltCard';
 import { calculateVatBreakdown } from '../utils/pricing';
+import { isSafeExternalUrl } from '../utils/security';
 
 interface TheGodCypherPageProps {
   onNavigate: (page: PageId) => void;
@@ -235,8 +236,10 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
     }
   };
 
-  const rawSpotifyId = siteContent.spotifyPlaylistId || '2nLiKk1RIeFhbMabi9iQ34';
-  const spotifyDirectUrl = `https://open.spotify.com/playlist/${rawSpotifyId}`;
+  const rawSpotifyValue = (siteContent.spotifyPlaylistId || '2nLiKk1RIeFhbMabi9iQ34').trim();
+  const spotifyMatch = rawSpotifyValue.match(/(?:playlist|album|track)[/:]([a-zA-Z0-9]+)/);
+  const cleanSpotifyId = spotifyMatch ? spotifyMatch[1] : rawSpotifyValue.split('?')[0];
+  const spotifyDirectUrl = `https://open.spotify.com/playlist/${cleanSpotifyId}`;
 
   return (
     <div className="relative min-h-screen bg-[#0A0A0A] text-[#EDEDEB] font-sans selection:bg-[#E52521] selection:text-white pt-20 pb-28 overflow-x-hidden">
@@ -1232,7 +1235,11 @@ export const TheGodCypherPage: React.FC<TheGodCypherPageProps> = ({ onNavigate }
                       Clicca sul pulsante per aprire PayPal e inviare l'importo di <strong className="text-[#EDEDEB]">€{completedOrder.totalAmount.toFixed(2)}</strong> a favore di <strong className="text-[#FF4D00]">171studiomessina@gmail.com</strong> (specificando come nota/causale <strong className="text-[#EDEDEB]">#{completedOrder.orderCode}</strong>).
                     </p>
                     <a
-                      href={completedOrder.paypalPaymentUrl || `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent('171studiomessina@gmail.com')}&currency_code=EUR&amount=${completedOrder.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${completedOrder.orderCode})`)}`}
+                      href={
+                        completedOrder.paypalPaymentUrl && isSafeExternalUrl(completedOrder.paypalPaymentUrl)
+                          ? completedOrder.paypalPaymentUrl
+                          : `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent('171studiomessina@gmail.com')}&currency_code=EUR&amount=${completedOrder.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${completedOrder.orderCode})`)}`
+                      }
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full py-2.5 px-4 bg-[#ffc439] hover:bg-[#f4b82d] text-black font-['Cinzel_Decorative',serif] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 switch-transition cursor-pointer"

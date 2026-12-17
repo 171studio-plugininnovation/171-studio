@@ -48,6 +48,13 @@ export function encodeMimeSubject(subject: string): string {
 }
 
 /**
+ * Strips CR/LF characters to prevent RFC 2822 header injection.
+ */
+function sanitizeHeaderValue(value: string): string {
+  return String(value).replace(/[\r\n]+/g, ' ').trim();
+}
+
+/**
  * Builds an RFC 2822 compliant MIME message string.
  */
 export function buildRfc2822Message({
@@ -58,24 +65,26 @@ export function buildRfc2822Message({
   html,
 }: GmailSendPayload): string {
   const boundary = `====171StudioMimeBoundary_${Date.now()}_${Math.random().toString(36).substring(2, 8)}====`;
-  const encodedSubject = encodeMimeSubject(subject);
+  const encodedSubject = encodeMimeSubject(sanitizeHeaderValue(subject));
+  const safeFrom = sanitizeHeaderValue(from);
+  const safeTo = sanitizeHeaderValue(to);
 
   const lines = [
-    `From: ${from}`,
-    `To: ${to}`,
+    `From: ${safeFrom}`,
+    `To: ${safeTo}`,
     `Subject: ${encodedSubject}`,
     'MIME-Version: 1.0',
     `Content-Type: multipart/alternative; boundary="${boundary}"`,
     '',
     `--${boundary}`,
     'Content-Type: text/plain; charset="UTF-8"',
-    'Content-Transfer-Encoding: 7bit',
+    'Content-Transfer-Encoding: 8bit',
     '',
     text.trim(),
     '',
     `--${boundary}`,
     'Content-Type: text/html; charset="UTF-8"',
-    'Content-Transfer-Encoding: 7bit',
+    'Content-Transfer-Encoding: 8bit',
     '',
     html.trim(),
     '',

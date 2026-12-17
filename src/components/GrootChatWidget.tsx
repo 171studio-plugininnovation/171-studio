@@ -123,7 +123,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
     setIsSendingToIgor(true);
     try {
       const transcript = messages
-        .map((m) => `${m.sender === 'user' ? currentUser.name : 'Groot AI'}: ${m.text}`)
+        .map((m) => `${m.sender === 'user' ? currentUser.name : 'GROOT'}: ${m.text}`)
         .join('\n');
       const created = await createSupportThread({
         reason: escalateReason,
@@ -158,17 +158,17 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Apri chat live AI con Groot 3D"
-          className="flex items-center gap-2 pr-4 pl-1.5 py-1.5 rounded-sm bg-[#141414] hover:bg-[#0A0A0A] border border-emerald-500/45 text-[#EDEDEB] shadow-[0_12px_32px_rgba(0,0,0,0.75)] transition-colors cursor-pointer group"
+          aria-label="Apri chat live AI con GROOT"
+          className="flex items-center gap-2 pr-4 pl-1.5 py-1.5 rounded-sm bg-[#141414] hover:bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/50 text-[#EDEDEB] shadow-[0_12px_32px_rgba(0,0,0,0.75)] transition-colors cursor-pointer group"
         >
-          <span className="w-12 h-12 rounded-sm bg-[#0A0A0A] border border-emerald-400/40 flex items-center justify-center overflow-hidden shrink-0">
+          <span className="w-12 h-12 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/40 flex items-center justify-center overflow-hidden shrink-0">
             <GrootMascot3D size="sm" motionState="idle" />
           </span>
           <div className="text-left leading-tight">
             <span className="block text-xs font-heading font-black tracking-wide text-[#EDEDEB]">
-              Groot 3D AI
+              GROOT
             </span>
-            <span className="block text-[10px] font-mono text-emerald-400">
+            <span className="block text-[10px] font-mono text-[#FF4D00]">
               Chat Live &amp; Staff
             </span>
           </div>
@@ -176,19 +176,19 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
       ) : (
         <div
           role="dialog"
-          aria-label="Groot — Assistente AI 171 Studio"
+          aria-label="GROOT — Assistente AI 171 Studio"
           className="w-[calc(100vw-2rem)] sm:w-[375px] h-[520px] max-h-[82vh] rounded-sm bg-[#0A0A0A] border border-white/[0.12] shadow-[0_24px_60px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden"
         >
-          {/* Header with Live 3D Groot Stage & Reactive Motion State */}
+          {/* Header with Live 3D GROOT Stage & Reactive Motion State */}
           <div className="px-3.5 py-2.5 bg-[#141414] border-b border-white/[0.12] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-16 h-16 rounded-sm bg-[#0A0A0A] border border-emerald-400/45 flex items-center justify-center overflow-hidden shrink-0 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+              <div className="w-16 h-16 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/45 flex items-center justify-center overflow-hidden shrink-0 shadow-[0_0_20px_rgba(255,77,0,0.18)]">
                 <GrootMascot3D size="sm" motionState={grootMotion} className="w-16 h-16" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="font-heading font-black text-sm text-[#EDEDEB]">Groot 3D</span>
-                  <span className="px-1.5 py-0.5 rounded-sm bg-emerald-500/20 border border-emerald-400/40 text-[9px] font-mono font-bold text-emerald-300 uppercase">
+                  <span className="font-heading font-black text-sm text-[#EDEDEB]">GROOT</span>
+                  <span className="px-1.5 py-0.5 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40 text-[9px] font-mono font-bold text-[#FF4D00] uppercase">
                     {grootMotion === 'thinking'
                       ? 'Pensa...'
                       : grootMotion === 'talking'
@@ -217,7 +217,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                aria-label="Chiudi chat Groot"
+                aria-label="Chiudi chat GROOT"
                 className="p-1.5 rounded-sm text-[#888885] hover:text-[#EDEDEB] hover:bg-[#0A0A0A] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -255,8 +255,8 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
             ))}
 
             {sentTicketCode && (
-              <div className="p-3 rounded-sm bg-emerald-950/60 border border-emerald-500/40 space-y-2">
-                <div className="flex items-center gap-1.5 text-emerald-300 text-xs font-bold">
+              <div className="p-3 rounded-sm bg-[#141414] border border-[#FF4D00]/45 space-y-2">
+                <div className="flex items-center gap-1.5 text-[#FF4D00] text-xs font-bold">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Ticket #{sentTicketCode} inviato a Igor!</span>
                 </div>
@@ -266,7 +266,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
                     setIsOpen(false);
                     onNavigate('il-mio-account');
                   }}
-                  className="w-full px-3 py-1.5 rounded-sm bg-emerald-500 hover:bg-emerald-400 text-[#0A0A0A] font-heading font-black text-[11px] uppercase flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full px-3 py-1.5 rounded-sm bg-[#FF4D00] hover:bg-[#FF6A2B] text-[#0A0A0A] font-heading font-black text-[11px] uppercase flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>Apri I Miei Messaggi</span>
@@ -350,7 +350,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
                     required
                     value={escalateMessage}
                     onChange={(e) => setEscalateMessage(e.target.value)}
-                    placeholder="Descrivi cosa ti serve: Igor riceverà anche la chat con Groot..."
+                    placeholder="Descrivi cosa ti serve: Igor riceverà anche la chat con GROOT..."
                     className="w-full px-2.5 py-1.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] resize-none"
                   />
                 </div>
@@ -374,7 +374,7 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
                   key={qr}
                   type="button"
                   onClick={() => sendToGroot(qr)}
-                  className="shrink-0 px-2.5 py-1 rounded-sm bg-[#0A0A0A] hover:bg-emerald-500/20 border border-white/[0.12] hover:border-emerald-400/40 text-[10px] font-mono text-[#888885] hover:text-emerald-300 transition-colors cursor-pointer"
+                  className="shrink-0 px-2.5 py-1 rounded-sm bg-[#0A0A0A] hover:bg-[#FF4D00]/15 border border-white/[0.12] hover:border-[#FF4D00]/50 text-[10px] font-mono text-[#888885] hover:text-[#EDEDEB] transition-colors cursor-pointer"
                 >
                   {qr}
                 </button>
@@ -394,14 +394,14 @@ export const GrootChatWidget: React.FC<GrootChatWidgetProps> = ({ onNavigate }) 
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Chiedi a Groot..."
-              aria-label="Scrivi una domanda a Groot"
+              placeholder="Chiedi a GROOT..."
+              aria-label="Scrivi una domanda a GROOT"
               className="flex-1 px-3 py-2 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs text-[#EDEDEB] placeholder:text-[#888885] focus:border-[#FF4D00] focus:outline-none"
             />
             <button
               type="submit"
-              aria-label="Invia messaggio a Groot"
-              className="p-2.5 rounded-sm bg-emerald-500 hover:bg-emerald-400 text-[#0A0A0A] transition-colors cursor-pointer shrink-0"
+              aria-label="Invia messaggio a GROOT"
+              className="p-2.5 rounded-sm bg-[#FF4D00] hover:bg-[#FF6A2B] text-[#0A0A0A] transition-colors cursor-pointer shrink-0"
             >
               <Send className="w-4 h-4" />
             </button>

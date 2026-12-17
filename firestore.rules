@@ -15,6 +15,7 @@ service cloud.firestore {
     //   - endTime: string (required, <= 30)
     //   - status: string (required, <= 40)
     //   - updatedAt: string (optional, <= 50)
+    //   - ownerUid: string (optional for master, required == request.auth.uid for non-master, <= 128)
     //
     // Collection: settings/cms
     // Document ID: 'cms'
@@ -218,7 +219,7 @@ service cloud.firestore {
 
     function isValidBookedSlot(data) {
       return data.keys().hasOnly([
-          'id', 'date', 'startTime', 'endTime', 'status', 'updatedAt'
+          'id', 'date', 'startTime', 'endTime', 'status', 'updatedAt', 'ownerUid'
         ]) &&
         data.keys().hasAll(['id', 'date', 'startTime', 'endTime', 'status']) &&
         validString(data.id, 1, 100) &&
@@ -226,7 +227,8 @@ service cloud.firestore {
         validString(data.startTime, 1, 30) &&
         validString(data.endTime, 1, 30) &&
         validString(data.status, 1, 40) &&
-        validOptionalString(data, 'updatedAt', 50);
+        validOptionalString(data, 'updatedAt', 50) &&
+        validOptionalString(data, 'ownerUid', 128);
     }
 
     function isValidCmsSettings(data) {
@@ -485,7 +487,16 @@ service cloud.firestore {
     // Public calendar slot availability (no PII)
     match /booked_slots/{slotId} {
       allow read: if true;
-      allow create, update: if isValidBookedSlot(request.resource.data) && (isMaster() || isSignedIn());
+      allow create: if isValidBookedSlot(request.resource.data) && (
+        isMaster() || (isSignedIn() && request.resource.data.ownerUid == request.auth.uid)
+      );
+      allow update: if isValidBookedSlot(request.resource.data) && (
+        isMaster() || (
+          isSignedIn() &&
+          resource.data.ownerUid == request.auth.uid &&
+          request.resource.data.ownerUid == resource.data.ownerUid
+        )
+      );
       allow delete: if isMaster();
     }
 

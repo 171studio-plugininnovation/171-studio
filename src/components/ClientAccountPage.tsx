@@ -13,6 +13,7 @@ import { BookingRecord, ClientFileItem, STUDIO_PAYPAL_EMAIL, AlbumOrderRecord, P
 import { getPayPalPaymentUrl } from '../utils/emailService';
 import { ALBUM_MP3_DOWNLOAD_URL, ALBUM_MASTER_DOWNLOAD_URL } from '../utils/albumDownloads';
 import { getAssetUrl } from '../utils/assetPath';
+import { isSafeExternalUrl } from '../utils/security';
 import { ClientMessagesSection } from './SupportMessagesPanel';
 
 interface ClientAccountPageProps {
@@ -485,7 +486,7 @@ export const ClientAccountPage: React.FC<ClientAccountPageProps> = ({ onNavigate
 
   const handleDownloadSimulatedFile = (file: ClientFileItem) => {
     if (!currentUser) return;
-    if (file.driveUrl) {
+    if (file.driveUrl && isSafeExternalUrl(file.driveUrl)) {
       window.open(file.driveUrl, '_blank', 'noopener,noreferrer');
       confirmDriveFileDownload(file.id, isMaster ? 'master' : 'cliente', currentUser.email);
       return;
@@ -511,7 +512,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
   };
 
   const handleOpenBookingDrive = (booking: BookingRecord) => {
-    if (booking.driveDeliveryUrl) {
+    if (booking.driveDeliveryUrl && isSafeExternalUrl(booking.driveDeliveryUrl)) {
       window.open(booking.driveDeliveryUrl, '_blank', 'noopener,noreferrer');
       confirmBookingDriveDownload(booking.id, isMaster ? 'master' : 'cliente');
     }
@@ -1265,7 +1266,11 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  {order.paymentStatus !== 'saldato' && (
  <div className="space-y-2 mt-2 pt-2 border-t border-white/[0.12]">
  <a
- href={order.paypalPaymentUrl || `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(STUDIO_PAYPAL_EMAIL)}&currency_code=EUR&amount=${order.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${order.orderCode})`)}`}
+ href={
+ order.paypalPaymentUrl && isSafeExternalUrl(order.paypalPaymentUrl)
+ ? order.paypalPaymentUrl
+ : `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(STUDIO_PAYPAL_EMAIL)}&currency_code=EUR&amount=${order.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${order.orderCode})`)}`
+ }
  target="_blank"
  rel="noopener noreferrer"
  className="w-full py-2 px-3 rounded-lg bg-[#ffc439] hover:bg-[#f4b82d] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer "
@@ -1397,7 +1402,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  </button>
  </div>
 
- {order.trackingUrl && (
+ {order.trackingUrl && isSafeExternalUrl(order.trackingUrl) && (
  <a
  href={order.trackingUrl}
  target="_blank"
@@ -1754,7 +1759,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  <span className="text-[11px] text-[#FF4D00] font-bold uppercase">
  Convalida Transazione PayPal
  </span>
- {don.paypalPaymentUrl && (
+ {don.paypalPaymentUrl && isSafeExternalUrl(don.paypalPaymentUrl) && (
  <a
  href={don.paypalPaymentUrl}
  target="_blank"

@@ -387,9 +387,9 @@ export const MasterCalendarControl: React.FC = () => {
                   return (
                     <div
                       key={item.id}
-                      className="p-3.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/40 transition-colors flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
-                      <div className="flex items-start gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
                         <div className="w-9 h-9 rounded-sm bg-[#E52521]/10 border border-[#E52521]/30 flex items-center justify-center text-[#E52521] shrink-0 mt-0.5">
                           <Lock className="w-4 h-4" />
                         </div>
@@ -418,7 +418,7 @@ export const MasterCalendarControl: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleRemoveBlock(item.id, item.date)}
-                        className="px-3 py-1.5 rounded-sm bg-[#141414] hover:bg-[#0A0A0A] border border-white/[0.12] hover:border-emerald-500/50 text-[#EDEDEB] hover:text-emerald-400 text-xs font-mono flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                        className="self-start sm:self-center px-3 py-1.5 rounded-sm bg-[#141414] hover:bg-[#0A0A0A] border border-white/[0.12] hover:border-emerald-500/50 text-[#EDEDEB] hover:text-emerald-400 text-xs font-mono flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
                         title="Sblocca e rendi di nuovo disponibile"
                       >
                         <Unlock className="w-3.5 h-3.5 text-emerald-400" />
@@ -436,7 +436,7 @@ export const MasterCalendarControl: React.FC = () => {
 
       {/* LOWER SECTION: Weekly Standard Hours & Notice Configuration */}
       <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-sm bg-[#FF4D00]/10 border border-[#FF4D00]/30 flex items-center justify-center text-[#FF4D00]">
               <Clock className="w-5 h-5" />
@@ -520,7 +520,7 @@ export const MasterCalendarControl: React.FC = () => {
             <label className="block text-xs font-mono uppercase text-[#888885] mb-2">
               Fasce Orarie Settimanali Attive
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {editableSlots.map(slot => {
                 const isEnabled = slot.enabled !== false;
                 return (
@@ -555,7 +555,7 @@ export const MasterCalendarControl: React.FC = () => {
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+              className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Save className="w-4 h-4 stroke-[2.5]" />
               <span>Salva Impostazioni Orari & Avvisi</span>
