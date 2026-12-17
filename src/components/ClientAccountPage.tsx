@@ -2924,10 +2924,16 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
 
  {/* Download Confirmation timestamp details */}
  {isDrive && isConfirmed && file.lastDownloadedAt && (
- <div className="text-[10px] font-mono text-emerald-400/90 bg-emerald-950/40 px-2.5 py-1.5 rounded-lg border border-emerald-500/20 flex items-center gap-1.5">
+ <div className="text-[10px] font-mono text-emerald-400/90 bg-emerald-950/40 px-2.5 py-1.5 rounded-sm border border-emerald-500/20 flex flex-col gap-1">
+ <div className="flex items-center gap-1.5">
  <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
  <span>
  Ultimo scaricamento verificato il {new Date(file.lastDownloadedAt).toLocaleDateString('it-IT')} alle ore {new Date(file.lastDownloadedAt).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
+ </span>
+ </div>
+ <span className="text-[9.5px] text-[#FF4D00]">
+ Eliminazione automatica dal database dopo 48h dal primo download
+ {file.expiresAt ? ` (${new Date(file.expiresAt).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})` : ''}
  </span>
  </div>
  )}

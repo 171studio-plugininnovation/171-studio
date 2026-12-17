@@ -1508,6 +1508,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     let unsubUsers: (() => void) | undefined;
     let unsubActivities: (() => void) | undefined;
     let unsubSupportThreads: (() => void) | undefined;
+    let unsubClientDeliveries: (() => void) | undefined;
 
     // Public zero-PII booked slots projection (always subscribed for calendar availability)
     try {
@@ -1593,6 +1594,31 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           });
         }, () => {});
       } catch {}
+
+      try {
+        unsubClientDeliveries = onSnapshot(scopedQuery('client_deliveries'), (snap) => {
+          const nowMs = Date.now();
+          const remoteAll: ClientFileItem[] = snap.docs.map((d) => d.data() as ClientFileItem);
+          const activeRemote: ClientFileItem[] = [];
+          remoteAll.forEach((item) => {
+            const expMs = item.expiresAt
+              ? new Date(item.expiresAt).getTime()
+              : (item.firstDownloadedAt || (item.deliveryStatus === 'download_confermato' ? item.lastDownloadedAt : undefined))
+                ? new Date((item.firstDownloadedAt || item.lastDownloadedAt)!).getTime() + 48 * 60 * 60 * 1000
+                : NaN;
+            if (!Number.isNaN(expMs) && nowMs >= expMs) {
+              deleteDoc(doc(db, 'client_deliveries', item.id)).catch(() => {});
+            } else {
+              activeRemote.push(item);
+            }
+          });
+          setClientFiles((prev) => {
+            const remoteIds = new Set(activeRemote.map((f) => f.id));
+            const localOnly = prev.filter((f) => !remoteIds.has(f.id) && !f.isDriveDelivery && f.id.startsWith('file-'));
+            return [...activeRemote, ...localOnly].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          });
+        }, () => {});
+      } catch {}
     }
 
     if (isMasterSession) {
@@ -1643,6 +1669,7 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (unsubUsers) unsubUsers();
       if (unsubActivities) unsubActivities();
       if (unsubSupportThreads) unsubSupportThreads();
+      if (unsubClientDeliveries) unsubClientDeliveries();
     };
   }, [firebaseUser]);
 
@@ -3062,10 +3089,58 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const deleteClientFile = (id: string) => {
     const target = clientFiles.find((f) => f.id === id);
     setClientFiles((prev) => prev.filter((f) => f.id !== id));
+    deleteDoc(doc(db, 'client_deliveries', id)).catch(() => {});
     if (target) {
       logActivity('CMS_EDIT', `File rimosso dall'area cliente: ${target.fileName}`);
     }
   };
+
+  // Auto-delete master/mp3 deliveries 48 hours (2 days) after first download
+  useEffect(() => {
+    const RETENTION_MS = 48 * 60 * 60 * 1000;
+    const runRetentionSweep = () => {
+      const nowMs = Date.now();
+      setClientFiles((prev) => {
+        let changed = false;
+        const kept = prev.filter((item) => {
+          const anchorIso = item.firstDownloadedAt || (item.deliveryStatus === 'download_confermato' ? item.lastDownloadedAt : undefined);
+          const expMs = item.expiresAt
+            ? new Date(item.expiresAt).getTime()
+            : anchorIso
+              ? new Date(anchorIso).getTime() + RETENTION_MS
+              : NaN;
+          if (!Number.isNaN(expMs) && nowMs >= expMs) {
+            changed = true;
+            deleteDoc(doc(db, 'client_deliveries', item.id)).catch(() => {});
+            return false;
+          }
+          return true;
+        });
+        return changed ? kept : prev;
+      });
+
+      setBookings((prev) => {
+        let changed = false;
+        const next = prev.map((b) => {
+          if (b.driveDeliveryUrl && b.driveDownloadedAt) {
+            const dlMs = new Date(b.driveDownloadedAt).getTime();
+            if (!Number.isNaN(dlMs) && nowMs - dlMs >= RETENTION_MS) {
+              changed = true;
+              const cleaned = { ...b, driveDeliveryUrl: '', driveDeliveryTitle: '' };
+              setDoc(doc(db, 'bookings', b.id), { driveDeliveryUrl: '', driveDeliveryTitle: '' }, { merge: true }).catch(() => {});
+              return cleaned;
+            }
+          }
+          return b;
+        });
+        return changed ? next : prev;
+      });
+    };
+
+    runRetentionSweep();
+    const timer = window.setInterval(runRetentionSweep, 15 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   /**
    * Master Google Drive Delivery:
@@ -3139,11 +3214,15 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     let updatedFile: ClientFileItem | undefined;
     if (target) {
+      const firstDlAt = target.firstDownloadedAt || nowIso;
+      const expiresAt = target.expiresAt || new Date(new Date(firstDlAt).getTime() + 48 * 60 * 60 * 1000).toISOString();
       updatedFile = {
         ...target,
         deliveryStatus: 'download_confermato',
         downloadCount: (target.downloadCount || 0) + 1,
+        firstDownloadedAt: firstDlAt,
         lastDownloadedAt: nowIso,
+        expiresAt,
         lastDownloadedBy: downloadedBy,
         downloadConfirmationLogs: [newLog, ...(target.downloadConfirmationLogs || [])],
       };

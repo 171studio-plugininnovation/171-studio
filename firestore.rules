@@ -365,8 +365,8 @@ service cloud.firestore {
           'id', 'userId', 'userEmail', 'userName', 'bookingOrderCode',
           'fileName', 'fileSize', 'fileType', 'uploadedBy', 'notes',
           'downloadUrl', 'driveUrl', 'isDriveDelivery', 'deliveryStatus',
-          'downloadCount', 'lastDownloadedAt', 'lastDownloadedBy',
-          'downloadConfirmationLogs', 'createdAt'
+          'downloadCount', 'firstDownloadedAt', 'lastDownloadedAt', 'lastDownloadedBy',
+          'expiresAt', 'downloadConfirmationLogs', 'createdAt'
         ]) &&
         data.keys().hasAll(['id', 'userEmail', 'fileName']) &&
         validString(data.id, 1, 100) &&
@@ -375,6 +375,8 @@ service cloud.firestore {
         validOptionalString(data, 'notes', 2000) &&
         validOptionalString(data, 'downloadUrl', 1000) &&
         validOptionalString(data, 'driveUrl', 1000) &&
+        validOptionalString(data, 'firstDownloadedAt', 64) &&
+        validOptionalString(data, 'expiresAt', 64) &&
         (!('downloadConfirmationLogs' in data) || (data.downloadConfirmationLogs is list && data.downloadConfirmationLogs.size() <= 100));
     }
 
@@ -621,8 +623,18 @@ service cloud.firestore {
     // Client deliveries & stems
     match /client_deliveries/{deliveryId} {
       allow read: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
-      allow create, update: if isMaster() && isValidClientDelivery(request.resource.data);
-      allow delete: if isMaster();
+      allow create: if isMaster() && isValidClientDelivery(request.resource.data);
+      allow update: if isValidClientDelivery(request.resource.data) && (
+        isMaster() || (
+          isTokenEmailOwner(resource.data.userEmail) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'deliveryStatus', 'downloadCount', 'firstDownloadedAt',
+            'lastDownloadedAt', 'lastDownloadedBy', 'expiresAt',
+            'downloadConfirmationLogs'
+          ])
+        )
+      );
+      allow delete: if isMaster() || isTokenEmailOwner(resource.data.userEmail);
     }
 
     // Dedicated voucher redemptions audit

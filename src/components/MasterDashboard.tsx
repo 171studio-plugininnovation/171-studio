@@ -6425,12 +6425,18 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
 
  {/* Confirmation Timestamp Details */}
  {isConfirmed && file.lastDownloadedAt && (
- <div className="p-2.5 rounded-sm bg-emerald-950/40 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 flex items-center justify-between">
+ <div className="p-2.5 rounded-sm bg-emerald-950/40 border border-emerald-500/30 text-[11px] font-mono text-emerald-300 space-y-1">
+ <div className="flex items-center justify-between gap-2">
  <span>Data e Ora di Scaricamento:</span>
  <strong>
  {new Date(file.lastDownloadedAt).toLocaleDateString('it-IT')} alle {new Date(file.lastDownloadedAt).toLocaleTimeString('it-IT')}
  {file.lastDownloadedBy ? ` (${file.lastDownloadedBy})` : ''}
  </strong>
+ </div>
+ <div className="text-[10px] text-[#FF4D00]">
+ Auto-eliminazione dal database dopo 48h dal primo download
+ {file.expiresAt ? ` • Scade il ${new Date(file.expiresAt).toLocaleString('it-IT')}` : ''}
+ </div>
  </div>
  )}
  </div>

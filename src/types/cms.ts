@@ -729,7 +729,9 @@ export interface ClientFileItem {
   isDriveDelivery?: boolean;
   deliveryStatus?: 'in_attesa_download' | 'download_confermato';
   downloadCount?: number;
+  firstDownloadedAt?: string;
   lastDownloadedAt?: string;
+  expiresAt?: string;
   lastDownloadedBy?: 'cliente' | 'master';
   downloadConfirmationLogs?: Array<{
     timestamp: string;
