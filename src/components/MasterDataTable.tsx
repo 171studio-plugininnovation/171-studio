@@ -57,37 +57,37 @@ export function MasterDataTable<T extends object>({
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#888885] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={globalFilter ?? ''}
             onChange={(e) => setGlobalFilter(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-xs font-mono text-white placeholder:text-neutral-500 outline-none focus:border-amber-500/60"
+            className="w-full pl-9 pr-3 py-2 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-xs font-mono text-[#EDEDEB] placeholder:text-[#888885] outline-none focus:border-[#FF4D00]"
           />
         </div>
-        <span className="text-[11px] font-mono text-neutral-500">
+        <span className="text-[11px] font-mono text-[#888885]">
           {table.getFilteredRowModel().rows.length} risultati
         </span>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-800 bg-neutral-950/70">
+      <div className="overflow-x-auto rounded-sm border border-white/[0.12] bg-[#0A0A0A]">
         <table className="w-full text-left border-collapse">
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-b border-neutral-800 bg-neutral-900/60">
+              <tr key={headerGroup.id} className="border-b border-white/[0.12] bg-[#141414]">
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
-                    className={`px-3.5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-neutral-400 select-none ${
-                      header.column.getCanSort() ? 'cursor-pointer hover:text-white' : ''
+                    className={`px-3.5 py-2.5 text-[10px] font-mono uppercase tracking-wider text-[#888885] select-none ${
+                      header.column.getCanSort() ? 'cursor-pointer hover:text-[#EDEDEB]' : ''
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
                       {flexRender(header.column.columnDef.header, header.getContext())}
                       {header.column.getCanSort() && (
-                        <ArrowUpDown className="w-3 h-3 text-neutral-600" />
+                        <ArrowUpDown className="w-3 h-3 text-[#888885]" />
                       )}
                     </div>
                   </th>
@@ -95,18 +95,18 @@ export function MasterDataTable<T extends object>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-neutral-800/70 text-xs">
+          <tbody className="divide-y divide-white/[0.12] text-xs">
             {table.getRowModel().rows.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-8 text-center font-mono text-neutral-500">
+                <td colSpan={columns.length} className="px-4 py-8 text-center font-mono text-[#888885]">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-neutral-900/40 transition-colors">
+                <tr key={row.id} className="hover:bg-[#141414] transition-colors">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-3.5 py-2.5 text-neutral-200 align-middle">
+                    <td key={cell.id} className="px-3.5 py-2.5 text-[#EDEDEB] align-middle">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
@@ -118,7 +118,7 @@ export function MasterDataTable<T extends object>({
       </div>
 
       {table.getPageCount() > 1 && (
-        <div className="flex items-center justify-between text-xs font-mono text-neutral-400">
+        <div className="flex items-center justify-between text-xs font-mono text-[#888885]">
           <span>
             Pagina {table.getState().pagination.pageIndex + 1} di {table.getPageCount()}
           </span>
@@ -127,7 +127,7 @@ export function MasterDataTable<T extends object>({
               type="button"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              className="p-1.5 rounded-lg border border-neutral-800 bg-neutral-950 disabled:opacity-40 hover:border-neutral-700 cursor-pointer"
+              className="p-1.5 rounded-sm border border-white/[0.12] bg-[#141414] text-[#EDEDEB] disabled:opacity-40 hover:border-[#FF4D00]/50 cursor-pointer"
               aria-label="Pagina precedente"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -136,7 +136,7 @@ export function MasterDataTable<T extends object>({
               type="button"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              className="p-1.5 rounded-lg border border-neutral-800 bg-neutral-950 disabled:opacity-40 hover:border-neutral-700 cursor-pointer"
+              className="p-1.5 rounded-sm border border-white/[0.12] bg-[#141414] text-[#EDEDEB] disabled:opacity-40 hover:border-[#FF4D00]/50 cursor-pointer"
               aria-label="Pagina successiva"
             >
               <ChevronRight className="w-3.5 h-3.5" />

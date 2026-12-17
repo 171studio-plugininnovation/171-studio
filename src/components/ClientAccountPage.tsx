@@ -1263,7 +1263,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  </div>
 
  {order.paymentStatus !== 'saldato' && (
- <div className="space-y-2 mt-2 pt-2 border-t border-amber-900/40">
+ <div className="space-y-2 mt-2 pt-2 border-t border-white/[0.12]">
  <a
  href={order.paypalPaymentUrl || `https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=${encodeURIComponent(STUDIO_PAYPAL_EMAIL)}&currency_code=EUR&amount=${order.totalAmount.toFixed(2)}&item_name=${encodeURIComponent(`171 Studio - The God Cypher (#${order.orderCode})`)}`}
  target="_blank"
@@ -1468,7 +1468,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase border ${
  order.paymentStatus === 'saldato'
  ? 'bg-emerald-950 text-emerald-300 border-emerald-700/60'
- : 'bg-[#141414] text-[#FF4D00] border-amber-700/60'
+ : 'bg-[#141414] text-[#FF4D00] border-[#FF4D00]/60'
  }`}>
  {order.paymentStatus === 'saldato' ? '✓ Download Sbloccato' : '🔒 Download Bloccato'}
  </span>
@@ -1551,7 +1551,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.12] pb-4">
  <div className="flex items-start gap-3">
  <div className="w-11 h-11 bg-[#FF4D00]/10 border border-[#FF4D00]/50 flex items-center justify-center text-[#FF4D00] shrink-0">
- <Heart className="w-5 h-5 fill-amber-400" />
+ <Heart className="w-5 h-5 fill-[#FF4D00]" />
  </div>
  <div>
  <span className="text-[10px] font-mono uppercase tracking-widest text-[#FF4D00] font-bold block">
@@ -2826,7 +2826,7 @@ Data: ${new Date(file.createdAt).toLocaleString('it-IT')}
  key={file.id}
  className={`p-5 bg-[#0A0A0A] border transition-all flex flex-col justify-between gap-4 ${
  isNewUpload
- ? 'border-[#FF4D00]/50 ring-1 ring-amber-500/30'
+ ? 'border-[#FF4D00]/50 ring-1 ring-[#FF4D00]/30'
  : isDrive
  ? 'border-emerald-500/40 hover:border-emerald-400/70 '
  : 'border-white/[0.12] hover:border-white/[0.12]'

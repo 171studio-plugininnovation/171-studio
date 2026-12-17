@@ -621,21 +621,11 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
 
             {/* Center 3D Metallic Logo + Enter CTA */}
             <div className="relative z-20 flex flex-col items-center text-center w-full max-w-2xl my-auto py-2 sm:py-4">
-              <div ref={logoWrapRef} className="mb-2 sm:mb-3 flex items-center justify-center">
+              <div ref={logoWrapRef} className="mb-5 sm:mb-7 flex items-center justify-center">
                 <div className="scale-[0.78] sm:scale-[0.84]">
                   <Logo3D size="lg" spinSpeed={0.55} onClick={handleEnterSite} />
                 </div>
               </div>
-
-              <p className="relative z-20 mt-3 sm:mt-4 bg-[#0A0A0A]/90 border border-white/[0.12] px-4 py-1.5 text-base sm:text-2xl font-heading font-black uppercase tracking-wider text-[#EDEDEB] max-w-xs sm:max-w-lg mb-5 sm:mb-8 leading-snug">
-                {!siteContent.heroTagline ||
-                siteContent.heroTagline.toLowerCase().includes('acustica trattata') ||
-                siteContent.heroTagline.toLowerCase().includes('acusticamente trattat') ||
-                siteContent.heroTagline === 'La tua voce merita un suono che resta. Entra, registra, lascia il segno.' ||
-                siteContent.heroTagline === 'Entra. Registra. Lascia il segno.'
-                  ? "A MESSINA NON C'È NENTI."
-                  : siteContent.heroTagline}
-              </p>
 
               <button
                 type="button"

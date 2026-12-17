@@ -234,10 +234,10 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
   if (!plugin) {
     return (
       <div className="min-h-screen pt-28 pb-16 px-4 text-center">
-        <p className="text-neutral-400">Plugin non trovato.</p>
+        <p className="text-[#888885]">Plugin non trovato.</p>
         <button
           onClick={onBack}
-          className="mt-4 px-4 py-2 rounded-xl bg-amber-500 text-black font-bold font-mono"
+          className="mt-4 px-4 py-2 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-bold font-mono cursor-pointer transition-colors"
         >
           Torna ai plugin
         </button>
@@ -248,19 +248,19 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
   return (
     <div className="relative min-h-screen pt-20 sm:pt-24 md:pt-28 pb-16 sm:pb-20 px-3.5 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-in fade-in duration-300">
       
-      {/* Top Breadcrumb & Actions Bar (Waves / UAD Style) */}
-      <div className="flex items-center justify-between gap-3 pb-4 sm:pb-6 mb-6 sm:mb-8 border-b border-neutral-800/80">
-        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-neutral-400 min-w-0">
+      {/* Top Breadcrumb & Actions Bar */}
+      <div className="flex items-center justify-between gap-3 pb-4 sm:pb-6 mb-6 sm:mb-8 border-b border-white/[0.12]">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-[#888885] min-w-0">
           <button
             type="button"
             onClick={onBack}
-            className="hover:text-amber-400 transition-colors cursor-pointer flex items-center gap-1 shrink-0 font-bold"
+            className="hover:text-[#FF4D00] transition-colors cursor-pointer flex items-center gap-1 shrink-0 font-bold"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#FF4D00]" />
             <span className="hidden xs:inline">Catalogo</span> Plugin
           </button>
-          <span className="text-neutral-600">/</span>
-          <span className="text-amber-300 font-bold font-heading truncate max-w-[150px] xs:max-w-[220px] sm:max-w-none">
+          <span className="text-[#888885]/50">/</span>
+          <span className="text-[#FF4D00] font-bold font-heading truncate max-w-[150px] xs:max-w-[220px] sm:max-w-none">
             {plugin.name}
           </span>
         </div>
@@ -269,37 +269,37 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="hidden sm:flex px-3.5 py-1.5 rounded-xl bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-700/80 text-xs font-mono text-neutral-300 hover:text-white items-center gap-2 transition-all cursor-pointer shadow-sm"
+            className="hidden sm:flex px-3.5 py-1.5 rounded-sm bg-[#141414] hover:bg-[#1C1C1C] border border-white/[0.12] text-xs font-mono text-[#EDEDEB] hover:text-white items-center gap-2 transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-amber-400" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#FF4D00]" />
             <span>Tutti i Plugin</span>
           </button>
 
           <button
             type="button"
             onClick={handleCopyLink}
-            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-700/80 text-[11px] sm:text-xs font-mono text-neutral-300 hover:text-amber-300 flex items-center gap-1.5 transition-all cursor-pointer shadow-sm shrink-0"
+            className="px-2.5 sm:px-3 py-1.5 rounded-sm bg-[#141414] hover:bg-[#1C1C1C] border border-white/[0.12] text-[11px] sm:text-xs font-mono text-[#EDEDEB] hover:text-[#FF4D00] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
             title="Copia link della pagina plugin"
           >
-            {copiedLink ? <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 text-amber-400" />}
+            {copiedLink ? <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> : <Share2 className="w-3.5 h-3.5 text-[#FF4D00]" />}
             <span>{copiedLink ? 'Copiato!' : 'Condividi'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Flagship Hero (Waves Audio Product Hero Style) */}
+      {/* Main Flagship Hero */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start mb-10 sm:mb-14">
         
         {/* Left Column (6 cols): Large GUI Hardware Snapshot & Zoom Button */}
         <div className="lg:col-span-6 space-y-3.5 sm:space-y-4 w-full">
-          <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-2 border-amber-500/40 bg-gradient-to-b from-neutral-900 via-neutral-950 to-black p-2.5 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_30px_rgba(245,158,11,0.15)] group">
+          <div className="relative rounded-sm overflow-hidden border border-[#FF4D00]/40 bg-[#0A0A0A] p-2.5 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.9)] group">
             {/* Top hardware bar */}
-            <div className="flex items-center justify-between pb-2.5 sm:pb-3 px-1 sm:px-2 border-b border-neutral-800 text-[10px] sm:text-[11px] font-mono text-neutral-400">
+            <div className="flex items-center justify-between pb-2.5 sm:pb-3 px-1 sm:px-2 border-b border-white/[0.12] text-[10px] sm:text-[11px] font-mono text-[#888885]">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                <span className="font-bold text-white tracking-wider truncate">{plugin.name} GUI</span>
+                <span className="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-[#FF4D00] animate-pulse shrink-0" />
+                <span className="font-bold text-[#EDEDEB] tracking-wider truncate">{plugin.name} GUI</span>
               </div>
-              <span className="text-amber-400/90 text-[9px] sm:text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 shrink-0">
+              <span className="text-[#FF4D00] text-[9px] sm:text-[10px] font-mono px-2 py-0.5 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40 shrink-0">
                 FOTOREALISTICA 60 FPS
               </span>
             </div>
@@ -307,7 +307,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             {/* GUI Image */}
             <div 
               onClick={() => setPreviewModalOpen(true)}
-              className="relative mt-2.5 sm:mt-3 rounded-xl sm:rounded-2xl overflow-hidden bg-neutral-950 aspect-[16/10] sm:aspect-[1024/571] flex items-center justify-center cursor-pointer shadow-inner p-1 sm:p-2 group/img"
+              className="relative mt-2.5 sm:mt-3 rounded-sm overflow-hidden bg-[#141414] border border-white/[0.12] aspect-[16/10] sm:aspect-[1024/571] flex items-center justify-center cursor-pointer shadow-inner p-1 sm:p-2 group/img"
             >
               <img
                 src={getAssetUrl(plugin.imageUrl || '/assets/plugins/171EasyVoice_GUI.png')}
@@ -322,9 +322,9 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                   e.stopPropagation();
                   setPreviewModalOpen(true);
                 }}
-                className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-black/85 hover:bg-black text-amber-300 hover:text-amber-200 border border-amber-500/40 text-[10.5px] sm:text-xs font-mono flex items-center gap-1.5 backdrop-blur-md transition-all shadow-xl cursor-pointer"
+                className="absolute bottom-2 sm:bottom-3 right-2 sm:right-3 px-2.5 sm:px-3 py-1.5 rounded-sm bg-[#0A0A0A] hover:bg-[#141414] text-[#FF4D00] border border-[#FF4D00]/40 text-[10.5px] sm:text-xs font-mono flex items-center gap-1.5 transition-colors shadow-xl cursor-pointer"
               >
-                <Eye className="w-3.5 h-3.5 text-amber-400" />
+                <Eye className="w-3.5 h-3.5 text-[#FF4D00]" />
                 <span className="hidden xs:inline">Ingrandisci Schermo HD</span>
                 <span className="xs:hidden">Zoom HD</span>
               </button>
@@ -332,34 +332,34 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
 
             {/* Technical Highlights Badges below GUI */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 pt-2.5 sm:pt-3">
-              <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
-                <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">FORMATI</span>
-                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-neutral-200 truncate block">
+              <div className="p-2 sm:p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] text-center">
+                <span className="text-[8.5px] sm:text-[9px] font-mono text-[#888885] uppercase block">FORMATI</span>
+                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-[#EDEDEB] truncate block">
                   {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).formats}
                 </span>
               </div>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
-                <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">LATENZA</span>
+              <div className="p-2 sm:p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] text-center">
+                <span className="text-[8.5px] sm:text-[9px] font-mono text-[#888885] uppercase block">LATENZA</span>
                 <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-emerald-400 truncate block">
                   {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).latencyLabel}
                 </span>
               </div>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
-                <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">CPU GUARD</span>
-                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-blue-400 truncate block">FTZ / DAZ</span>
+              <div className="p-2 sm:p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] text-center">
+                <span className="text-[8.5px] sm:text-[9px] font-mono text-[#888885] uppercase block">CPU GUARD</span>
+                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-[#EDEDEB] truncate block">FTZ / DAZ</span>
               </div>
-              <div className="p-2 sm:p-2.5 rounded-xl bg-neutral-950/80 border border-neutral-800 text-center">
-                <span className="text-[8.5px] sm:text-[9px] font-mono text-neutral-500 uppercase block">PRECISIONE</span>
-                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-amber-400 truncate block">64-bit Audio</span>
+              <div className="p-2 sm:p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] text-center">
+                <span className="text-[8.5px] sm:text-[9px] font-mono text-[#888885] uppercase block">PRECISIONE</span>
+                <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-[#FF4D00] truncate block">64-bit Audio</span>
               </div>
             </div>
 
             {/* DSP Architecture telemetry banner */}
-            <div className="mt-2.5 sm:mt-3 p-3 rounded-xl sm:rounded-2xl bg-neutral-950/80 border border-neutral-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-neutral-400">
+            <div className="mt-2.5 sm:mt-3 p-3 rounded-sm bg-[#141414] border border-white/[0.12] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-[#888885]">
               <span className="flex items-start sm:items-center gap-2 min-w-0">
-                <Radio className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+                <Radio className="w-3.5 h-3.5 text-[#FF4D00] shrink-0 mt-0.5 sm:mt-0" />
                 <span className="break-words">
-                  Architettura: <strong className="text-white font-medium">{plugin.badge}</strong>
+                  Architettura: <strong className="text-[#EDEDEB] font-medium">{plugin.badge}</strong>
                 </span>
               </span>
               <span className="text-emerald-400 font-semibold text-[10px] sm:text-[11px] flex items-center gap-1 shrink-0 self-end sm:self-auto">
@@ -380,22 +380,22 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           <div className="space-y-3">
             {/* Badges & Status */}
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[9px] sm:text-[10px] font-mono font-bold text-amber-400 tracking-wider uppercase px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/30 break-words">
+              <span className="text-[9px] sm:text-[10px] font-mono font-bold text-[#FF4D00] tracking-wider uppercase px-2.5 py-1 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40 break-words">
                 {plugin.badge}
               </span>
               {plugin.isNewRelease && (
-                <span className="text-[9px] sm:text-[10px] font-mono font-black px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/25 to-red-500/25 text-amber-300 border border-amber-500/60 flex items-center gap-1.5 shadow-sm animate-pulse">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-[9px] sm:text-[10px] font-mono font-black px-2.5 sm:px-3 py-1 rounded-sm bg-[#E52521]/20 text-[#FF4D00] border border-[#E52521]/50 flex items-center gap-1.5 animate-pulse">
+                  <Flame className="w-3.5 h-3.5 text-[#E52521]" />
                   <span>{plugin.newReleaseTag || 'MAJOR UPDATE V2.0.0 (4 NOV)'}</span>
                 </span>
               )}
               {isLocked ? (
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2.5 sm:px-3 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/35 flex items-center gap-1.5 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2.5 sm:px-3 py-1 rounded-sm bg-[#FF4D00]/15 text-[#FF4D00] border border-[#FF4D00]/40 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] animate-pulse" />
                   <span>SETTIMANA {plugin.unlockWeek || 1} • SBLOCCO IN ARRIVO</span>
                 </span>
               ) : (
-                <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 shadow-sm">
+                <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2.5 sm:px-3 py-1 rounded-sm bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>SBLOCCATO • DOWNLOAD GRATUITO</span>
                 </span>
@@ -403,18 +403,18 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             </div>
 
             {/* Title */}
-            <h1 className="font-heading font-black text-2xl sm:text-4xl lg:text-5xl text-white tracking-tight break-words">
+            <h1 className="font-heading font-black text-2xl sm:text-4xl lg:text-5xl text-[#EDEDEB] tracking-tight break-words">
               {plugin.name}
             </h1>
 
             {/* Version & Date */}
-            <div className="flex items-center gap-2 sm:gap-3 flex-wrap text-[11px] sm:text-xs font-mono text-neutral-300">
-              <span className="px-2.5 py-1 rounded-lg bg-neutral-900 border border-neutral-700/80 font-bold text-amber-300">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap text-[11px] sm:text-xs font-mono text-[#EDEDEB]">
+              <span className="px-2.5 py-1 rounded-sm bg-[#141414] border border-white/[0.12] font-bold text-[#FF4D00]">
                 {plugin.version || 'v2.0.0 (4 Nov 2026)'}
               </span>
-              <span className="text-neutral-500 hidden sm:inline">•</span>
-              <span className="text-neutral-400">Release: {plugin.changelog?.[0]?.date ? `${plugin.changelog[0].date} • ${plugin.newReleaseTag || plugin.changelog[0].version}` : (plugin.version || 'Nov 2026')}</span>
-              <span className="text-neutral-500 hidden sm:inline">•</span>
+              <span className="text-[#888885] hidden sm:inline">•</span>
+              <span className="text-[#888885]">Release: {plugin.changelog?.[0]?.date ? `${plugin.changelog[0].date} • ${plugin.newReleaseTag || plugin.changelog[0].version}` : (plugin.version || 'Nov 2026')}</span>
+              <span className="text-[#888885] hidden sm:inline">•</span>
               <span className="text-emerald-400 font-semibold flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
                 <span>Freeware Illimitato</span>
@@ -425,25 +425,25 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             <div className="flex items-center gap-2 sm:gap-2.5 pt-1 text-[11px] sm:text-xs font-mono flex-wrap">
               {(!reviewCount || reviewCount === 0) ? (
                 <div className="flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center gap-0.5 text-neutral-700">
+                  <div className="flex items-center gap-0.5 text-white/15">
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className="w-3.5 h-3.5 text-neutral-700" />
+                      <Star key={s} className="w-3.5 h-3.5 text-white/15" />
                     ))}
                   </div>
-                  <span className="text-neutral-400 font-semibold">Nessuna recensione</span>
-                  <span className="text-neutral-600">•</span>
+                  <span className="text-[#888885] font-semibold">Nessuna recensione</span>
+                  <span className="text-[#888885]/50">•</span>
                   <button
                     type="button"
                     onClick={() => setActiveTab('feedback')}
-                    className="text-amber-400 hover:text-amber-300 underline font-medium cursor-pointer"
+                    className="text-[#FF4D00] hover:text-[#E52521] underline font-medium cursor-pointer"
                   >
                     Sii il primo a recensire
                   </button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-bold text-white">{averageRating?.toFixed(1)}</span>
-                  <div className="flex items-center gap-0.5 text-amber-400">
+                  <span className="text-sm font-bold text-[#EDEDEB]">{averageRating?.toFixed(1)}</span>
+                  <div className="flex items-center gap-0.5 text-[#FF4D00]">
                     {[1, 2, 3, 4, 5].map((starIdx) => {
                       const ratingVal = averageRating || 5;
                       const isFilled = ratingVal >= starIdx;
@@ -453,23 +453,23 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                           key={starIdx}
                           className={`w-3.5 h-3.5 ${
                             isFilled
-                              ? 'fill-amber-400 text-amber-400'
+                              ? 'fill-[#FF4D00] text-[#FF4D00]'
                               : isHalf
-                              ? 'fill-amber-400/50 text-amber-400'
-                              : 'text-neutral-700'
+                              ? 'fill-[#FF4D00]/50 text-[#FF4D00]'
+                              : 'text-white/15'
                           }`}
                         />
                       );
                     })}
                   </div>
-                  <span className="text-neutral-300 font-medium">
+                  <span className="text-[#EDEDEB] font-medium">
                     ({reviewCount} {reviewCount === 1 ? 'recensione' : 'recensioni'})
                   </span>
-                  <span className="text-neutral-600">•</span>
+                  <span className="text-[#888885]/50">•</span>
                   <button
                     type="button"
                     onClick={() => setActiveTab('feedback')}
-                    className="text-amber-400 hover:text-amber-300 underline font-medium cursor-pointer"
+                    className="text-[#FF4D00] hover:text-[#E52521] underline font-medium cursor-pointer"
                   >
                     Leggi recensioni o aggiungi la tua
                   </button>
@@ -479,18 +479,18 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           </div>
 
           {/* Description */}
-          <p className="text-sm sm:text-base md:text-lg text-neutral-200 font-light leading-relaxed">
+          <p className="text-sm sm:text-base md:text-lg text-[#EDEDEB]/85 font-light leading-relaxed">
             {plugin.description}
           </p>
 
-          {/* Dual Download Buttons Box (Waves Style Big Call-to-Action) */}
-          <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-900/90 border border-amber-500/40 shadow-2xl backdrop-blur-xl space-y-3.5 sm:space-y-4">
+          {/* Dual Download Buttons Box */}
+          <div className="p-4 sm:p-6 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/40 shadow-2xl space-y-3.5 sm:space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-heading font-black text-xs sm:text-sm uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                <Download className="w-4 h-4 text-amber-400" />
+              <span className="font-heading font-black text-xs sm:text-sm uppercase tracking-wider text-[#FF4D00] flex items-center gap-2">
+                <Download className="w-4 h-4 text-[#FF4D00]" />
                 <span>Download Diretto Ufficiale</span>
               </span>
-              <span className="text-[11px] sm:text-xs font-mono text-neutral-400">
+              <span className="text-[11px] sm:text-xs font-mono text-[#888885]">
                 {plugin.downloadCount > 0 ? `${plugin.downloadCount} download` : 'Pronto al download'}
               </span>
             </div>
@@ -501,7 +501,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => handleDownload('win')}
-                className="px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-black font-heading font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-between gap-3 shadow-lg shadow-amber-500/25 transition-all duration-200 cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
+                className="px-4 sm:px-5 py-3.5 sm:py-4 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-between gap-3 transition-colors duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-lg sm:text-xl">🪟</span>
@@ -514,7 +514,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     </span>
                   </div>
                 </div>
-                <span className="px-2 py-1 rounded-md bg-black/15 text-[10.5px] sm:text-[11px] font-mono font-bold shrink-0">
+                <span className="px-2 py-1 rounded-sm bg-black/15 text-[10.5px] sm:text-[11px] font-mono font-bold shrink-0">
                   {plugin.zipFileSize || '35 MB'}
                 </span>
               </button>
@@ -523,7 +523,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => handleDownload('mac')}
-                className="px-4 sm:px-5 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-700 hover:border-amber-500/50 text-white font-heading font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-between gap-3 transition-all duration-200 cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
+                className="px-4 sm:px-5 py-3.5 sm:py-4 rounded-sm bg-[#141414] hover:bg-[#1C1C1C] border border-white/[0.12] hover:border-[#FF4D00]/50 text-[#EDEDEB] font-heading font-black text-xs sm:text-sm uppercase tracking-wider flex items-center justify-between gap-3 transition-colors duration-200 cursor-pointer active:scale-[0.98]"
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-lg sm:text-xl">🍏</span>
@@ -531,52 +531,52 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     <span className="block text-xs font-black">
                       {currentUser ? 'SCARICA MACOS UNIVERSAL' : '🔒 REGISTRATI PER SCARICARE'}
                     </span>
-                    <span className="block text-[9.5px] sm:text-[10px] font-mono text-neutral-400">
+                    <span className="block text-[9.5px] sm:text-[10px] font-mono text-[#888885]">
                       {currentUser ? 'AU & VST3' : 'MACOS UNIVERSAL (ACCOUNT GRATUITO)'}
                     </span>
                   </div>
                 </div>
-                <span className="px-2 py-1 rounded-md bg-neutral-900 text-cyan-400 text-[10.5px] sm:text-[11px] font-mono font-bold border border-neutral-800 shrink-0">
+                <span className="px-2 py-1 rounded-sm bg-[#0A0A0A] text-[#FF4D00] text-[10.5px] sm:text-[11px] font-mono font-bold border border-white/[0.12] shrink-0">
                   {plugin.macZipFileSize || '21 MB'}
                 </span>
               </button>
             </div>
 
             {/* Quick 1-Click Copy Installation Directory Paths */}
-            <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black/90 border border-neutral-800 space-y-2">
-              <div className="flex items-center justify-between text-[10px] sm:text-[10.5px] font-mono text-neutral-400">
-                <span className="font-bold uppercase tracking-wider text-amber-400/90 flex items-center gap-1.5">
-                  <FileArchive className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <div className="p-3 sm:p-3.5 rounded-sm bg-[#141414] border border-white/[0.12] space-y-2">
+              <div className="flex items-center justify-between text-[10px] sm:text-[10.5px] font-mono text-[#888885]">
+                <span className="font-bold uppercase tracking-wider text-[#FF4D00] flex items-center gap-1.5">
+                  <FileArchive className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />
                   <span>PERCORSI STANDARD INSTALLAZIONE</span>
                 </span>
-                <span className="text-[9px] text-neutral-500 hidden xs:inline">Clicca per copiare</span>
+                <span className="text-[9px] text-[#888885] hidden xs:inline">Clicca per copiare</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono">
                 <button
                   type="button"
                   onClick={() => copyPath('C:\\Program Files\\Common Files\\VST3', 'win')}
-                  className="p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 hover:border-amber-500/40 text-left flex items-center justify-between gap-2 transition-all cursor-pointer min-w-0"
+                  className="p-2.5 rounded-sm bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] hover:border-[#FF4D00]/40 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer min-w-0"
                   title="Copia percorso cartella VST3 Windows"
                 >
                   <div className="min-w-0 flex-1 truncate">
-                    <span className="text-neutral-500 block text-[8px] sm:text-[8.5px] font-bold">CARTELLA WINDOWS VST3:</span>
-                    <span className="text-neutral-200 truncate block text-[9.5px] sm:text-[10px]">C:\Program Files\Common Files\VST3</span>
+                    <span className="text-[#888885] block text-[8px] sm:text-[8.5px] font-bold">CARTELLA WINDOWS VST3:</span>
+                    <span className="text-[#EDEDEB] truncate block text-[9.5px] sm:text-[10px]">C:\Program Files\Common Files\VST3</span>
                   </div>
-                  <span className="shrink-0 text-amber-400">
+                  <span className="shrink-0 text-[#FF4D00]">
                     {copiedPathWin ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => copyPath('~/Library/Audio/Plug-Ins/Components', 'mac')}
-                  className="p-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 hover:border-amber-500/40 text-left flex items-center justify-between gap-2 transition-all cursor-pointer min-w-0"
+                  className="p-2.5 rounded-sm bg-[#0A0A0A] hover:bg-[#1A1A1A] border border-white/[0.12] hover:border-[#FF4D00]/40 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer min-w-0"
                   title="Copia percorso cartella AU macOS"
                 >
                   <div className="min-w-0 flex-1 truncate">
-                    <span className="text-neutral-500 block text-[8px] sm:text-[8.5px] font-bold">CARTELLA MACOS AU / VST3:</span>
-                    <span className="text-neutral-200 truncate block text-[9.5px] sm:text-[10px]">~/Library/Audio/Plug-Ins/Components</span>
+                    <span className="text-[#888885] block text-[8px] sm:text-[8.5px] font-bold">CARTELLA MACOS AU / VST3:</span>
+                    <span className="text-[#EDEDEB] truncate block text-[9.5px] sm:text-[10px]">~/Library/Audio/Plug-Ins/Components</span>
                   </div>
-                  <span className="shrink-0 text-amber-400">
+                  <span className="shrink-0 text-[#FF4D00]">
                     {copiedPathMac ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </span>
                 </button>
@@ -584,15 +584,15 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             </div>
 
             {downloadSuccess && (
-              <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/60 text-emerald-300 text-xs font-mono flex items-center gap-2 animate-in fade-in duration-200">
+              <div className="p-3 rounded-sm bg-emerald-950/80 border border-emerald-500/60 text-emerald-300 text-xs font-mono flex items-center gap-2 animate-in fade-in duration-200">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Download avviato con successo! Estrai il file ZIP ed esegui l'installer o copia il file .vst3 nella cartella VST3 del tuo sistema.</span>
               </div>
             )}
 
             {/* Freeware statement & Coffee Pass button */}
-            <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono text-neutral-400 border-t border-neutral-800/80">
-              <span className="flex items-center gap-1.5 text-neutral-400">
+            <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 text-[11px] sm:text-xs font-mono text-[#888885] border-t border-white/[0.12]">
+              <span className="flex items-center gap-1.5 text-[#888885]">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Nessun DRM • Nessun iLok • 100% Gratuito</span>
               </span>
@@ -600,9 +600,9 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => setShowDonationModal(true)}
-                className="text-amber-400 hover:text-amber-300 underline font-semibold flex items-center gap-1 cursor-pointer"
+                className="text-[#FF4D00] hover:text-[#E52521] underline font-semibold flex items-center gap-1 cursor-pointer"
               >
-                <Heart className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20" />
+                <Heart className="w-3.5 h-3.5 text-[#FF4D00] fill-[#FF4D00]/20" />
                 <span>Supporta lo sviluppo (Early Pass)</span>
               </button>
             </div>
@@ -610,16 +610,16 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
         </div>
       </div>
 
-      {/* Segmented Navigation Tabs (Mobile & Tablet Touch Optimized) */}
-      <div className="mb-6 sm:mb-8 border-b border-neutral-800 pb-3">
+      {/* Segmented Navigation Tabs */}
+      <div className="mb-6 sm:mb-8 border-b border-white/[0.12] pb-3">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar -mx-3.5 px-3.5 sm:mx-0 sm:px-0 scroll-smooth">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
-            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-sm font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'overview'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25 font-black'
-                : 'bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800'
+                ? 'bg-[#FF4D00] text-[#0A0A0A] font-black'
+                : 'bg-[#141414] hover:bg-[#1C1C1C] text-[#EDEDEB] border border-white/[0.12]'
             }`}
           >
             <Sliders className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -629,23 +629,23 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('changelog')}
-            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-sm font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'changelog'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25 font-black'
-                : 'bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800'
+                ? 'bg-[#FF4D00] text-[#0A0A0A] font-black'
+                : 'bg-[#141414] hover:bg-[#1C1C1C] text-[#EDEDEB] border border-white/[0.12]'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" />
+            <Sparkles className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${activeTab === 'changelog' ? 'text-[#0A0A0A]' : 'text-[#FF4D00]'}`} />
             <span>Changelog {plugin.version || 'v2.2.0'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('tech')}
-            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-sm font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'tech'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25 font-black'
-                : 'bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800'
+                ? 'bg-[#FF4D00] text-[#0A0A0A] font-black'
+                : 'bg-[#141414] hover:bg-[#1C1C1C] text-[#EDEDEB] border border-white/[0.12]'
             }`}
           >
             <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -655,10 +655,10 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('specs')}
-            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-sm font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'specs'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25 font-black'
-                : 'bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800'
+                ? 'bg-[#FF4D00] text-[#0A0A0A] font-black'
+                : 'bg-[#141414] hover:bg-[#1C1C1C] text-[#EDEDEB] border border-white/[0.12]'
             }`}
           >
             <Shield className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -668,10 +668,10 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('feedback')}
-            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
+            className={`px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-sm font-heading font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 sm:gap-2 cursor-pointer ${
               activeTab === 'feedback'
-                ? 'bg-amber-500 text-black shadow-md shadow-amber-500/25 font-black'
-                : 'bg-neutral-900/80 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800'
+                ? 'bg-[#FF4D00] text-[#0A0A0A] font-black'
+                : 'bg-[#141414] hover:bg-[#1C1C1C] text-[#EDEDEB] border border-white/[0.12]'
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -686,11 +686,11 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
         {/* TAB 1: Overview */}
         {activeTab === 'overview' && (
           <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200">
-            <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-900/70 border border-neutral-800 space-y-3 sm:space-y-4">
-              <h3 className="font-heading font-black text-xl sm:text-2xl text-white">
+            <div className="p-4 sm:p-8 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-3 sm:space-y-4">
+              <h3 className="font-heading font-black text-xl sm:text-2xl text-[#EDEDEB]">
                 La Filosofia di {plugin.name}
               </h3>
-              <p className="text-neutral-300 font-light leading-relaxed text-sm sm:text-base">
+              <p className="text-[#888885] font-light leading-relaxed text-sm sm:text-base">
                 Progettato negli studi di 171 Studio a Messina, {plugin.name} nasce con un obiettivo chiaro: abbattere i tempi di mix e garantire il suono discografico con fedeltà analogica autentica e zero latenza. Nessun compromesso su allocazioni heap durante l'elaborazione del thread audio e protezione hardware immediata contro i numeri denormali su qualsiasi DAW contemporanea.
               </p>
             </div>
@@ -698,11 +698,11 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             {/* Key Technologies Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {plugin.technologies?.map((tech, i) => (
-                <div key={i} className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-neutral-950/80 border border-neutral-800 hover:border-amber-500/30 transition-all flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 mt-0.5 text-xs font-mono font-bold">
+                <div key={i} className="p-4 sm:p-5 rounded-sm bg-[#141414] border border-white/[0.12] hover:border-[#FF4D00]/40 transition-colors flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40 text-[#FF4D00] flex items-center justify-center shrink-0 mt-0.5 text-xs font-mono font-bold">
                     0{i + 1}
                   </div>
-                  <p className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#EDEDEB] font-light leading-relaxed">
                     {tech}
                   </p>
                 </div>
@@ -714,17 +714,17 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
         {/* TAB 2: Changelog & Nuove Funzioni/Fix */}
         {activeTab === 'changelog' && (
           <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-200">
-            <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-900/90 border border-amber-500/40 shadow-xl space-y-5 sm:space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-800">
+            <div className="p-4 sm:p-8 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/40 shadow-xl space-y-5 sm:space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.12]">
                 <div>
-                  <span className="text-[10px] sm:text-xs font-mono text-amber-400 uppercase tracking-widest block font-bold">
+                  <span className="text-[10px] sm:text-xs font-mono text-[#FF4D00] uppercase tracking-widest block font-bold">
                     {plugin.newReleaseTag || 'OFFICIAL RELEASE'} • {plugin.changelog?.[0]?.date || 'NOVEMBRE 2026'}
                   </span>
-                  <h3 className="font-heading font-black text-xl sm:text-2xl md:text-3xl text-white mt-1 break-words">
+                  <h3 className="font-heading font-black text-xl sm:text-2xl md:text-3xl text-[#EDEDEB] mt-1 break-words">
                     Changelog Dettagliato • {plugin.name} {plugin.version}
                   </h3>
                 </div>
-                <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10.5px] sm:text-xs font-mono font-bold self-start sm:self-auto shrink-0">
+                <span className="px-3 py-1 rounded-sm bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10.5px] sm:text-xs font-mono font-bold self-start sm:self-auto shrink-0">
                   PASS AUDIT DSP 100%
                 </span>
               </div>
@@ -732,11 +732,11 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               {plugin.changelog && plugin.changelog.length > 0 ? (
                 plugin.changelog.map((logItem, idx) => (
                   <div key={idx} className="space-y-5 sm:space-y-6">
-                    <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-black/60 border border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-                      <span className="font-heading font-bold text-base sm:text-lg text-amber-300 break-words">
+                    <div className="p-3.5 sm:p-4 rounded-sm bg-[#141414] border border-white/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                      <span className="font-heading font-bold text-base sm:text-lg text-[#FF4D00] break-words">
                         {logItem.title}
                       </span>
-                      <span className="text-[11px] sm:text-xs font-mono text-neutral-400 shrink-0">
+                      <span className="text-[11px] sm:text-xs font-mono text-[#888885] shrink-0">
                         Data: {logItem.date}
                       </span>
                     </div>
@@ -744,15 +744,15 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     {/* Features block */}
                     {logItem.features && logItem.features.length > 0 && (
                       <div className="space-y-2.5 sm:space-y-3">
-                        <h4 className="text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
-                          <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400" />
+                        <h4 className="text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-[#FF4D00] flex items-center gap-2">
+                          <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF4D00]" />
                           <span>Nuove Funzioni & Ottimizzazioni Hardware:</span>
                         </h4>
                         <div className="grid grid-cols-1 gap-2 pl-1 sm:pl-2">
                           {logItem.features.map((feat, fIdx) => (
-                            <div key={fIdx} className="flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-neutral-950/70 border border-neutral-800/80">
-                              <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-cyan-400 mt-1.5 shrink-0" />
-                              <span className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">
+                            <div key={fIdx} className="flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-sm bg-[#141414] border border-white/[0.12]">
+                              <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-[#FF4D00] mt-1.5 shrink-0" />
+                              <span className="text-xs sm:text-sm text-[#EDEDEB] font-light leading-relaxed">
                                 {feat}
                               </span>
                             </div>
@@ -770,9 +770,9 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                         </h4>
                         <div className="grid grid-cols-1 gap-2 pl-1 sm:pl-2">
                           {logItem.fixes.map((fx, fxIdx) => (
-                            <div key={fxIdx} className="flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-neutral-950/70 border border-emerald-500/20">
+                            <div key={fxIdx} className="flex items-start gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-sm bg-[#141414] border border-emerald-500/25">
                               <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
-                              <span className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">
+                              <span className="text-xs sm:text-sm text-[#EDEDEB] font-light leading-relaxed">
                                 {fx}
                               </span>
                             </div>
@@ -783,7 +783,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                   </div>
                 ))
               ) : (
-                <p className="text-xs sm:text-sm text-neutral-400 font-mono">
+                <p className="text-xs sm:text-sm text-[#888885] font-mono">
                   Release iniziale certificata conforme alle specifiche di produzione 171 Studio.
                 </p>
               )}
@@ -795,29 +795,29 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
         {activeTab === 'tech' && (
           <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-200">
             {/* Analog Hardware Signal Flow Diagram */}
-            <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-900/90 border border-amber-500/40 space-y-3.5 sm:space-y-4 shadow-xl">
+            <div className="p-4 sm:p-6 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/40 space-y-3.5 sm:space-y-4 shadow-xl">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
-                <span className="text-[10px] sm:text-xs font-mono font-bold text-amber-400 uppercase tracking-widest flex items-center gap-2">
-                  <Radio className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+                <span className="text-[10px] sm:text-xs font-mono font-bold text-[#FF4D00] uppercase tracking-widest flex items-center gap-2">
+                  <Radio className="w-3.5 h-3.5 text-[#FF4D00] animate-pulse shrink-0" />
                   <span>DIAGRAMMA DEL FLUSSO DI SEGNALE & TOPOLOGIA HARDWARE</span>
                 </span>
-                <span className="text-[9.5px] sm:text-[10px] font-mono text-neutral-400">
+                <span className="text-[9.5px] sm:text-[10px] font-mono text-[#888885]">
                   {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).topology} • {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).latencyLabel}
                 </span>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-center font-mono">
                 {(PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).signalFlow.map((stage, idx) => {
                   const stageColors = [
-                    'border-neutral-800 text-white',
-                    'border-amber-500/30 text-amber-300',
+                    'border-white/[0.12] text-[#EDEDEB]',
+                    'border-[#FF4D00]/40 text-[#FF4D00]',
                     'border-emerald-500/30 text-emerald-400',
-                    'border-cyan-500/30 text-cyan-400',
+                    'border-[#E52521]/40 text-[#E52521]',
                   ];
                   return (
-                    <div key={stage} className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl bg-black border relative ${stageColors[idx] || 'border-neutral-800 text-white'}`}>
-                      <span className="text-[8px] sm:text-[8.5px] text-neutral-500 uppercase block">STAGE 0{idx + 1}</span>
+                    <div key={stage} className={`p-2.5 sm:p-3.5 rounded-sm bg-[#141414] border relative ${stageColors[idx] || 'border-white/[0.12] text-[#EDEDEB]'}`}>
+                      <span className="text-[8px] sm:text-[8.5px] text-[#888885] uppercase block">STAGE 0{idx + 1}</span>
                       <span className="text-[11px] sm:text-xs font-bold block mt-0.5 break-words">{stage}</span>
-                      <span className="text-[8.5px] sm:text-[9.5px] text-neutral-400 block mt-1 truncate">
+                      <span className="text-[8.5px] sm:text-[9.5px] text-[#888885] block mt-1 truncate">
                         {idx === 0 ? 'Input Conditioning' : idx === 3 ? 'Output Safety' : (PLUGIN_TOPOLOGY_MAP[plugin.id] || DEFAULT_TOPOLOGY_META).oversampling}
                       </span>
                     </div>
@@ -826,22 +826,22 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               </div>
             </div>
 
-            <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-900/80 border border-neutral-800 space-y-3 sm:space-y-4">
-              <h3 className="font-heading font-black text-xl sm:text-2xl text-white">
+            <div className="p-4 sm:p-8 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-3 sm:space-y-4">
+              <h3 className="font-heading font-black text-xl sm:text-2xl text-[#EDEDEB]">
                 Architettura Hardware Modellata
               </h3>
-              <p className="text-neutral-300 font-light leading-relaxed text-xs sm:text-sm">
+              <p className="text-[#888885] font-light leading-relaxed text-xs sm:text-sm">
                 Tutti i moduli DSP di 171 Studio operano a 64-bit in virgola mobile a doppia precisione. L'elaborazione non introduce sfasamenti parassiti e implementa la tecnologia State Variable Filter (SVF) Zero-Delay Feedback (ZDF) con risposte d'impulso prive di cramp spettrale alle alte frequenze vicino alla frequenza di Nyquist.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               {plugin.technologies?.map((tech, i) => (
-                <div key={i} className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-neutral-950 border border-neutral-800 space-y-1.5 sm:space-y-2">
-                  <span className="text-[9px] sm:text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest block">
+                <div key={i} className="p-4 sm:p-5 rounded-sm bg-[#141414] border border-white/[0.12] space-y-1.5 sm:space-y-2">
+                  <span className="text-[9px] sm:text-[10px] font-mono font-bold text-[#FF4D00] uppercase tracking-widest block">
                     MODULO TECNICO #{i + 1}
                   </span>
-                  <p className="text-xs sm:text-sm text-neutral-200 font-light leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#EDEDEB] font-light leading-relaxed">
                     {tech}
                   </p>
                 </div>
@@ -856,44 +856,44 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
               
               {/* Host Compatibility */}
-              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-900/80 border border-neutral-800 space-y-3.5 sm:space-y-4">
-                <div className="flex items-center gap-2 text-amber-400 font-heading font-black text-base sm:text-lg">
+              <div className="p-4 sm:p-6 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-3.5 sm:space-y-4">
+                <div className="flex items-center gap-2 text-[#FF4D00] font-heading font-black text-base sm:text-lg">
                   <Sliders className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>DAW & Host Certificati</span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-neutral-400 font-mono">
+                <p className="text-[11px] sm:text-xs text-[#888885] font-mono">
                   Testati e validati su progetti di mix master con oltre 128 tracce attive:
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-[#EDEDEB]">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">Cockos Reaper 7+</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">Ableton Live 11 / 12</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">FL Studio 20 / 21 / 24</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">Steinberg Cubase 12-14</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">PreSonus Studio One 6</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">Apple Logic Pro (AUv2)</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">Bitwig Studio 5+</span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-neutral-950 border border-neutral-800 flex items-center gap-2">
+                  <div className="p-2.5 rounded-sm bg-[#141414] border border-white/[0.12] flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     <span className="truncate">Standalone App (.EXE)</span>
                   </div>
@@ -901,23 +901,23 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               </div>
 
               {/* System Requirements */}
-              <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-neutral-900/80 border border-neutral-800 space-y-3.5 sm:space-y-4">
-                <div className="flex items-center gap-2 text-amber-400 font-heading font-black text-base sm:text-lg">
+              <div className="p-4 sm:p-6 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-3.5 sm:space-y-4">
+                <div className="flex items-center gap-2 text-[#FF4D00] font-heading font-black text-base sm:text-lg">
                   <Cpu className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>Requisiti di Sistema</span>
                 </div>
-                <div className="space-y-2.5 sm:space-y-3 text-[11px] sm:text-xs font-mono text-neutral-300">
-                  <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800">
-                    <span className="text-amber-400 font-bold block mb-1">🪟 Windows:</span>
-                    <span>Windows 10 o Windows 11 (64-bit). Host host VST3 o uso diretto Standalone. SSE4.2 / AVX2 raccomandati.</span>
+                <div className="space-y-2.5 sm:space-y-3 text-[11px] sm:text-xs font-mono text-[#EDEDEB]">
+                  <div className="p-3 rounded-sm bg-[#141414] border border-white/[0.12]">
+                    <span className="text-[#FF4D00] font-bold block mb-1">🪟 Windows:</span>
+                    <span className="text-[#888885]">Windows 10 o Windows 11 (64-bit). Host host VST3 o uso diretto Standalone. SSE4.2 / AVX2 raccomandati.</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800">
-                    <span className="text-amber-400 font-bold block mb-1">🍏 macOS:</span>
-                    <span>macOS 11 Big Sur o superiore. Supporto nativo per Apple Silicon (M1, M2, M3, M4) e Intel a 64-bit.</span>
+                  <div className="p-3 rounded-sm bg-[#141414] border border-white/[0.12]">
+                    <span className="text-[#FF4D00] font-bold block mb-1">🍏 macOS:</span>
+                    <span className="text-[#888885]">macOS 11 Big Sur o superiore. Supporto nativo per Apple Silicon (M1, M2, M3, M4) e Intel a 64-bit.</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-800">
-                    <span className="text-amber-400 font-bold block mb-1">Frequenze di Campionamento:</span>
-                    <span>44.1 kHz, 48 kHz, 88.2 kHz, 96 kHz, 176.4 kHz, 192 kHz a latenza zero.</span>
+                  <div className="p-3 rounded-sm bg-[#141414] border border-white/[0.12]">
+                    <span className="text-[#FF4D00] font-bold block mb-1">Frequenze di Campionamento:</span>
+                    <span className="text-[#888885]">44.1 kHz, 48 kHz, 88.2 kHz, 96 kHz, 176.4 kHz, 192 kHz a latenza zero.</span>
                   </div>
                 </div>
               </div>
@@ -932,23 +932,23 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               
               {/* Feedback Form */}
-              <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-900/80 border border-neutral-800 space-y-4 sm:space-y-5">
-                <h3 className="font-heading font-black text-lg sm:text-xl text-white">
+              <div className="p-4 sm:p-8 rounded-sm bg-[#0A0A0A] border border-white/[0.12] space-y-4 sm:space-y-5">
+                <h3 className="font-heading font-black text-lg sm:text-xl text-[#EDEDEB]">
                   Lascia una Recensione su {plugin.name}
                 </h3>
-                <p className="text-[11px] sm:text-xs text-neutral-400 font-mono">
+                <p className="text-[11px] sm:text-xs text-[#888885] font-mono">
                   Il tuo parere ci aiuta a ottimizzare il motore DSP per le tue produzioni.
                 </p>
 
                 {feedbackSubmitted ? (
-                  <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-emerald-950/80 border border-emerald-500 text-emerald-300 text-xs font-mono flex items-center gap-2">
+                  <div className="p-3.5 sm:p-4 rounded-sm bg-emerald-950/80 border border-emerald-500 text-emerald-300 text-xs font-mono flex items-center gap-2">
                     <CheckCircle className="w-5 h-5 text-emerald-400 shrink-0" />
                     <span>Grazie per il feedback! È stato registrato e inviato al nostro team.</span>
                   </div>
                 ) : (
                   <form onSubmit={handleFeedbackSubmit} className="space-y-3.5 sm:space-y-4 text-xs font-mono">
                     <div>
-                      <label className="block text-neutral-400 mb-1.5">Valutazione:</label>
+                      <label className="block text-[#888885] mb-1.5">Valutazione:</label>
                       <div className="flex items-center gap-2">
                         {[1, 2, 3, 4, 5].map((st) => (
                           <button
@@ -959,7 +959,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                           >
                             <Star
                               className={`w-5 h-5 sm:w-6 sm:h-6 ${
-                                st <= rating ? 'text-amber-400 fill-amber-400' : 'text-neutral-700'
+                                st <= rating ? 'text-[#FF4D00] fill-[#FF4D00]' : 'text-white/15'
                               }`}
                             />
                           </button>
@@ -968,11 +968,11 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-neutral-400 mb-1.5">DAW Principale:</label>
+                      <label className="block text-[#888885] mb-1.5">DAW Principale:</label>
                       <select
                         value={dawUsed}
                         onChange={(e) => setDawUsed(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-neutral-200"
+                        className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-[#EDEDEB]"
                       >
                         <option value="Ableton Live">Ableton Live</option>
                         <option value="FL Studio">FL Studio</option>
@@ -986,20 +986,20 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-neutral-400 mb-1.5">Il Tuo Commento:</label>
+                      <label className="block text-[#888885] mb-1.5">Il Tuo Commento:</label>
                       <textarea
                         rows={3}
                         value={feedbackComment}
                         onChange={(e) => setFeedbackComment(e.target.value)}
                         placeholder="Come risponde il plugin sulle tue voci o mix? Suggerimenti di migliorie..."
-                        className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 text-neutral-200 placeholder:text-neutral-600 focus:outline-none focus:border-amber-400"
+                        className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-[#EDEDEB] placeholder:text-[#888885]/60 focus:outline-none focus:border-[#FF4D00]"
                         required
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                      className="w-full py-3 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Invia Recensione
                     </button>
@@ -1008,40 +1008,40 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               </div>
 
               {/* Verified Bug Report Reward System */}
-              <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-neutral-900/80 border border-amber-500/30 space-y-3.5 sm:space-y-4">
-                <div className="flex items-center gap-2 text-amber-400 font-heading font-black text-base sm:text-lg">
-                  <Bug className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
+              <div className="p-4 sm:p-8 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/30 space-y-3.5 sm:space-y-4">
+                <div className="flex items-center gap-2 text-[#FF4D00] font-heading font-black text-base sm:text-lg">
+                  <Bug className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF4D00] shrink-0" />
                   <span>Hai Trovato un Bug Reale? Ricevi un Premio!</span>
                 </div>
-                <p className="text-xs text-neutral-300 font-light leading-relaxed">
-                  In 171 Studio premiamo la community. Se individui un bug DSP effettivo (glitch, crash, denormal spike o anomalia grafica) e ci fornisci i dettagli riproducibili, il Master verificherà la segnalazione e ti invierà un <strong className="text-amber-400">Voucher Sconto Esclusivo</strong> utilizzabile per sessioni in studio o produzioni.
+                <p className="text-xs text-[#888885] font-light leading-relaxed">
+                  In 171 Studio premiamo la community. Se individui un bug DSP effettivo (glitch, crash, denormal spike o anomalia grafica) e ci fornisci i dettagli riproducibili, il Master verificherà la segnalazione e ti invierà un <strong className="text-[#FF4D00]">Voucher Sconto Esclusivo</strong> utilizzabile per sessioni in studio o produzioni.
                 </p>
-                <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-black/70 border border-neutral-800 text-xs font-mono space-y-2">
-                  <div className="text-amber-300 font-bold">Come Segnalare:</div>
-                  <p className="text-neutral-400 text-[11px] sm:text-xs">
-                    Invia un'email direttamente a <strong className="text-neutral-200 break-all">171studiomessina@gmail.com</strong> indicando versione plugin, host DAW, sistema operativo e comportamento anomalo riscontrato.
+                <div className="p-3.5 sm:p-4 rounded-sm bg-[#141414] border border-white/[0.12] text-xs font-mono space-y-2">
+                  <div className="text-[#FF4D00] font-bold">Come Segnalare:</div>
+                  <p className="text-[#888885] text-[11px] sm:text-xs">
+                    Invia un'email direttamente a <strong className="text-[#EDEDEB] break-all">171studiomessina@gmail.com</strong> indicando versione plugin, host DAW, sistema operativo e comportamento anomalo riscontrato.
                   </p>
                 </div>
               </div>
 
               {/* Reviews List & Producer Community Feedback */}
-              <div className="md:col-span-2 space-y-4 pt-4 sm:pt-6 border-t border-neutral-800">
+              <div className="md:col-span-2 space-y-4 pt-4 sm:pt-6 border-t border-white/[0.12]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <MessageSquare className="w-4 h-4 text-amber-400 shrink-0" />
-                    <h4 className="font-heading font-black text-base sm:text-lg text-white">
+                    <MessageSquare className="w-4 h-4 text-[#FF4D00] shrink-0" />
+                    <h4 className="font-heading font-black text-base sm:text-lg text-[#EDEDEB]">
                       Recensioni Verificate dei Produttori ({reviewCount})
                     </h4>
                   </div>
                   {averageRating && (
                     <div className="flex items-center gap-2 text-xs font-mono">
-                      <span className="text-white font-bold text-sm">{averageRating.toFixed(1)} / 5</span>
-                      <div className="flex items-center text-amber-400">
+                      <span className="text-[#EDEDEB] font-bold text-sm">{averageRating.toFixed(1)} / 5</span>
+                      <div className="flex items-center text-[#FF4D00]">
                         {[1, 2, 3, 4, 5].map((st) => (
                           <Star
                             key={st}
                             className={`w-3.5 h-3.5 ${
-                              averageRating >= st ? 'fill-amber-400 text-amber-400' : 'text-neutral-700'
+                              averageRating >= st ? 'fill-[#FF4D00] text-[#FF4D00]' : 'text-white/15'
                             }`}
                           />
                         ))}
@@ -1051,12 +1051,12 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                 </div>
 
                 {reviewCount === 0 ? (
-                  <div className="p-6 sm:p-8 rounded-2xl bg-black/60 border border-neutral-800 text-center space-y-2">
-                    <Star className="w-7 h-7 sm:w-8 sm:h-8 text-neutral-700 mx-auto" />
-                    <h5 className="font-heading font-bold text-sm sm:text-base text-neutral-300">
+                  <div className="p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] text-center space-y-2">
+                    <Star className="w-7 h-7 sm:w-8 sm:h-8 text-white/15 mx-auto" />
+                    <h5 className="font-heading font-bold text-sm sm:text-base text-[#EDEDEB]">
                       Nessuna recensione ancora
                     </h5>
-                    <p className="text-[11px] sm:text-xs text-neutral-400 font-mono max-w-md mx-auto">
+                    <p className="text-[11px] sm:text-xs text-[#888885] font-mono max-w-md mx-auto">
                       Non ci sono ancora recensioni pubblicate per {plugin.name}. Testa il plugin nel tuo prossimo mix o master e lascia la tua valutazione qui sopra!
                     </p>
                   </div>
@@ -1065,37 +1065,37 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     {currentPluginFeedbacks.map((fb) => (
                       <div
                         key={fb.id}
-                        className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-black/60 border border-neutral-800/90 space-y-2 hover:border-amber-500/30 transition-all"
+                        className="p-3.5 sm:p-4 rounded-sm bg-[#141414] border border-white/[0.12] space-y-2 hover:border-[#FF4D00]/40 transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-6 sm:w-7 h-6 sm:h-7 rounded-full bg-neutral-800 text-amber-400 font-bold text-xs flex items-center justify-center font-mono shrink-0">
+                            <span className="w-6 sm:w-7 h-6 sm:h-7 rounded-sm bg-[#0A0A0A] border border-white/[0.12] text-[#FF4D00] font-bold text-xs flex items-center justify-center font-mono shrink-0">
                               {fb.userName ? fb.userName[0].toUpperCase() : 'P'}
                             </span>
                             <div className="min-w-0">
-                              <span className="text-xs font-bold text-white block leading-none truncate">
+                              <span className="text-xs font-bold text-[#EDEDEB] block leading-none truncate">
                                 {fb.userName || 'Produttore 171'}
                               </span>
-                              <span className="text-[9.5px] sm:text-[10px] font-mono text-neutral-500 block mt-0.5 truncate">
+                              <span className="text-[9.5px] sm:text-[10px] font-mono text-[#888885] block mt-0.5 truncate">
                                 DAW: {fb.dawUsed}
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center text-amber-400 shrink-0">
+                          <div className="flex items-center text-[#FF4D00] shrink-0">
                             {[1, 2, 3, 4, 5].map((st) => (
                               <Star
                                 key={st}
                                 className={`w-3 h-3 ${
-                                  fb.rating >= st ? 'fill-amber-400 text-amber-400' : 'text-neutral-700'
+                                  fb.rating >= st ? 'fill-[#FF4D00] text-[#FF4D00]' : 'text-white/15'
                                 }`}
                               />
                             ))}
                           </div>
                         </div>
-                        <p className="text-xs text-neutral-300 font-light leading-relaxed pl-8 sm:pl-9">
+                        <p className="text-xs text-[#EDEDEB]/85 font-light leading-relaxed pl-8 sm:pl-9">
                           &laquo;{fb.comment}&raquo;
                         </p>
-                        <div className="text-[9px] font-mono text-neutral-600 pl-8 sm:pl-9">
+                        <div className="text-[9px] font-mono text-[#888885] pl-8 sm:pl-9">
                           {new Date(fb.createdAt).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' })}
                         </div>
                       </div>
@@ -1110,14 +1110,14 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
 
       </div>
 
-      {/* Bottom Switcher: Altri Plugin della Suite (Waves Style) */}
-      <div className="pt-8 sm:pt-12 border-t border-neutral-800/80 space-y-4 sm:space-y-6">
+      {/* Bottom Switcher: Altri Plugin della Suite */}
+      <div className="pt-8 sm:pt-12 border-t border-white/[0.12] space-y-4 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
           <div>
-            <span className="text-[9.5px] sm:text-[10px] font-mono font-bold text-amber-400 tracking-wider uppercase block">
+            <span className="text-[9.5px] sm:text-[10px] font-mono font-bold text-[#FF4D00] tracking-wider uppercase block">
               171PluginInnovation • SUITE AUDIO DSP
             </span>
-            <h3 className="font-heading font-black text-xl sm:text-2xl text-white mt-0.5">
+            <h3 className="font-heading font-black text-xl sm:text-2xl text-[#EDEDEB] mt-0.5">
               Esplora Altri Plugin della Collezione
             </h3>
           </div>
@@ -1125,7 +1125,7 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="text-xs font-mono text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer self-start sm:self-auto"
+            className="text-xs font-mono text-[#FF4D00] hover:text-[#E52521] font-bold flex items-center gap-1 cursor-pointer self-start sm:self-auto"
           >
             <span>Vedi Tutti i Plugin</span>
             <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
@@ -1140,28 +1140,28 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                 onSelectPlugin(other.id);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="p-4 sm:p-5 rounded-2xl bg-neutral-900/70 hover:bg-neutral-900 border border-neutral-800 hover:border-amber-500/50 transition-all duration-300 cursor-pointer group flex flex-col justify-between"
+              className="p-4 sm:p-5 rounded-sm bg-[#0A0A0A] hover:bg-[#141414] border border-white/[0.12] hover:border-[#FF4D00]/50 transition-colors duration-200 cursor-pointer group flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[9px] font-mono text-amber-400 font-bold uppercase truncate max-w-[200px]">
+                  <span className="text-[9px] font-mono text-[#FF4D00] font-bold uppercase truncate max-w-[200px]">
                     {other.badge}
                   </span>
                   {other.isNewRelease && (
-                    <span className="text-[8px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold shrink-0">
+                    <span className="text-[8px] font-mono px-1.5 py-0.5 rounded-sm bg-[#E52521]/20 text-[#FF4D00] border border-[#E52521]/40 font-bold shrink-0">
                       NUOVA
                     </span>
                   )}
                 </div>
-                <h4 className="font-heading font-black text-base sm:text-lg text-white group-hover:text-amber-400 transition-colors">
+                <h4 className="font-heading font-black text-base sm:text-lg text-[#EDEDEB] group-hover:text-[#FF4D00] transition-colors">
                   {other.name}
                 </h4>
-                <p className="text-xs text-neutral-400 line-clamp-2 font-light">
+                <p className="text-xs text-[#888885] line-clamp-2 font-light">
                   {other.description}
                 </p>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-neutral-800/80 flex items-center justify-between text-xs font-mono text-amber-400 group-hover:translate-x-0.5 transition-transform">
+              <div className="mt-4 pt-3 border-t border-white/[0.12] flex items-center justify-between text-xs font-mono text-[#FF4D00] group-hover:translate-x-0.5 transition-transform">
                 <span>Apri Scheda Plugin</span>
                 <span>→</span>
               </div>
@@ -1173,24 +1173,24 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
       {/* Lightbox Modal for Zooming Hardware GUI */}
       {previewModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
           onClick={() => setPreviewModalOpen(false)}
         >
           <div
-            className="relative max-w-5xl w-full bg-neutral-950 border border-neutral-800 rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-2xl max-h-[95vh] flex flex-col"
+            className="relative max-w-5xl w-full bg-[#0A0A0A] border border-white/[0.12] rounded-sm p-3 sm:p-6 shadow-2xl max-h-[95vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800 text-xs font-mono">
-              <span className="text-white font-bold truncate pr-2">{plugin.name} — Hardware Interface HD</span>
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.12] text-xs font-mono">
+              <span className="text-[#EDEDEB] font-bold truncate pr-2">{plugin.name} — Hardware Interface HD</span>
               <button
                 type="button"
                 onClick={() => setPreviewModalOpen(false)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 cursor-pointer shrink-0"
+                className="p-1 rounded-sm text-[#888885] hover:text-[#EDEDEB] hover:bg-[#141414] cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="mt-3 sm:mt-4 rounded-xl sm:rounded-2xl overflow-hidden bg-black flex-1 min-h-0 flex items-center justify-center p-1 sm:p-2">
+            <div className="mt-3 sm:mt-4 rounded-sm overflow-hidden bg-[#141414] border border-white/[0.12] flex-1 min-h-0 flex items-center justify-center p-1 sm:p-2">
               <img
                 src={getAssetUrl(plugin.imageUrl || '/assets/plugins/171EasyVoice_GUI.png')}
                 alt={plugin.name}
@@ -1204,46 +1204,46 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
       {/* Donation Early Pass Modal */}
       {showDonationModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200"
           onClick={() => setShowDonationModal(false)}
         >
           <div
-            className="relative max-w-lg w-full bg-neutral-950 border border-amber-500/50 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-2xl space-y-3.5 sm:space-y-4 max-h-[92vh] overflow-y-auto"
+            className="relative max-w-lg w-full bg-[#0A0A0A] border border-[#FF4D00]/50 rounded-sm p-4 sm:p-7 shadow-2xl space-y-3.5 sm:space-y-4 max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.12]">
               <div className="flex items-center gap-2">
-                <Heart className="w-5 h-5 text-amber-400 fill-amber-400/20" />
-                <h3 className="font-heading font-black text-lg sm:text-xl text-white">
+                <Heart className="w-5 h-5 text-[#FF4D00] fill-[#FF4D00]/20" />
+                <h3 className="font-heading font-black text-lg sm:text-xl text-[#EDEDEB]">
                   Early Supporter Pass
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDonationModal(false)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 cursor-pointer"
+                className="p-1 rounded-sm text-[#888885] hover:text-[#EDEDEB] hover:bg-[#141414] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <p className="text-xs text-neutral-300 font-light leading-relaxed">
-              I plugin di 171 Studio sono gratuiti al 100%. Se apprezzi la qualità del DSP e vuoi supportare le release future, fai una donazione libera su PayPal a <strong className="text-amber-400 break-all">{STUDIO_PAYPAL_EMAIL}</strong>.
+            <p className="text-xs text-[#888885] font-light leading-relaxed">
+              I plugin di 171 Studio sono gratuiti al 100%. Se apprezzi la qualità del DSP e vuoi supportare le release future, fai una donazione libera su PayPal a <strong className="text-[#FF4D00] break-all">{STUDIO_PAYPAL_EMAIL}</strong>.
             </p>
 
             <form onSubmit={handleStartDonation} className="space-y-3.5 sm:space-y-4 text-xs font-mono">
               <div>
-                <label className="block text-neutral-400 mb-1">Importo:</label>
+                <label className="block text-[#888885] mb-1">Importo:</label>
                 <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
                   {[5, 10, 20, 50].map((amt) => (
                     <button
                       key={amt}
                       type="button"
                       onClick={() => setSelectedDonationAmount(amt)}
-                      className={`py-2 rounded-xl font-bold border transition-colors cursor-pointer text-xs ${
+                      className={`py-2 rounded-sm font-bold border transition-colors cursor-pointer text-xs ${
                         selectedDonationAmount === amt
-                          ? 'bg-amber-500 text-black border-amber-400'
-                          : 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700'
+                          ? 'bg-[#FF4D00] text-[#0A0A0A] border-[#FF4D00]'
+                          : 'bg-[#141414] text-[#EDEDEB] border-white/[0.12] hover:border-[#FF4D00]/50'
                       }`}
                     >
                       {amt} €
@@ -1253,29 +1253,29 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
               </div>
 
               <div>
-                <label className="block text-neutral-400 mb-1">La Tua Email (per associare il pass):</label>
+                <label className="block text-[#888885] mb-1">La Tua Email (per associare il pass):</label>
                 <input
                   type="email"
                   value={currentUser?.email || donorEmailInput}
                   onChange={(e) => setDonorEmailInput(e.target.value)}
                   placeholder="tua@email.com"
                   disabled={!!currentUser?.email}
-                  className="w-full px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-white placeholder:text-neutral-600 focus:outline-none focus:border-amber-400 text-xs"
+                  className="w-full px-3 py-2 rounded-sm bg-[#141414] border border-white/[0.12] text-[#EDEDEB] placeholder:text-[#888885]/60 focus:outline-none focus:border-[#FF4D00] text-xs"
                   required
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl sm:rounded-2xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-colors cursor-pointer shadow-lg"
+                className="w-full py-3 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-wider transition-colors cursor-pointer"
               >
                 Procedi su PayPal ({getEffectiveDonationAmount()} €)
               </button>
             </form>
 
             {activeDonation && (
-              <div className="pt-3 border-t border-neutral-800 space-y-2">
-                <label className="block text-[11px] font-mono text-neutral-400">
+              <div className="pt-3 border-t border-white/[0.12] space-y-2">
+                <label className="block text-[11px] font-mono text-[#888885]">
                   Hai completato il pagamento? Inserisci l'ID transazione PayPal:
                 </label>
                 <div className="flex gap-2">
@@ -1284,18 +1284,18 @@ export const PluginDetailPage: React.FC<PluginDetailPageProps> = ({
                     value={donationTxInput}
                     onChange={(e) => setDonationTxInput(e.target.value)}
                     placeholder="Es. 9AB12345CD67890EF"
-                    className="flex-1 px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800 text-xs font-mono text-white min-w-0"
+                    className="flex-1 px-3 py-1.5 rounded-sm bg-[#141414] border border-white/[0.12] text-xs font-mono text-[#EDEDEB] min-w-0"
                   />
                   <button
                     type="button"
                     onClick={handleConfirmTransaction}
                     disabled={isVerifyingDonation}
-                    className="px-3 sm:px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs font-mono cursor-pointer shrink-0"
+                    className="px-3 sm:px-4 py-1.5 rounded-sm bg-emerald-500 hover:bg-emerald-400 text-[#0A0A0A] font-bold text-xs font-mono cursor-pointer shrink-0"
                   >
                     {isVerifyingDonation ? 'Verifica...' : 'Conferma'}
                   </button>
                 </div>
-                {donationTxError && <p className="text-[11px] font-mono text-red-400">{donationTxError}</p>}
+                {donationTxError && <p className="text-[11px] font-mono text-[#E52521]">{donationTxError}</p>}
                 {donationTxSuccess && <p className="text-[11px] font-mono text-emerald-400">{donationTxSuccess}</p>}
               </div>
             )}

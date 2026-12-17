@@ -371,19 +371,19 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
   };
 
   return (
-    <div className={`rounded-2xl border transition-all duration-300 relative overflow-hidden ${
+    <div className={`rounded-sm border transition-colors duration-200 relative overflow-hidden ${
       compact
-        ? 'p-3 bg-neutral-950/90 border-neutral-800'
-        : 'p-4 sm:p-5 bg-gradient-to-b from-neutral-900 via-neutral-950 to-black border-amber-500/40 shadow-2xl'
+        ? 'p-3 bg-[#0A0A0A] border-white/[0.12]'
+        : 'p-4 sm:p-5 bg-[#0A0A0A] border-[#FF4D00]/40 shadow-2xl'
     }`}>
       {/* Top Brushed Rack Screw Rivets */}
       {!compact && (
         <>
-          <div className="absolute top-2 left-2 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 flex items-center justify-center">
-            <div className="w-1 h-0.5 bg-neutral-500" />
+          <div className="absolute top-2 left-2 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] pointer-events-none opacity-50 flex items-center justify-center">
+            <div className="w-1 h-0.5 bg-[#888885]/60" />
           </div>
-          <div className="absolute top-2 right-2 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 flex items-center justify-center">
-            <div className="w-1 h-0.5 bg-neutral-500" />
+          <div className="absolute top-2 right-2 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] pointer-events-none opacity-50 flex items-center justify-center">
+            <div className="w-1 h-0.5 bg-[#888885]/60" />
           </div>
         </>
       )}
@@ -392,21 +392,21 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 min-w-0">
           <span className="flex h-2 w-2 relative shrink-0">
-            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${isPlaying ? (isWet ? 'bg-amber-400' : 'bg-blue-400') : 'bg-neutral-600'} opacity-75`} />
-            <span className={`relative inline-flex rounded-full h-2 w-2 ${isPlaying ? (isWet ? 'bg-amber-400' : 'bg-blue-400') : 'bg-neutral-600'}`} />
+            <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${isPlaying ? (isWet ? 'bg-[#FF4D00]' : 'bg-blue-400') : 'bg-[#888885]/50'} opacity-75`} />
+            <span className={`relative inline-flex rounded-full h-2 w-2 ${isPlaying ? (isWet ? 'bg-[#FF4D00]' : 'bg-blue-400') : 'bg-[#888885]/50'}`} />
           </span>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-neutral-300 font-bold flex items-center gap-1.5 truncate">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-[#EDEDEB] font-bold flex items-center gap-1.5 truncate">
             <span>A/B DSP ENGINE:</span>
-            <span className="text-amber-400 truncate">{pluginName}</span>
+            <span className="text-[#FF4D00] truncate">{pluginName}</span>
           </span>
-          <span className="hidden md:inline-block text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
+          <span className="hidden md:inline-block text-[9px] font-mono px-1.5 py-0.5 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
             LOUDNESS MATCHED
           </span>
         </div>
 
         {/* Calibrated dBFS VU/Peak LED Bar */}
-        <div className="flex items-center gap-1 bg-black/80 px-2 py-1 rounded border border-neutral-800">
-          <span className="text-[9px] font-mono text-neutral-500 mr-1">
+        <div className="flex items-center gap-1 bg-[#141414] px-2 py-1 rounded-sm border border-white/[0.12]">
+          <span className="text-[9px] font-mono text-[#888885] mr-1">
             {isPlaying && peakDbReadout > -90 ? `${peakDbReadout.toFixed(1)} dB` : 'VU:'}
           </span>
           {[0.14, 0.30, 0.45, 0.60, 0.74, 0.86, 0.96].map((threshold, idx) => {
@@ -419,11 +419,11 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
                 className={`w-1.5 h-3 rounded-[1px] transition-colors duration-75 ${
                   isLit
                     ? isClip
-                      ? 'bg-red-500 shadow-[0_0_6px_#ef4444]'
+                      ? 'bg-[#E52521] shadow-[0_0_6px_#E52521]'
                       : isWarm
-                      ? 'bg-amber-400 shadow-[0_0_5px_#fbbf24]'
+                      ? 'bg-[#FF4D00] shadow-[0_0_5px_#FF4D00]'
                       : 'bg-emerald-400 shadow-[0_0_5px_#34d399]'
-                    : 'bg-neutral-800'
+                    : 'bg-white/10'
                 }`}
               />
             );
@@ -437,10 +437,10 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
         <button
           type="button"
           onClick={togglePlay}
-          className={`w-full sm:w-auto px-4 py-2 rounded-xl font-heading font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
+          className={`w-full sm:w-auto px-4 py-2 rounded-sm font-heading font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer ${
             isPlaying
-              ? 'bg-neutral-800 hover:bg-neutral-700 text-amber-300 border border-amber-500/50'
-              : 'bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black shadow-amber-500/20'
+              ? 'bg-[#141414] hover:bg-[#1C1C1C] text-[#FF4D00] border border-[#FF4D00]/50'
+              : 'bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A]'
           }`}
         >
           {isPlaying ? (
@@ -457,38 +457,38 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
         </button>
 
         {/* Tactile Hardware A/B Switch: DRY vs WET */}
-        <div className="flex items-center justify-center gap-1.5 p-1 rounded-xl bg-black border border-neutral-800 shadow-inner w-full sm:w-auto">
+        <div className="flex items-center justify-center gap-1.5 p-1 rounded-sm bg-[#141414] border border-white/[0.12] shadow-inner w-full sm:w-auto">
           <button
             type="button"
             onClick={() => toggleDryWet(false)}
-            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[10.5px] font-mono font-bold uppercase transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-sm text-[10.5px] font-mono font-bold uppercase transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               !isWet
-                ? 'bg-neutral-800 text-blue-300 border border-blue-500/40 shadow-sm'
-                : 'text-neutral-500 hover:text-neutral-300'
+                ? 'bg-[#0A0A0A] text-[#EDEDEB] border border-white/[0.2]'
+                : 'text-[#888885] hover:text-[#EDEDEB]'
             }`}
             title="Ascolta traccia grezza prima del trattamento"
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${!isWet ? 'bg-blue-400 shadow-[0_0_6px_#60a5fa]' : 'bg-neutral-700'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${!isWet ? 'bg-blue-400 shadow-[0_0_6px_#60a5fa]' : 'bg-white/15'}`} />
             <span>DRY</span>
           </button>
 
           <button
             type="button"
             onClick={() => toggleDryWet(true)}
-            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-[10.5px] font-mono font-bold uppercase transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-sm text-[10.5px] font-mono font-bold uppercase transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
               isWet
-                ? 'bg-gradient-to-r from-amber-500/30 to-amber-600/30 text-amber-300 border border-amber-500/60 shadow-sm shadow-amber-500/20'
-                : 'text-neutral-500 hover:text-neutral-300'
+                ? 'bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/60'
+                : 'text-[#888885] hover:text-[#EDEDEB]'
             }`}
             title="Ascolta con processing 171 Studio DSP attivo"
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isWet ? 'bg-amber-400 shadow-[0_0_8px_#fbbf24] animate-pulse' : 'bg-neutral-700'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isWet ? 'bg-[#FF4D00] shadow-[0_0_8px_#FF4D00] animate-pulse' : 'bg-white/15'}`} />
             <span>WET (DSP)</span>
           </button>
         </div>
 
         {/* Volume Slider, Mute & Time readout */}
-        <div className="flex items-center justify-between sm:justify-end gap-2.5 text-[10px] font-mono text-neutral-400 w-full sm:w-auto">
+        <div className="flex items-center justify-between sm:justify-end gap-2.5 text-[10px] font-mono text-[#888885] w-full sm:w-auto">
           <span>{Math.floor(currentTime)}s / {Math.floor(duration)}s</span>
           <input
             type="range"
@@ -497,7 +497,7 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
             step={0.01}
             value={isMuted ? 0 : volume}
             onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-            className="w-16 accent-amber-400 cursor-pointer"
+            className="w-16 accent-[#FF4D00] cursor-pointer"
             title="Volume di uscita demo"
             aria-label="Volume di uscita demo"
           />
@@ -510,31 +510,31 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
                 masterGainNodeRef.current.gain.setTargetAtTime(newMute ? 0 : volume, audioCtxRef.current.currentTime, 0.015);
               }
             }}
-            className="hover:text-amber-400 cursor-pointer p-1"
+            className="hover:text-[#FF4D00] cursor-pointer p-1"
             title={isMuted ? 'Riattiva audio' : 'Muta audio'}
           >
-            {isMuted ? <VolumeX className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5 text-neutral-400" />}
+            {isMuted ? <VolumeX className="w-3.5 h-3.5 text-[#E52521]" /> : <Volume2 className="w-3.5 h-3.5 text-[#888885]" />}
           </button>
         </div>
       </div>
 
       {/* Per-Plugin Live Interactive DSP Macro Controls */}
       {!compact && (
-        <div className="mt-3.5 pt-3 border-t border-neutral-800/80 space-y-2.5">
-          <div className="flex items-center justify-between text-[9.5px] font-mono text-neutral-400">
-            <span className="flex items-center gap-1.5 text-amber-300/90 font-bold">
+        <div className="mt-3.5 pt-3 border-t border-white/[0.12] space-y-2.5">
+          <div className="flex items-center justify-between text-[9.5px] font-mono text-[#888885]">
+            <span className="flex items-center gap-1.5 text-[#FF4D00] font-bold">
               <Sliders className="w-3 h-3" />
               <span>CONTROLLI LIVE DSP</span>
             </span>
-            <span className="text-neutral-500 truncate max-w-[62%]">{controlSpec.topologySummary}</span>
+            <span className="text-[#888885] truncate max-w-[62%]">{controlSpec.topologySummary}</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Primary Macro Slider */}
-            <div className="bg-black/50 border border-neutral-800/90 rounded-xl px-3 py-2">
+            <div className="bg-[#141414] border border-white/[0.12] rounded-sm px-3 py-2">
               <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                <span className="text-neutral-300 font-bold">{controlSpec.primaryLabel}</span>
-                <span className="text-amber-400 font-bold">
+                <span className="text-[#EDEDEB] font-bold">{controlSpec.primaryLabel}</span>
+                <span className="text-[#FF4D00] font-bold">
                   {Math.round(simParams.primaryAmount)}{controlSpec.primaryUnit}
                 </span>
               </div>
@@ -545,15 +545,15 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
                 step={1}
                 value={simParams.primaryAmount}
                 onChange={(e) => setSimParams((p) => ({ ...p, primaryAmount: Number(e.target.value) }))}
-                className="w-full accent-amber-400 cursor-pointer h-1.5"
+                className="w-full accent-[#FF4D00] cursor-pointer h-1.5"
               />
             </div>
 
             {/* Secondary Macro Slider */}
-            <div className="bg-black/50 border border-neutral-800/90 rounded-xl px-3 py-2">
+            <div className="bg-[#141414] border border-white/[0.12] rounded-sm px-3 py-2">
               <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                <span className="text-neutral-300 font-bold">{controlSpec.secondaryLabel}</span>
-                <span className="text-amber-400 font-bold">
+                <span className="text-[#EDEDEB] font-bold">{controlSpec.secondaryLabel}</span>
+                <span className="text-[#FF4D00] font-bold">
                   {pluginId === 'plugin-realtune'
                     ? `${Math.round(simParams.secondaryAmount - 50) > 0 ? '+' : ''}${Math.round(simParams.secondaryAmount - 50)}%`
                     : `${Math.round(simParams.secondaryAmount)}${controlSpec.secondaryUnit}`}
@@ -566,25 +566,25 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
                 step={1}
                 value={simParams.secondaryAmount}
                 onChange={(e) => setSimParams((p) => ({ ...p, secondaryAmount: Number(e.target.value) }))}
-                className="w-full accent-amber-400 cursor-pointer h-1.5"
+                className="w-full accent-[#FF4D00] cursor-pointer h-1.5"
               />
             </div>
           </div>
 
           {/* Plugin-Specific Mode Switches */}
           {pluginId === 'plugin-cleanreso' && (
-            <div className="flex items-center justify-between bg-black/50 border border-neutral-800/90 rounded-xl px-3 py-1.5">
-              <span className="text-[10px] font-mono text-neutral-300 flex items-center gap-1.5">
-                <Ear className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="flex items-center justify-between bg-[#141414] border border-white/[0.12] rounded-sm px-3 py-1.5">
+              <span className="text-[10px] font-mono text-[#EDEDEB] flex items-center gap-1.5">
+                <Ear className="w-3.5 h-3.5 text-[#FF4D00]" />
                 <span>Delta Listen (Ascolta solo risonanze rimosse)</span>
               </span>
               <button
                 type="button"
                 onClick={() => setSimParams((p) => ({ ...p, deltaListen: !p.deltaListen }))}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-sm text-[10px] font-mono font-bold transition-colors cursor-pointer ${
                   simParams.deltaListen
-                    ? 'bg-cyan-500/25 text-cyan-300 border border-cyan-400/60'
-                    : 'bg-neutral-900 text-neutral-400 border border-neutral-700 hover:text-white'
+                    ? 'bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/60'
+                    : 'bg-[#0A0A0A] text-[#888885] border border-white/[0.12] hover:text-[#EDEDEB]'
                 }`}
               >
                 {simParams.deltaListen ? 'DELTA ON' : 'DELTA OFF'}
@@ -593,8 +593,8 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
           )}
 
           {pluginId === 'plugin-perfectpre' && (
-            <div className="flex flex-wrap items-center gap-1.5 bg-black/50 border border-neutral-800/90 rounded-xl px-2.5 py-1.5">
-              <span className="text-[9.5px] font-mono text-neutral-400 mr-1">TOPOLOGIA:</span>
+            <div className="flex flex-wrap items-center gap-1.5 bg-[#141414] border border-white/[0.12] rounded-sm px-2.5 py-1.5">
+              <span className="text-[9.5px] font-mono text-[#888885] mr-1">TOPOLOGIA:</span>
               {([
                 { id: 'neve', label: 'British Neve' },
                 { id: 'tube', label: 'American Tube' },
@@ -607,10 +607,10 @@ export const ProAudioDemoPlayer: React.FC<ProAudioDemoPlayerProps> = ({
                     key={fl.id}
                     type="button"
                     onClick={() => setSimParams((p) => ({ ...p, preampFlavor: fl.id }))}
-                    className={`px-2 py-1 rounded-lg text-[9.5px] font-mono font-bold transition-all cursor-pointer ${
+                    className={`px-2 py-1 rounded-sm text-[9.5px] font-mono font-bold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-amber-500/25 text-amber-300 border border-amber-500/60'
-                        : 'bg-neutral-900 text-neutral-400 border border-neutral-800 hover:text-neutral-200'
+                        ? 'bg-[#FF4D00]/20 text-[#FF4D00] border border-[#FF4D00]/60'
+                        : 'bg-[#0A0A0A] text-[#888885] border border-white/[0.12] hover:text-[#EDEDEB]'
                     }`}
                   >
                     {fl.label}

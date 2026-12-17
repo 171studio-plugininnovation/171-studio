@@ -106,25 +106,25 @@ export const MasterCommandPalette: React.FC<MasterCommandPaletteProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[120] bg-black/75 backdrop-blur-sm flex items-start justify-center pt-20 px-4"
+      className="fixed inset-0 z-[120] bg-black/85 flex items-start justify-center pt-20 px-4"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-xl rounded-2xl border border-neutral-800 bg-neutral-950 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-sm border border-white/[0.12] bg-[#0A0A0A] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <Command className="w-full text-white" label="Comando Rapido Master">
-          <div className="flex items-center gap-3 px-4 py-3 border-b border-neutral-800">
-            <Search className="w-4 h-4 text-amber-400 shrink-0" />
+        <Command className="w-full text-[#EDEDEB]" label="Comando Rapido Master">
+          <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.12] bg-[#141414]">
+            <Search className="w-4 h-4 text-[#FF4D00] shrink-0" />
             <Command.Input
               autoFocus
               placeholder="Cerca sezione, azione o export CSV... (ESC per chiudere)"
-              className="w-full bg-transparent text-sm text-white placeholder:text-neutral-500 outline-none"
+              className="w-full bg-transparent text-sm text-[#EDEDEB] placeholder:text-[#888885] outline-none"
             />
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              className="p-1 rounded-lg text-neutral-500 hover:text-white hover:bg-neutral-900 cursor-pointer"
+              className="p-1 rounded-sm text-[#888885] hover:text-[#EDEDEB] hover:bg-[#0A0A0A] cursor-pointer"
               aria-label="Chiudi"
             >
               <X className="w-4 h-4" />
@@ -132,26 +132,26 @@ export const MasterCommandPalette: React.FC<MasterCommandPaletteProps> = ({
           </div>
 
           <Command.List className="max-h-96 overflow-y-auto p-2 space-y-2">
-            <Command.Empty className="py-8 text-center text-xs font-mono text-neutral-500">
+            <Command.Empty className="py-8 text-center text-xs font-mono text-[#888885]">
               Nessun comando trovato.
             </Command.Empty>
 
             <Command.Group
               heading="Azioni Rapide & Export"
-              className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 px-2 py-1"
+              className="text-[10px] font-mono uppercase tracking-widest text-[#888885] px-2 py-1"
             >
               <Command.Item
                 value="nuova sessione fuori sito prenota"
                 onSelect={() => runAndClose(onNewDirectSession)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-mono text-amber-300 aria-selected:bg-amber-500/15 aria-selected:text-amber-200 cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-xs font-mono text-[#FF4D00] aria-selected:bg-[#FF4D00]/15 aria-selected:text-[#EDEDEB] cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-amber-400" />
+                <Plus className="w-4 h-4 text-[#FF4D00]" />
                 <span>+ Nuova Sessione Fuori Sito</span>
               </Command.Item>
               <Command.Item
                 value="export csv prenotazioni excel"
                 onSelect={() => runAndClose(onExportBookingsCsv)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-mono text-neutral-200 aria-selected:bg-neutral-900 aria-selected:text-white cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-xs font-mono text-[#EDEDEB] aria-selected:bg-[#141414] aria-selected:text-[#EDEDEB] cursor-pointer"
               >
                 <Download className="w-4 h-4 text-emerald-400" />
                 <span>Esporta Prenotazioni in CSV (Excel)</span>
@@ -159,7 +159,7 @@ export const MasterCommandPalette: React.FC<MasterCommandPaletteProps> = ({
               <Command.Item
                 value="export csv utenti clienti excel"
                 onSelect={() => runAndClose(onExportUsersCsv)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-mono text-neutral-200 aria-selected:bg-neutral-900 aria-selected:text-white cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-xs font-mono text-[#EDEDEB] aria-selected:bg-[#141414] aria-selected:text-[#EDEDEB] cursor-pointer"
               >
                 <Download className="w-4 h-4 text-blue-400" />
                 <span>Esporta Utenti Registrati in CSV</span>
@@ -167,24 +167,24 @@ export const MasterCommandPalette: React.FC<MasterCommandPaletteProps> = ({
               <Command.Item
                 value="export csv ordini album the god cypher"
                 onSelect={() => runAndClose(onExportOrdersCsv)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-mono text-neutral-200 aria-selected:bg-neutral-900 aria-selected:text-white cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-xs font-mono text-[#EDEDEB] aria-selected:bg-[#141414] aria-selected:text-[#EDEDEB] cursor-pointer"
               >
-                <Download className="w-4 h-4 text-rose-400" />
+                <Download className="w-4 h-4 text-[#E52521]" />
                 <span>Esporta Ordini Album in CSV</span>
               </Command.Item>
               <Command.Item
                 value="backup completo json database firestore"
                 onSelect={() => runAndClose(onExportBackupJson)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-mono text-neutral-200 aria-selected:bg-neutral-900 aria-selected:text-white cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-sm text-xs font-mono text-[#EDEDEB] aria-selected:bg-[#141414] aria-selected:text-[#EDEDEB] cursor-pointer"
               >
-                <Download className="w-4 h-4 text-amber-400" />
+                <Download className="w-4 h-4 text-[#FF4D00]" />
                 <span>Scarica Backup Completo JSON</span>
               </Command.Item>
             </Command.Group>
 
             <Command.Group
               heading="Sezioni Gestionale"
-              className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 px-2 py-1"
+              className="text-[10px] font-mono uppercase tracking-widest text-[#888885] px-2 py-1"
             >
               {TAB_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -193,9 +193,9 @@ export const MasterCommandPalette: React.FC<MasterCommandPaletteProps> = ({
                     key={item.id}
                     value={`${item.label} ${item.keywords}`}
                     onSelect={() => runAndClose(() => onSelectTab(item.id))}
-                    className="flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-mono text-neutral-300 aria-selected:bg-neutral-900 aria-selected:text-white cursor-pointer"
+                    className="flex items-center gap-3 px-3 py-2 rounded-sm text-xs font-mono text-[#888885] aria-selected:bg-[#141414] aria-selected:text-[#EDEDEB] cursor-pointer"
                   >
-                    <Icon className="w-4 h-4 text-neutral-400" />
+                    <Icon className="w-4 h-4 text-[#888885]" />
                     <span>{item.label}</span>
                   </Command.Item>
                 );

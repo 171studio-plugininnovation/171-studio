@@ -58,46 +58,46 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
   return (
     <div 
       id={plugin.id}
-      className="group relative rounded-3xl bg-gradient-to-b from-neutral-900 via-neutral-950 to-black border border-neutral-800 hover:border-amber-500/60 transition-all duration-300 shadow-[0_12px_40px_rgba(0,0,0,0.85)] hover:shadow-[0_20px_50px_rgba(245,158,11,0.18)] flex flex-col justify-between overflow-hidden scroll-mt-24"
+      className="group relative rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/60 transition-colors duration-200 shadow-[0_12px_40px_rgba(0,0,0,0.85)] flex flex-col justify-between overflow-hidden scroll-mt-24"
     >
-      {/* 4 Machined Hex Rack Bolts (UAD / Hardware Style) */}
-      <div className="absolute top-2.5 left-2.5 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 group-hover:opacity-90 transition-opacity flex items-center justify-center">
-        <div className="w-1 h-0.5 bg-neutral-500" />
+      {/* 4 Machined Hex Rack Bolts (Control Room Hardware Style) */}
+      <div className="absolute top-2.5 left-2.5 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] pointer-events-none opacity-50 group-hover:opacity-90 transition-opacity flex items-center justify-center">
+        <div className="w-1 h-0.5 bg-[#888885]/60" />
       </div>
-      <div className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 group-hover:opacity-90 transition-opacity flex items-center justify-center">
-        <div className="w-1 h-0.5 bg-neutral-500" />
+      <div className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] pointer-events-none opacity-50 group-hover:opacity-90 transition-opacity flex items-center justify-center">
+        <div className="w-1 h-0.5 bg-[#888885]/60" />
       </div>
-      <div className="absolute bottom-2.5 left-2.5 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 group-hover:opacity-90 transition-opacity flex items-center justify-center">
-        <div className="w-1 h-0.5 bg-neutral-500" />
+      <div className="absolute bottom-2.5 left-2.5 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] pointer-events-none opacity-50 group-hover:opacity-90 transition-opacity flex items-center justify-center">
+        <div className="w-1 h-0.5 bg-[#888885]/60" />
       </div>
-      <div className="absolute bottom-2.5 right-2.5 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 group-hover:opacity-90 transition-opacity flex items-center justify-center">
-        <div className="w-1 h-0.5 bg-neutral-500" />
+      <div className="absolute bottom-2.5 right-2.5 w-2 h-2 rounded-full border border-white/[0.12] bg-[#141414] pointer-events-none opacity-50 group-hover:opacity-90 transition-opacity flex items-center justify-center">
+        <div className="w-1 h-0.5 bg-[#888885]/60" />
       </div>
 
       {/* Top Edge Specular Metallic Glare */}
-      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/30 to-transparent pointer-events-none" />
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF4D00]/40 to-transparent pointer-events-none" />
 
       <div className="p-5 sm:p-6 space-y-4">
         {/* Top Header: Rack Telemetry, Modeled Topology, Favorite Toggle */}
-        <div className="flex items-center justify-between gap-2 border-b border-neutral-800/80 pb-3">
+        <div className="flex items-center justify-between gap-2 border-b border-white/[0.12] pb-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onToggleFavorite(plugin.id)}
-              className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all cursor-pointer ${
+              className={`w-7 h-7 rounded-sm border flex items-center justify-center transition-colors cursor-pointer ${
                 isFavorite
-                  ? 'bg-red-500/20 border-red-500/50 text-red-400 shadow-md shadow-red-500/20'
-                  : 'bg-neutral-900 hover:bg-neutral-800 border-neutral-800 text-neutral-400 hover:text-red-400'
+                  ? 'bg-[#E52521]/20 border-[#E52521]/50 text-[#E52521]'
+                  : 'bg-[#141414] hover:bg-[#1C1C1C] border-white/[0.12] text-[#888885] hover:text-[#E52521]'
               }`}
               title={isFavorite ? "Rimuovi dai tuoi preferiti" : "Salva nei tuoi preferiti"}
             >
-              <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-red-500 text-red-500 scale-110' : ''}`} />
+              <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-[#E52521] text-[#E52521] scale-110' : ''}`} />
             </button>
             <div className="leading-none">
-              <span className="text-[10px] font-mono font-black text-amber-400 uppercase tracking-widest block">
+              <span className="text-[10px] font-mono font-black text-[#FF4D00] uppercase tracking-widest block">
                 171PluginInnovation
               </span>
-              <span className="text-[9.5px] font-mono text-neutral-400 uppercase tracking-tight block truncate max-w-[150px] sm:max-w-[200px]">
+              <span className="text-[9.5px] font-mono text-[#888885] uppercase tracking-tight block truncate max-w-[150px] sm:max-w-[200px]">
                 {specs.topology}
               </span>
             </div>
@@ -105,16 +105,16 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
 
           <div className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-            <span className="text-[10px] font-mono text-amber-300 font-bold px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30">
+            <span className="text-[10px] font-mono text-[#FF4D00] font-bold px-2 py-0.5 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40">
               {plugin.version?.split(' ')[0] || 'v2.2.0'}
             </span>
           </div>
         </div>
 
-        {/* Photorealistic Recessed Hardware Showcase Bay (Waves & UAD style) */}
+        {/* Photorealistic Recessed Hardware Showcase Bay */}
         <div 
           onClick={() => onSelectPlugin(plugin.id)}
-          className="h-44 sm:h-48 w-full flex items-center justify-center p-4 bg-gradient-to-b from-black via-neutral-950 to-neutral-900 rounded-2xl border border-neutral-800/90 group-hover:border-amber-500/40 transition-all cursor-pointer relative shadow-[inset_0_4px_16px_rgba(0,0,0,0.9)] overflow-hidden"
+          className="h-44 sm:h-48 w-full flex items-center justify-center p-4 bg-[#141414] rounded-sm border border-white/[0.12] group-hover:border-[#FF4D00]/40 transition-colors cursor-pointer relative shadow-[inset_0_4px_16px_rgba(0,0,0,0.9)] overflow-hidden"
           title={`Apri scheda dettagliata di ${plugin.name}`}
         >
           {/* Subtle background studio grid */}
@@ -128,7 +128,7 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
               loading="lazy"
             />
           ) : (
-            <Cpu className="w-16 h-16 text-amber-400/40" />
+            <Cpu className="w-16 h-16 text-[#FF4D00]/40" />
           )}
 
           {/* Quick HD Zoom Button */}
@@ -138,7 +138,7 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
               e.stopPropagation();
               if (plugin.imageUrl) onOpenPreviewModal(plugin.imageUrl);
             }}
-            className="absolute bottom-2 right-2 px-2 py-1 rounded-lg bg-black/85 hover:bg-black text-amber-400 border border-amber-500/30 text-[9.5px] font-mono backdrop-blur-md transition-all cursor-pointer shadow-lg flex items-center gap-1 z-20"
+            className="absolute bottom-2 right-2 px-2 py-1 rounded-sm bg-[#0A0A0A] hover:bg-[#141414] text-[#FF4D00] border border-[#FF4D00]/40 text-[9.5px] font-mono transition-colors cursor-pointer shadow-lg flex items-center gap-1 z-20"
             title="Ingrandisci a schermo intero"
           >
             <Eye className="w-3 h-3" />
@@ -151,56 +151,56 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
           <div className="flex items-center justify-between gap-2">
             <h4 
               onClick={() => onSelectPlugin(plugin.id)}
-              className="font-heading font-black text-xl sm:text-2xl text-white group-hover:text-amber-400 transition-colors cursor-pointer truncate"
+              className="font-heading font-black text-xl sm:text-2xl text-[#EDEDEB] group-hover:text-[#FF4D00] transition-colors cursor-pointer truncate"
               title={plugin.name}
             >
               {plugin.name}
             </h4>
-            <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-bold">
+            <span className="shrink-0 px-2.5 py-0.5 rounded-sm bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold">
               DISPONIBILE
             </span>
           </div>
 
-          <p className="text-xs text-neutral-300 font-light leading-relaxed line-clamp-2 mt-1.5 min-h-[2.5rem]">
+          <p className="text-xs text-[#888885] font-light leading-relaxed line-clamp-2 mt-1.5 min-h-[2.5rem]">
             {plugin.description}
           </p>
         </div>
 
-        {/* Technical Audio Specs Badges (UAD & Plugin Alliance Style) */}
+        {/* Technical Audio Specs Badges */}
         <div className="grid grid-cols-3 gap-1.5 pt-1 text-center font-mono">
-          <div className="p-1.5 rounded-xl bg-neutral-950/80 border border-neutral-800">
-            <span className="text-[9.5px] text-neutral-400 uppercase block">LATENZA</span>
+          <div className="p-1.5 rounded-sm bg-[#141414] border border-white/[0.12]">
+            <span className="text-[9.5px] text-[#888885] uppercase block">LATENZA</span>
             <span className="text-[11px] font-bold text-emerald-400">{specs.latencyLabel}</span>
           </div>
-          <div className="p-1.5 rounded-xl bg-neutral-950/80 border border-neutral-800">
-            <span className="text-[9.5px] text-neutral-400 uppercase block">OVERSAMPLE</span>
-            <span className="text-[11px] font-bold text-amber-300">{specs.oversampling}</span>
+          <div className="p-1.5 rounded-sm bg-[#141414] border border-white/[0.12]">
+            <span className="text-[9.5px] text-[#888885] uppercase block">OVERSAMPLE</span>
+            <span className="text-[11px] font-bold text-[#FF4D00]">{specs.oversampling}</span>
           </div>
-          <div className="p-1.5 rounded-xl bg-neutral-950/80 border border-neutral-800">
-            <span className="text-[9.5px] text-neutral-400 uppercase block">FORMATI</span>
-            <span className="text-[11px] font-bold text-neutral-200">VST3 / AU</span>
+          <div className="p-1.5 rounded-sm bg-[#141414] border border-white/[0.12]">
+            <span className="text-[9.5px] text-[#888885] uppercase block">FORMATI</span>
+            <span className="text-[11px] font-bold text-[#EDEDEB]">VST3 / AU</span>
           </div>
         </div>
 
         {/* Real Rating & Reviews */}
         <div className="flex items-center justify-between gap-2 pt-1 min-h-[1.75rem] flex-wrap">
           {(!reviewCount || reviewCount === 0) ? (
-            <div className="flex items-center gap-1.5 text-neutral-500">
-              <div className="flex items-center gap-0.5 text-neutral-700">
+            <div className="flex items-center gap-1.5 text-[#888885]">
+              <div className="flex items-center gap-0.5 text-white/15">
                 {[1, 2, 3, 4, 5].map((s) => (
-                  <Star key={s} className="w-3 h-3 text-neutral-700" />
+                  <Star key={s} className="w-3 h-3 text-white/15" />
                 ))}
               </div>
-              <span className="text-[10px] font-mono text-neutral-400 font-medium">
+              <span className="text-[10px] font-mono text-[#888885] font-medium">
                 Nessuna recensione
               </span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-mono font-bold text-white">
+              <span className="text-xs font-mono font-bold text-[#EDEDEB]">
                 {averageRating?.toFixed(1) || '5.0'}
               </span>
-              <div className="flex items-center gap-0.5 text-amber-400">
+              <div className="flex items-center gap-0.5 text-[#FF4D00]">
                 {[1, 2, 3, 4, 5].map((starIdx) => {
                   const ratingVal = averageRating || 5;
                   const isFilled = ratingVal >= starIdx;
@@ -210,22 +210,22 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
                       key={starIdx}
                       className={`w-3 h-3 ${
                         isFilled
-                          ? 'fill-amber-400 text-amber-400'
+                          ? 'fill-[#FF4D00] text-[#FF4D00]'
                           : isHalf
-                          ? 'fill-amber-400/50 text-amber-400'
-                          : 'text-neutral-700'
+                          ? 'fill-[#FF4D00]/50 text-[#FF4D00]'
+                          : 'text-white/15'
                       }`}
                     />
                   );
                 })}
               </div>
-              <span className="text-[10px] font-mono text-neutral-400">
+              <span className="text-[10px] font-mono text-[#888885]">
                 ({reviewCount} {reviewCount === 1 ? 'recensione' : 'recensioni'})
               </span>
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-neutral-900 border border-neutral-800 text-[10px] font-mono text-neutral-300">
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-[#141414] border border-white/[0.12] text-[10px] font-mono text-[#EDEDEB]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span>64-bit Audio DSP</span>
           </div>
@@ -240,20 +240,20 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
             <button
               type="button"
               onClick={() => handleDownloadClick('win')}
-              className="py-2.5 px-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-black font-heading font-black text-xs uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-lg shadow-amber-500/20 flex items-center justify-center gap-1.5 active:scale-95"
+              className="py-2.5 px-2 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-black text-xs uppercase tracking-wider transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
               title={currentUser ? `Scarica .ZIP Windows 64-bit (${plugin.zipFileSize || '19 MB'})` : 'Registrazione gratuita obbligatoria per scaricare'}
             >
-              {currentUser ? <Download className="w-3.5 h-3.5 text-black shrink-0" /> : <Lock className="w-3.5 h-3.5 text-black shrink-0" />}
+              {currentUser ? <Download className="w-3.5 h-3.5 text-[#0A0A0A] shrink-0" /> : <Lock className="w-3.5 h-3.5 text-[#0A0A0A] shrink-0" />}
               <span className="whitespace-nowrap">{currentUser ? 'Win64 (.ZIP)' : 'Win64 (Accedi)'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleDownloadClick('mac')}
-              className="py-2.5 px-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 hover:border-cyan-500/50 text-neutral-200 hover:text-white font-mono text-xs transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
+              className="py-2.5 px-2 rounded-sm bg-[#141414] hover:bg-[#1C1C1C] border border-white/[0.12] hover:border-[#FF4D00]/50 text-[#EDEDEB] hover:text-white font-mono text-xs transition-colors duration-200 cursor-pointer flex items-center justify-center gap-1.5 active:scale-95"
               title={currentUser ? `Scarica .ZIP macOS Universal (${plugin.macZipFileSize || '10 MB'})` : 'Registrazione gratuita obbligatoria per scaricare'}
             >
-              {currentUser ? <Download className="w-3.5 h-3.5 text-cyan-400 shrink-0" /> : <Lock className="w-3.5 h-3.5 text-cyan-400 shrink-0" />}
+              {currentUser ? <Download className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" /> : <Lock className="w-3.5 h-3.5 text-[#FF4D00] shrink-0" />}
               <span className="whitespace-nowrap">{currentUser ? 'macOS (.ZIP)' : 'macOS (Accedi)'}</span>
             </button>
           </div>
@@ -262,15 +262,15 @@ export const RackPluginCard: React.FC<RackPluginCardProps> = ({
           <button
             type="button"
             onClick={() => onSelectPlugin(plugin.id)}
-            className="w-full py-2 px-3 rounded-xl bg-neutral-950/80 hover:bg-neutral-900 border border-neutral-800 hover:border-amber-500/40 text-neutral-300 hover:text-amber-300 font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-1.5"
+            className="w-full py-2 px-3 rounded-sm bg-[#141414] hover:bg-[#1C1C1C] border border-white/[0.12] hover:border-[#FF4D00]/50 text-[#EDEDEB] hover:text-[#FF4D00] font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center justify-center gap-1.5"
           >
             <span>SCHEDA TECNICA & CONTROLLI DSP</span>
-            <ExternalLink className="w-3 h-3 text-amber-400/80" />
+            <ExternalLink className="w-3 h-3 text-[#FF4D00]" />
           </button>
         </div>
 
         {/* Platform support info */}
-        <p className="text-[10px] font-mono text-center text-neutral-400 truncate">
+        <p className="text-[10px] font-mono text-center text-[#888885] truncate">
           🪟 Windows 64-bit • 🍏 macOS Universal (M1-M4 & Intel)
         </p>
       </div>

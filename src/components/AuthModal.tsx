@@ -181,28 +181,28 @@ export const AuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-md p-6 sm:p-8 rounded-3xl bg-neutral-950/95 border border-amber-500/40 shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_30px_rgba(245,158,11,0.15)] text-white overflow-hidden"
+        className="relative w-full max-w-md p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.9)] text-[#EDEDEB] overflow-hidden"
         role="dialog"
         aria-modal="true"
       >
         {/* Chassis Sheen Line */}
-        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-amber-400/40 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#FF4D00]/60 to-transparent pointer-events-none" />
 
         {/* Studio Hardware Rivets in corners */}
-        <div className="absolute top-3 left-3 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 flex items-center justify-center">
-          <div className="w-1 h-0.5 bg-neutral-500 rounded-full" />
+        <div className="absolute top-3 left-3 w-2 h-2 rounded-full border border-white/[0.12] bg-[#0A0A0A] pointer-events-none opacity-60 flex items-center justify-center">
+          <div className="w-1 h-0.5 bg-[#888885] rounded-full" />
         </div>
-        <div className="absolute top-3 right-3 w-2 h-2 rounded-full border border-neutral-700 bg-neutral-900 pointer-events-none opacity-40 flex items-center justify-center">
-          <div className="w-1 h-0.5 bg-neutral-500 rounded-full" />
+        <div className="absolute top-3 right-3 w-2 h-2 rounded-full border border-white/[0.12] bg-[#0A0A0A] pointer-events-none opacity-60 flex items-center justify-center">
+          <div className="w-1 h-0.5 bg-[#888885] rounded-full" />
         </div>
 
         {/* Close Button */}
         <button
           type="button"
           onClick={handleClose}
-          className="absolute top-5 right-5 p-2 rounded-xl bg-neutral-900/90 text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors border border-neutral-800 cursor-pointer"
+          className="absolute top-5 right-5 p-2 rounded-sm bg-[#0A0A0A] text-[#888885] hover:text-[#EDEDEB] hover:border-white/30 transition-colors border border-white/[0.12] cursor-pointer"
           aria-label="Chiudi finestra"
         >
           <X className="w-4 h-4" />
@@ -210,7 +210,7 @@ export const AuthModal: React.FC = () => {
 
         {/* Modal Header */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 mx-auto mb-3 shadow-[0_0_15px_rgba(245,158,11,0.15)]">
+          <div className="w-12 h-12 rounded-sm bg-[#FF4D00]/10 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] mx-auto mb-3">
             {mode === 'verify' ? (
               <Mail className="w-6 h-6 animate-pulse" />
             ) : (
@@ -218,24 +218,24 @@ export const AuthModal: React.FC = () => {
             )}
           </div>
 
-          <span className="text-[10px] font-mono tracking-widest uppercase text-amber-400 block mb-1">
+          <span className="text-[10px] font-mono tracking-widest uppercase text-[#FF4D00] block mb-1">
             PORTALE UTENTI 171 STUDIO
           </span>
 
-          <h2 className="text-2xl font-heading font-black text-white">
+          <h2 className="text-2xl font-heading font-black text-[#EDEDEB]">
             {mode === 'login' && 'Accedi al tuo Account'}
             {mode === 'register' && 'Crea il tuo Account'}
             {mode === 'verify' && 'Verifica Indirizzo Email'}
           </h2>
 
           {mode === 'verify' && (
-            <p className="mt-2 text-xs text-neutral-300 font-light">
-              Abbiamo inviato un codice a 6 cifre a <strong className="text-amber-400 font-mono block mt-0.5">{email}</strong>
+            <p className="mt-2 text-xs text-[#B5B5B0] font-light">
+              Abbiamo inviato un codice a 6 cifre a <strong className="text-[#FF4D00] font-mono block mt-0.5">{email}</strong>
             </p>
           )}
 
           {authPromptReason && mode !== 'verify' && (
-            <p className="mt-2 text-xs text-amber-300/90 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20 font-mono">
+            <p className="mt-2 text-xs text-[#EDEDEB] bg-[#FF4D00]/10 p-2.5 rounded-sm border border-[#FF4D00]/30 font-mono">
               {authPromptReason}
             </p>
           )}
@@ -243,12 +243,12 @@ export const AuthModal: React.FC = () => {
 
         {/* Mode Switcher (Hidden during verification screen) */}
         {mode !== 'verify' && (
-          <div className="flex rounded-xl bg-neutral-900/90 p-1 mb-5 border border-neutral-800">
+          <div className="flex rounded-sm bg-[#0A0A0A] p-1 mb-5 border border-white/[0.12]">
             <button
               type="button"
               onClick={() => { setMode('login'); setError(''); setInfoMessage(''); }}
-              className={`flex-1 py-2 text-xs font-mono uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
-                mode === 'login' ? 'bg-amber-500 text-black font-bold shadow-md shadow-amber-500/20' : 'text-neutral-400 hover:text-white'
+              className={`flex-1 py-2 text-xs font-mono uppercase tracking-wider rounded-sm transition-all cursor-pointer ${
+                mode === 'login' ? 'bg-[#FF4D00] text-black font-bold' : 'text-[#888885] hover:text-[#EDEDEB]'
               }`}
             >
               Accedi
@@ -256,8 +256,8 @@ export const AuthModal: React.FC = () => {
             <button
               type="button"
               onClick={() => { setMode('register'); setError(''); setInfoMessage(''); }}
-              className={`flex-1 py-2 text-xs font-mono uppercase tracking-wider rounded-lg transition-all cursor-pointer ${
-                mode === 'register' ? 'bg-amber-500 text-black font-bold shadow-md shadow-amber-500/20' : 'text-neutral-400 hover:text-white'
+              className={`flex-1 py-2 text-xs font-mono uppercase tracking-wider rounded-sm transition-all cursor-pointer ${
+                mode === 'register' ? 'bg-[#FF4D00] text-black font-bold' : 'text-[#888885] hover:text-[#EDEDEB]'
               }`}
             >
               Registrati
@@ -267,15 +267,15 @@ export const AuthModal: React.FC = () => {
 
         {/* Error Alert */}
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-red-950/80 border border-red-500/40 text-red-300 text-xs font-mono flex items-start gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping shrink-0 mt-1" />
+          <div className="mb-4 p-3 rounded-sm bg-[#E52521]/15 border border-[#E52521]/50 text-red-300 text-xs font-mono flex items-start gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E52521] animate-ping shrink-0 mt-1" />
             <span className="flex-1 leading-relaxed">{error}</span>
           </div>
         )}
 
         {/* Info / Success Message */}
         {infoMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-mono flex items-start gap-2">
+          <div className="mb-4 p-3 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/40 text-[#EDEDEB] text-xs font-mono flex items-start gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <span className="flex-1 leading-relaxed">{infoMessage}</span>
           </div>
@@ -286,10 +286,10 @@ export const AuthModal: React.FC = () => {
         {/* ============================================================ */}
         {mode === 'verify' ? (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#120a03] border border-amber-500/50 shadow-[inset_0_0_20px_rgba(245,158,11,0.15)] text-center">
+            <div className="p-4 rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/50 text-center">
               <label 
                 htmlFor="otp-code-input"
-                className="block text-[11px] font-mono text-amber-400/90 uppercase tracking-widest font-bold mb-2"
+                className="block text-[11px] font-mono text-[#FF4D00] uppercase tracking-widest font-bold mb-2"
               >
                 Inserisci il Codice a 6 Cifre
               </label>
@@ -307,23 +307,23 @@ export const AuthModal: React.FC = () => {
                   setOtpCode(cleaned);
                 }}
                 placeholder="000000"
-                className="w-full py-3 px-4 text-center text-3xl sm:text-4xl font-mono font-black tracking-[0.4em] bg-black/80 border-2 border-amber-500/60 focus:border-amber-400 rounded-xl text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-all placeholder:text-neutral-700"
+                className="w-full py-3 px-4 text-center text-3xl sm:text-4xl font-mono font-black tracking-[0.4em] bg-[#141414] border-2 border-[#FF4D00]/60 focus:border-[#FF4D00] rounded-sm text-[#FF4D00] focus:outline-none focus:ring-2 focus:ring-[#FF4D00]/30 transition-all placeholder:text-neutral-700"
               />
 
-              <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-neutral-400 mt-2">
-                <Clock className="w-3 h-3 text-amber-500" />
+              <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono text-[#888885] mt-2">
+                <Clock className="w-3 h-3 text-[#FF4D00]" />
                 <span>Codice valido per 15 minuti</span>
               </div>
 
               {previewCode && (
-                <div className="mt-3 p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-neutral-300">
-                    Codice inviato: <strong className="text-amber-400 tracking-wider font-bold">{previewCode}</strong>
+                <div className="mt-3 p-2 rounded-sm bg-[#FF4D00]/10 border border-[#FF4D00]/30 flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-[#B5B5B0]">
+                    Codice inviato: <strong className="text-[#FF4D00] tracking-wider font-bold">{previewCode}</strong>
                   </span>
                   <button
                     type="button"
                     onClick={() => setOtpCode(previewCode)}
-                    className="px-2 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-bold text-[10px] uppercase transition-all cursor-pointer"
+                    className="px-2 py-0.5 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-black font-bold text-[10px] uppercase transition-all cursor-pointer"
                   >
                     Inserisci
                   </button>
@@ -344,15 +344,15 @@ export const AuthModal: React.FC = () => {
             </StudioButton>
 
             {/* Resend & Edit Email Controls */}
-            <div className="pt-3 border-t border-neutral-900 flex flex-col gap-2 text-center">
+            <div className="pt-3 border-t border-white/[0.12] flex flex-col gap-2 text-center">
               <button
                 type="button"
                 onClick={handleResendOtp}
                 disabled={resendCooldown > 0 || isLoading}
                 className={`text-xs font-mono transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                   resendCooldown > 0
-                    ? 'text-neutral-500 cursor-not-allowed'
-                    : 'text-amber-400 hover:text-amber-300 underline'
+                    ? 'text-[#888885] cursor-not-allowed'
+                    : 'text-[#FF4D00] hover:text-[#E52521] underline'
                 }`}
               >
                 <RotateCcw className="w-3 h-3" />
@@ -367,7 +367,7 @@ export const AuthModal: React.FC = () => {
                 type="button"
                 onClick={handleBackToRegister}
                 disabled={isLoading}
-                className="text-xs font-mono text-neutral-400 hover:text-white transition-colors cursor-pointer flex items-center justify-center gap-1"
+                className="text-xs font-mono text-[#888885] hover:text-[#EDEDEB] transition-colors cursor-pointer flex items-center justify-center gap-1"
               >
                 <ArrowLeft className="w-3 h-3" />
                 <span>Indirizzo errato? Modifica email</span>
@@ -402,7 +402,7 @@ export const AuthModal: React.FC = () => {
                 leftIcon={<Mail className="w-4 h-4" />}
               />
               {mode === 'register' && (
-                <p className="text-[10px] font-mono text-neutral-400 mt-1 flex items-center gap-1">
+                <p className="text-[10px] font-mono text-[#888885] mt-1 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
                   <span>Riceverai un codice a 6 cifre per convalidare l'email. Email usa-e-getta bloccate.</span>
                 </p>
@@ -420,15 +420,15 @@ export const AuthModal: React.FC = () => {
             />
 
             {mode === 'register' && (
-              <div className="p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 hover:border-amber-500/40 transition-colors">
+              <div className="p-3 rounded-sm bg-[#0A0A0A] border border-white/[0.12] hover:border-[#FF4D00]/50 transition-colors">
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={privacyAccepted}
                     onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded border-neutral-700 bg-neutral-900 text-amber-500 focus:ring-amber-500/40 cursor-pointer shrink-0 accent-amber-500"
+                    className="mt-0.5 w-4 h-4 rounded-sm border-white/[0.12] bg-[#0A0A0A] text-[#FF4D00] focus:ring-[#FF4D00]/40 cursor-pointer shrink-0 accent-[#FF4D00]"
                   />
-                  <span className="text-[11px] text-neutral-300 leading-relaxed">
+                  <span className="text-[11px] text-[#B5B5B0] leading-relaxed">
                     Accetto la{' '}
                     <button
                       type="button"
@@ -436,11 +436,11 @@ export const AuthModal: React.FC = () => {
                         closeAuthModal();
                         window.location.hash = 'privacy-termini';
                       }}
-                      className="text-amber-400 underline hover:text-amber-300 font-semibold cursor-pointer"
+                      className="text-[#FF4D00] underline hover:text-[#E52521] font-semibold cursor-pointer"
                     >
                       Privacy Policy &amp; Termini e Condizioni
                     </button>{' '}
-                    per la creazione dell&apos;account artista. <span className="text-amber-400">*</span>
+                    per la creazione dell&apos;account artista. <span className="text-[#FF4D00]">*</span>
                   </span>
                 </label>
               </div>
@@ -470,19 +470,19 @@ export const AuthModal: React.FC = () => {
               onClick={handleGoogleSignIn}
               className="w-full"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <Sparkles className="w-3.5 h-3.5 text-[#FF4D00]" />
               <span>Accedi con Google (Verifica Istantanea)</span>
             </StudioButton>
           </div>
         )}
 
         {/* Security Notice for Studio Master */}
-        <div className="mt-6 pt-4 border-t border-neutral-900 text-center">
-          <p className="text-[11px] font-mono text-neutral-400 flex items-center justify-center gap-1.5">
-            <Shield className="w-3.5 h-3.5 text-amber-400" />
-            <span>Pannello Master riservato a <strong className="text-white">{MASTER_EMAIL}</strong></span>
+        <div className="mt-6 pt-4 border-t border-white/[0.12] text-center">
+          <p className="text-[11px] font-mono text-[#888885] flex items-center justify-center gap-1.5">
+            <Shield className="w-3.5 h-3.5 text-[#FF4D00]" />
+            <span>Pannello Master riservato a <strong className="text-[#EDEDEB]">{MASTER_EMAIL}</strong></span>
           </p>
-          <p className="text-[10px] font-mono text-neutral-500 mt-1">
+          <p className="text-[10px] font-mono text-[#888885] mt-1">
             Per accedere come Amministratore Studio usa il pulsante <strong>"Accedi con Google"</strong> con l'account ufficiale dello studio.
           </p>
         </div>

@@ -42,45 +42,45 @@ export const HardwareLockedModal: React.FC<HardwareLockedModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/90 animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-neutral-950 border-2 border-amber-500/60 shadow-[0_0_60px_rgba(245,158,11,0.3)] p-5 sm:p-8 text-neutral-100 flex flex-col justify-between"
+        className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-sm bg-[#0A0A0A] border border-[#FF4D00]/50 shadow-[0_24px_60px_rgba(0,0,0,0.95)] p-5 sm:p-8 text-[#EDEDEB] flex flex-col justify-between"
         role="dialog"
         aria-modal="true"
         aria-labelledby="locked-modal-title"
       >
         {/* Chassis Corner Rivets / Rack Mount Screws */}
-        <div className="absolute top-3 left-3 w-2.5 h-2.5 rounded-full bg-neutral-700 border border-neutral-900 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-900 rotate-45" />
+        <div className="absolute top-3 left-3 w-2.5 h-2.5 rounded-full bg-[#141414] border border-white/[0.12] shadow-inner flex items-center justify-center pointer-events-none">
+          <div className="w-1.5 h-0.5 bg-[#888885]/50 rotate-45" />
         </div>
-        <div className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-neutral-700 border border-neutral-900 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-900 -rotate-45" />
+        <div className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-[#141414] border border-white/[0.12] shadow-inner flex items-center justify-center pointer-events-none">
+          <div className="w-1.5 h-0.5 bg-[#888885]/50 -rotate-45" />
         </div>
-        <div className="absolute bottom-3 left-3 w-2.5 h-2.5 rounded-full bg-neutral-700 border border-neutral-900 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-900 -rotate-45" />
+        <div className="absolute bottom-3 left-3 w-2.5 h-2.5 rounded-full bg-[#141414] border border-white/[0.12] shadow-inner flex items-center justify-center pointer-events-none">
+          <div className="w-1.5 h-0.5 bg-[#888885]/50 -rotate-45" />
         </div>
-        <div className="absolute bottom-3 right-3 w-2.5 h-2.5 rounded-full bg-neutral-700 border border-neutral-900 shadow-inner flex items-center justify-center pointer-events-none">
-          <div className="w-1.5 h-0.5 bg-neutral-900 rotate-45" />
+        <div className="absolute bottom-3 right-3 w-2.5 h-2.5 rounded-full bg-[#141414] border border-white/[0.12] shadow-inner flex items-center justify-center pointer-events-none">
+          <div className="w-1.5 h-0.5 bg-[#888885]/50 rotate-45" />
         </div>
 
         {/* Header with Close Button */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0 shadow-[0_0_20px_rgba(245,158,11,0.25)]">
+            <div className="w-12 h-12 rounded-sm bg-[#FF4D00]/15 border border-[#FF4D00]/40 flex items-center justify-center text-[#FF4D00] shrink-0">
               <Lock className="w-6 h-6 animate-pulse" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/40">
+                <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-sm bg-[#FF4D00]/15 text-[#FF4D00] font-bold border border-[#FF4D00]/40">
                   PROGRAMMA DI SBLOCCO SETTIMANALE
                 </span>
                 {plugin.unlockWeek && (
-                  <span className="text-[10px] font-mono text-neutral-400">
+                  <span className="text-[10px] font-mono text-[#888885]">
                     SETTIMANA {plugin.unlockWeek}
                   </span>
                 )}
               </div>
-              <h3 id="locked-modal-title" className="text-xl sm:text-2xl font-heading font-black text-white mt-1">
+              <h3 id="locked-modal-title" className="text-xl sm:text-2xl font-heading font-black text-[#EDEDEB] mt-1">
                 {plugin.name}
               </h3>
             </div>
@@ -89,80 +89,80 @@ export const HardwareLockedModal: React.FC<HardwareLockedModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors cursor-pointer"
+            className="p-2 rounded-sm text-[#888885] hover:text-[#EDEDEB] hover:bg-[#141414] border border-transparent hover:border-white/[0.12] transition-colors cursor-pointer"
             aria-label="Chiudi avviso sblocco"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Vintage Amber CRT Countdown Display */}
-        <div className="my-3 p-4 sm:p-5 rounded-2xl bg-[#120a03] border border-amber-600/60 shadow-[inset_0_0_25px_rgba(245,158,11,0.18)]">
-          <div className="flex items-center justify-between text-[11px] font-mono text-amber-400/90 uppercase tracking-widest pb-3 border-b border-amber-500/20 mb-3">
+        {/* Hardware Calibration Countdown Display */}
+        <div className="my-3 p-4 sm:p-5 rounded-sm bg-[#141414] border border-[#FF4D00]/40">
+          <div className="flex items-center justify-between text-[11px] font-mono text-[#FF4D00] uppercase tracking-widest pb-3 border-b border-white/[0.12] mb-3">
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5" />
               TEMPO RIMANENTE AL RILASCIO
             </span>
-            <span className="text-amber-500/80 font-bold">171 STUDIO CALIBRATION</span>
+            <span className="text-[#E52521] font-bold">171 STUDIO CALIBRATION</span>
           </div>
 
           {countdown ? (
             <div className="grid grid-cols-4 gap-2 sm:gap-3 text-center">
-              <div className="p-2.5 sm:p-3 rounded-xl bg-black/70 border border-amber-500/30">
-                <span className="block text-2xl sm:text-3xl font-mono font-black text-amber-400 tracking-wider">
+              <div className="p-2.5 sm:p-3 rounded-sm bg-[#0A0A0A] border border-white/[0.12]">
+                <span className="block text-2xl sm:text-3xl font-mono font-black text-[#FF4D00] tracking-wider">
                   {String(countdown.days).padStart(2, '0')}
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-amber-500/80 tracking-widest font-bold">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-[#888885] tracking-widest font-bold">
                   GIORNI
                 </span>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-black/70 border border-amber-500/30">
-                <span className="block text-2xl sm:text-3xl font-mono font-black text-amber-400 tracking-wider">
+              <div className="p-2.5 sm:p-3 rounded-sm bg-[#0A0A0A] border border-white/[0.12]">
+                <span className="block text-2xl sm:text-3xl font-mono font-black text-[#FF4D00] tracking-wider">
                   {String(countdown.hours).padStart(2, '0')}
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-amber-500/80 tracking-widest font-bold">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-[#888885] tracking-widest font-bold">
                   ORE
                 </span>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-black/70 border border-amber-500/30">
-                <span className="block text-2xl sm:text-3xl font-mono font-black text-amber-400 tracking-wider">
+              <div className="p-2.5 sm:p-3 rounded-sm bg-[#0A0A0A] border border-white/[0.12]">
+                <span className="block text-2xl sm:text-3xl font-mono font-black text-[#FF4D00] tracking-wider">
                   {String(countdown.minutes).padStart(2, '0')}
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-amber-500/80 tracking-widest font-bold">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-[#888885] tracking-widest font-bold">
                   MINUTI
                 </span>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl bg-black/70 border border-amber-500/30">
-                <span className="block text-2xl sm:text-3xl font-mono font-black text-amber-300 tracking-wider animate-pulse">
+              <div className="p-2.5 sm:p-3 rounded-sm bg-[#0A0A0A] border border-white/[0.12]">
+                <span className="block text-2xl sm:text-3xl font-mono font-black text-[#E52521] tracking-wider animate-pulse">
                   {String(countdown.seconds).padStart(2, '0')}
                 </span>
-                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-amber-500/80 tracking-widest font-bold">
+                <span className="text-[9px] sm:text-[10px] font-mono uppercase text-[#888885] tracking-widest font-bold">
                   SECONDI
                 </span>
               </div>
             </div>
           ) : (
-            <div className="py-4 text-center font-mono text-amber-400 text-sm">
+            <div className="py-4 text-center font-mono text-[#FF4D00] text-sm">
               Sblocco in arrivo a breve!
             </div>
           )}
 
           {plugin.unlockDate && (
-            <p className="text-center text-xs font-mono text-amber-200/90 mt-3 pt-2 border-t border-amber-500/15">
-              Data ufficiale sblocco: <strong className="text-amber-300 capitalize">{formatUnlockDate(plugin.unlockDate)}</strong>
+            <p className="text-center text-xs font-mono text-[#888885] mt-3 pt-2 border-t border-white/[0.12]">
+              Data ufficiale sblocco: <strong className="text-[#EDEDEB] capitalize">{formatUnlockDate(plugin.unlockDate)}</strong>
             </p>
           )}
         </div>
 
         {/* Description & Transparency Note */}
-        <div className="space-y-2.5 text-xs sm:text-sm text-neutral-300 font-light leading-relaxed mb-6">
+        <div className="space-y-2.5 text-xs sm:text-sm text-[#EDEDEB]/85 font-light leading-relaxed mb-6">
           <p>
             Questo plugin fa parte del nostro programma di <strong>sblocco progressivo settimanale</strong> per celebrare il <strong>Major Update V2.0.0</strong>.
           </p>
-          <div className="p-3 rounded-xl bg-neutral-900/70 border border-neutral-800 text-xs font-mono text-neutral-400 flex items-start gap-2">
+          <div className="p-3 rounded-sm bg-[#141414] border border-white/[0.12] text-xs font-mono text-[#888885] flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
             <span>
-              Allo scadere del countdown, il download singolo gratuito per <strong>Windows 64-bit VST3</strong> e <strong>macOS AU/VST3</strong> sarà immediatamente sbloccato senza restrizioni.
+              Allo scadere del countdown, il download singolo gratuito per <strong className="text-[#EDEDEB]">Windows 64-bit VST3</strong> e <strong className="text-[#EDEDEB]">macOS AU/VST3</strong> sarà immediatamente sbloccato senza restrizioni.
             </span>
           </div>
         </div>
@@ -176,7 +176,7 @@ export const HardwareLockedModal: React.FC<HardwareLockedModalProps> = ({
                 onClose();
                 onExploreAvailable();
               }}
-              className="w-full sm:flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-heading font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 cursor-pointer"
+              className="w-full sm:flex-1 py-3 px-4 rounded-sm bg-[#FF4D00] hover:bg-[#E52521] text-[#0A0A0A] font-heading font-bold text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Vedi Plugin Già Disponibili</span>
               <ArrowRight className="w-4 h-4" />
@@ -186,7 +186,7 @@ export const HardwareLockedModal: React.FC<HardwareLockedModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full sm:w-auto py-3 px-5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white font-mono text-xs uppercase tracking-wider border border-neutral-800 transition-colors cursor-pointer"
+            className="w-full sm:w-auto py-3 px-5 rounded-sm bg-[#141414] hover:bg-[#1A1A1A] text-[#EDEDEB] font-mono text-xs uppercase tracking-wider border border-white/[0.12] transition-colors cursor-pointer"
           >
             Chiudi
           </button>
