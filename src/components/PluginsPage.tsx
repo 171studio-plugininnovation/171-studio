@@ -650,7 +650,7 @@ export const PluginsPage: React.FC<PluginsPageProps> = ({
                       <span className="text-[10px] font-mono uppercase text-[#888885] block">
                         Seleziona importo o Donazione Libera:
                       </span>
-                      <div className="grid grid-cols-4 gap-2 text-xs font-mono">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
                         {[
                           { label: '20 € (Lifetime)', val: 20 },
                           { label: '10 €', val: 10 },

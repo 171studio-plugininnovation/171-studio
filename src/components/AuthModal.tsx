@@ -181,9 +181,9 @@ export const AuthModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 overflow-y-auto animate-in fade-in duration-200">
       <div 
-        className="relative w-full max-w-md p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.9)] text-[#EDEDEB] overflow-hidden"
+        className="relative w-full max-w-md max-h-[90vh] overflow-y-auto p-6 sm:p-8 rounded-sm bg-[#141414] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.9)] text-[#EDEDEB]"
         role="dialog"
         aria-modal="true"
       >

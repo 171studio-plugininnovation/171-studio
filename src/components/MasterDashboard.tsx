@@ -9,6 +9,7 @@ import {
   Sliders, Music, Monitor, Smartphone, Tablet, Truck, Bug, Wrench, Globe, Heart, Users, ShieldAlert, Landmark, Camera
 } from 'lucide-react';
 import { useStudio, isIgnoredUserEmail } from '../context/StudioContext';
+import { isSafeExternalUrl } from '../utils/security';
 import { PageId } from '../types';
 import { HeroHome } from './HeroHome';
 import { BookingSessionPage } from './BookingSessionPage';
@@ -3182,7 +3183,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
                    key={`${wrk.side}-${idx}`}
                    className="p-3 rounded-sm bg-[#141414] border border-white/[0.12] space-y-2"
                  >
-                   <div className="grid grid-cols-6 gap-2">
+                   <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
                      <input
                        type="text"
                        value={wrk.side}
@@ -8595,8 +8596,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  <button
  type="button"
  onClick={() => {
- if (log.gmailWebComposeUrl) {
- window.open(log.gmailWebComposeUrl, '_blank');
+ if (log.gmailWebComposeUrl && isSafeExternalUrl(log.gmailWebComposeUrl)) {
+ window.open(log.gmailWebComposeUrl, '_blank', 'noopener,noreferrer');
  } else {
  openGmailWebCompose(log.bookingId, log.type === 'PRENOTAZIONE_CONFERMATA' ? 'confirmation' : 'receipt');
  }
@@ -9230,7 +9231,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  <div className="flex items-center justify-end gap-2">
  <button
  type="button"
- onClick={() => window.open(getGmailWebComposeUrl(u.email, `171 Studio Messina — Contatto per ${u.name}`, `Gentile ${u.name},\n\n`), '_blank')}
+ onClick={() => window.open(getGmailWebComposeUrl(u.email, `171 Studio Messina — Contatto per ${u.name}`, `Gentile ${u.name},\n\n`), '_blank', 'noopener,noreferrer')}
  className="px-2.5 py-1.5 rounded-sm bg-[#1C1C1C] hover:bg-[#262626] text-[#EDEDEB]/80 text-[11px] font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
  title="Apri Gmail Web per scrivere a questo utente"
  >
@@ -9532,7 +9533,9 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({ onClose }) => 
  <button
  type="button"
  onClick={() => {
- window.open(selectedBookingDossier.driveDeliveryUrl, '_blank');
+ if (selectedBookingDossier.driveDeliveryUrl && isSafeExternalUrl(selectedBookingDossier.driveDeliveryUrl)) {
+ window.open(selectedBookingDossier.driveDeliveryUrl, '_blank', 'noopener,noreferrer');
+ }
  confirmBookingDriveDownload(selectedBookingDossier.id, 'master');
  }}
  className="px-3.5 py-2 rounded-sm bg-[#1C1C1C] hover:bg-[#262626] text-[#EDEDEB] text-xs flex items-center gap-1 cursor-pointer border border-white/[0.12] shrink-0"

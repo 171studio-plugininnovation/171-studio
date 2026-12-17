@@ -5,6 +5,8 @@
  * Prevents junk, burner, fake, and disposable emails from registering accounts.
  */
 
+import { escapeHtml } from './security';
+
 // Comprehensive blacklist of known temporary, burner, and disposable email providers
 export const DISPOSABLE_DOMAINS = new Set<string>([
   '10minutemail.com',
@@ -413,10 +415,10 @@ Sito Web: https://171studio.it
           <tr>
             <td style="padding:32px 36px;">
               <p style="font-size:15px;color:#e5e7eb;margin:0 0 16px 0;line-height:1.6;">
-                Ciao <strong style="color:#ffffff;">${name}</strong>,
+                Ciao <strong style="color:#ffffff;">${escapeHtml(name)}</strong>,
               </p>
               <p style="font-size:14px;color:#9ca3af;margin:0 0 24px 0;line-height:1.6;">
-                Grazie per esserti unito alla community di <strong>171 Studio</strong> e alla nostra divisione software <strong>171PluginInnovation</strong>. Per proteggere la sicurezza della piattaforma ed evitare registrazioni spam, ti chiediamo di confermare che questa casella di posta (<span style="color:#fbbf24;">${email}</span>) appartenga a te.
+                Grazie per esserti unito alla community di <strong>171 Studio</strong> e alla nostra divisione software <strong>171PluginInnovation</strong>. Per proteggere la sicurezza della piattaforma ed evitare registrazioni spam, ti chiediamo di confermare che questa casella di posta (<span style="color:#fbbf24;">${escapeHtml(email)}</span>) appartenga a te.
               </p>
 
               <!-- OTP Code Box -->

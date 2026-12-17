@@ -65,42 +65,42 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => onNavigate('home')}
-                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] rounded-sm cursor-pointer"
               >
                 Frontpage
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('chi-siamo')}
-                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] rounded-sm cursor-pointer"
               >
                 Studio &amp; Gear
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('prenota-sessione')}
-                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] rounded-sm cursor-pointer"
               >
                 Prenota Sessione
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('plugin-innovation')}
-                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] rounded-sm cursor-pointer"
               >
                 171PluginInnovation
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('strumenti-online')}
-                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none cursor-pointer"
+                className="text-left hover:text-[#FF4D00] switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] rounded-sm cursor-pointer"
               >
                 Key &amp; BPM Finder
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('il-mio-account')}
-                className="text-left text-[#EDEDEB] hover:text-[#FF4D00] switch-transition focus:outline-none font-semibold cursor-pointer"
+                className="text-left text-[#EDEDEB] hover:text-[#FF4D00] switch-transition focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FF4D00] rounded-sm font-semibold cursor-pointer"
               >
                 Il Mio Account
               </button>
