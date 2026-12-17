@@ -7,13 +7,16 @@ interface MotherOfPearlDisc3DProps {
 }
 
 /**
- * Generates procedural organic nacre (mother-of-pearl) albedo + bump textures
- * with layered pearl-white calcium-carbonate bands and fine micro-grain.
+ * Generates high-contrast organic mother-of-pearl (madreperla) textures:
+ * - Domain-warped flowing nacre veins (rose, aqua, champagne, pearl-ivory)
+ * - Sculpted bump map for physical ridge highlights
+ * - Roughness & iridescence-thickness maps so reflections sweep across veins as the disc spins
  */
-function createNacreTextures(): {
+function createHyperRealisticNacreTextures(): {
   albedoMap: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
   thicknessMap: THREE.CanvasTexture;
+  roughnessMap: THREE.CanvasTexture;
 } {
   const size = 512;
 
@@ -32,10 +35,16 @@ function createNacreTextures(): {
   thickCanvas.height = size;
   const tCtx = thickCanvas.getContext('2d');
 
-  if (aCtx && bCtx && tCtx) {
+  const roughCanvas = document.createElement('canvas');
+  roughCanvas.width = size;
+  roughCanvas.height = size;
+  const rCtx = roughCanvas.getContext('2d');
+
+  if (aCtx && bCtx && tCtx && rCtx) {
     const aImg = aCtx.createImageData(size, size);
     const bImg = bCtx.createImageData(size, size);
     const tImg = tCtx.createImageData(size, size);
+    const rImg = rCtx.createImageData(size, size);
 
     const cx = size / 2;
     const cy = size / 2;
@@ -47,17 +56,32 @@ function createNacreTextures(): {
         const r = Math.sqrt(dx * dx + dy * dy);
         const angle = Math.atan2(dy, dx);
 
-        // Organic layered nacre wave interference
-        const swirl1 = Math.sin(r * 14.0 + Math.sin(angle * 3.0 + r * 4.0) * 1.4);
-        const swirl2 = Math.cos(dx * 7.5 - dy * 6.2 + Math.sin(r * 9.0) * 1.2);
-        const swirl3 = Math.sin(angle * 5.0 + r * 11.0 + swirl1 * 0.8);
-        const nacreWave = swirl1 * 0.45 + swirl2 * 0.35 + swirl3 * 0.2;
+        // Domain warping for organic shell / nacre growth bands & veins
+        const warpX =
+          dx +
+          0.22 * Math.sin(dy * 5.2 + r * 3.1) +
+          0.11 * Math.cos(dx * 8.4 - dy * 6.7);
+        const warpY =
+          dy +
+          0.22 * Math.cos(dx * 5.4 - r * 2.8) +
+          0.11 * Math.sin(dy * 7.9 + dx * 6.1);
 
-        // Subtle creamy-pearl base with delicate mineral variation
-        const baseLuma = 242 + nacreWave * 10;
-        const rCol = Math.min(255, Math.max(222, baseLuma + swirl2 * 4));
-        const gCol = Math.min(255, Math.max(222, baseLuma + swirl1 * 3));
-        const bCol = Math.min(255, Math.max(224, baseLuma + swirl3 * 5));
+        const band1 = Math.sin(warpX * 9.5 + warpY * 6.2 + Math.sin(r * 7.0) * 1.6);
+        const band2 = Math.cos(warpY * 12.0 - warpX * 7.5 + Math.cos(angle * 3.0) * 1.3);
+        const fineVein = Math.pow(Math.abs(Math.sin(warpX * 16.0 + band1 * 2.2)), 0.55);
+        const darkVeinMask = Math.pow(Math.max(0, 1 - Math.abs(band1 * 0.6 + band2 * 0.4)), 4.0);
+
+        // Iridescent nacre pastel tinting (pearl-white, rose-quartz, aqua-mint, champagne, silver-lilac)
+        const phase = band1 * 1.9 + band2 * 1.5 + r * 2.4;
+        const iridescenceR = Math.sin(phase) * 26;
+        const iridescenceG = Math.sin(phase + 2.094) * 24;
+        const iridescenceB = Math.sin(phase + 4.188) * 28;
+
+        // Warm pearl-white base with clear mineral veins
+        const base = 236 - darkVeinMask * 42 + fineVein * 14;
+        const rCol = Math.min(255, Math.max(165, base + iridescenceR + 6));
+        const gCol = Math.min(255, Math.max(165, base + iridescenceG + 4));
+        const bCol = Math.min(255, Math.max(170, base + iridescenceB + 8));
 
         const idx = (y * size + x) * 4;
         aImg.data[idx] = rCol;
@@ -65,25 +89,39 @@ function createNacreTextures(): {
         aImg.data[idx + 2] = bCol;
         aImg.data[idx + 3] = 255;
 
-        // Fine organic ridge height for physical specular/iridescent breakup
-        const bumpVal = Math.min(255, Math.max(0, 128 + nacreWave * 56));
+        // Strong sculpted ridge height so specular light traces the veins
+        const bumpVal = Math.min(
+          255,
+          Math.max(0, 128 + band1 * 55 + band2 * 35 - darkVeinMask * 45)
+        );
         bImg.data[idx] = bumpVal;
         bImg.data[idx + 1] = bumpVal;
         bImg.data[idx + 2] = bumpVal;
         bImg.data[idx + 3] = 255;
 
-        // Iridescence thickness variation map (drives shifting rainbow/pearl hues)
-        const thickVal = Math.min(255, Math.max(20, 130 + (swirl1 * 0.55 + swirl3 * 0.45) * 110));
+        // High-contrast thin-film thickness map for shifting rainbow/pearl reflections
+        const thickVal = Math.min(
+          255,
+          Math.max(10, 128 + (band1 * 0.5 + band2 * 0.5) * 120)
+        );
         tImg.data[idx] = thickVal;
         tImg.data[idx + 1] = thickVal;
         tImg.data[idx + 2] = thickVal;
         tImg.data[idx + 3] = 255;
+
+        // Glossy ridges vs slightly satin veins
+        const roughVal = Math.min(255, Math.max(20, 38 + darkVeinMask * 110));
+        rImg.data[idx] = roughVal;
+        rImg.data[idx + 1] = roughVal;
+        rImg.data[idx + 2] = roughVal;
+        rImg.data[idx + 3] = 255;
       }
     }
 
     aCtx.putImageData(aImg, 0, 0);
     bCtx.putImageData(bImg, 0, 0);
     tCtx.putImageData(tImg, 0, 0);
+    rCtx.putImageData(rImg, 0, 0);
   }
 
   const albedoMap = new THREE.CanvasTexture(albedoCanvas);
@@ -96,12 +134,15 @@ function createNacreTextures(): {
   const thicknessMap = new THREE.CanvasTexture(thickCanvas);
   thicknessMap.needsUpdate = true;
 
-  return { albedoMap, bumpMap, thicknessMap };
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.needsUpdate = true;
+
+  return { albedoMap, bumpMap, thicknessMap, roughnessMap };
 }
 
 /**
- * Hyper-realistic 3D WebGL Mother-of-Pearl (Madreperla) disc with physical
- * thin-film iridescence and shifting reflections as the vinyl spins.
+ * Hyper-realistic 3D WebGL Mother-of-Pearl (Madreperla) disc with bold organic veins,
+ * physical thin-film iridescence, and dynamic reflections as the vinyl spins.
  */
 export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
   isSpinning = true,
@@ -131,7 +172,7 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.12;
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     renderer.domElement.style.display = 'block';
@@ -139,54 +180,57 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-    camera.position.set(0, 0, 4.4);
+    camera.position.set(0, 0, 4.35);
 
-    // Studio Lighting Rig for rich iridescent reflections
-    const ambient = new THREE.AmbientLight(0xffffff, 1.35);
+    // Balanced Studio Lighting Rig so veins stay rich and specular sweeps pop
+    const ambient = new THREE.AmbientLight(0xffffff, 0.95);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 2.2);
-    keyLight.position.set(2.4, 2.8, 3.6);
+    const keyLight = new THREE.DirectionalLight(0xfff8ec, 2.5);
+    keyLight.position.set(2.4, 2.6, 3.2);
     scene.add(keyLight);
 
-    const coolFill = new THREE.DirectionalLight(0xdbeafe, 1.45);
-    coolFill.position.set(-2.8, -1.6, 2.8);
+    const coolFill = new THREE.DirectionalLight(0xc7e8ff, 1.85);
+    coolFill.position.set(-2.6, -1.8, 2.6);
     scene.add(coolFill);
 
-    const roseRim = new THREE.PointLight(0xfce7f3, 3.4, 12);
-    roseRim.position.set(-1.8, 2.2, 2.2);
+    const roseRim = new THREE.PointLight(0xffb8d9, 4.8, 12);
+    roseRim.position.set(-1.9, 2.0, 2.1);
     scene.add(roseRim);
 
-    const aquaRim = new THREE.PointLight(0xccfbf1, 3.0, 12);
-    aquaRim.position.set(2.1, -2.0, 2.1);
+    const aquaRim = new THREE.PointLight(0x88f5e5, 4.4, 12);
+    aquaRim.position.set(2.0, -1.9, 2.1);
     scene.add(aquaRim);
 
-    const { albedoMap, bumpMap, thicknessMap } = createNacreTextures();
+    const goldSpec = new THREE.PointLight(0xffe1a6, 3.8, 10);
+    goldSpec.position.set(0.0, 2.3, 2.4);
+    scene.add(goldSpec);
 
-    // High-segment disc facing camera so iridescence + bump map catch every angle
-    const discGeo = new THREE.CircleGeometry(1.06, 96);
+    const { albedoMap, bumpMap, thicknessMap, roughnessMap } = createHyperRealisticNacreTextures();
+
+    const discGeo = new THREE.CircleGeometry(1.07, 96);
     const nacreMat = new THREE.MeshPhysicalMaterial({
-      color: 0xfbf9f5,
+      color: 0xffffff,
       map: albedoMap,
       bumpMap,
-      bumpScale: 0.018,
-      roughness: 0.13,
-      metalness: 0.06,
+      bumpScale: 0.045,
+      roughnessMap,
+      roughness: 0.24,
+      metalness: 0.12,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.07,
+      clearcoatRoughness: 0.06,
       iridescence: 1.0,
-      iridescenceIOR: 1.62,
-      iridescenceThicknessRange: [180, 740],
+      iridescenceIOR: 1.72,
+      iridescenceThicknessRange: [150, 780],
       iridescenceThicknessMap: thicknessMap,
-      sheen: 0.9,
-      sheenRoughness: 0.22,
-      sheenColor: new THREE.Color(0xfff2e6),
+      sheen: 1.0,
+      sheenRoughness: 0.2,
+      sheenColor: new THREE.Color(0xfff0f6),
       reflectivity: 1.0,
     });
 
     const discMesh = new THREE.Mesh(discGeo, nacreMat);
-    // Subtle 3D tilt so light sweeps across the nacre surface
-    discMesh.rotation.x = -0.05;
+    discMesh.rotation.x = -0.06;
     scene.add(discMesh);
 
     const resize = () => {
@@ -212,7 +256,6 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
 
     let rafId = 0;
     let lastTime = performance.now();
-    // 18s per full revolution matching the SVG circular text spin
     const spinSpeedRadPerSec = (Math.PI * 2) / 18;
 
     const animate = (now: number) => {
@@ -224,19 +267,20 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
         discMesh.rotation.z -= spinSpeedRadPerSec * dt;
       }
 
-      // Sweep studio lights gently + respond to pointer so reflections shimmer continuously
       const t = now * 0.001;
-      keyLight.position.x = Math.cos(t * 0.45) * 2.6 + pointerX * 1.2;
-      keyLight.position.y = Math.sin(t * 0.35) * 2.2 - pointerY * 1.2;
+      keyLight.position.x = Math.cos(t * 0.55) * 2.7 + pointerX * 1.3;
+      keyLight.position.y = Math.sin(t * 0.45) * 2.4 - pointerY * 1.3;
 
-      roseRim.position.x = Math.sin(t * 0.6) * 2.3;
-      roseRim.position.y = Math.cos(t * 0.5) * 2.1;
+      roseRim.position.x = Math.sin(t * 0.7) * 2.3;
+      roseRim.position.y = Math.cos(t * 0.6) * 2.1;
 
-      aquaRim.position.x = Math.cos(t * 0.55 + Math.PI) * 2.3;
-      aquaRim.position.y = Math.sin(t * 0.48 + Math.PI) * 2.1;
+      aquaRim.position.x = Math.cos(t * 0.65 + Math.PI) * 2.3;
+      aquaRim.position.y = Math.sin(t * 0.58 + Math.PI) * 2.1;
 
-      discMesh.rotation.x = THREE.MathUtils.lerp(discMesh.rotation.x, -0.05 + pointerY * 0.06, 0.06);
-      discMesh.rotation.y = THREE.MathUtils.lerp(discMesh.rotation.y, pointerX * 0.06, 0.06);
+      goldSpec.position.x = Math.sin(t * 0.4) * 1.8;
+
+      discMesh.rotation.x = THREE.MathUtils.lerp(discMesh.rotation.x, -0.06 + pointerY * 0.08, 0.08);
+      discMesh.rotation.y = THREE.MathUtils.lerp(discMesh.rotation.y, pointerX * 0.08, 0.08);
 
       renderer.render(scene, camera);
     };
@@ -251,6 +295,7 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
       albedoMap.dispose();
       bumpMap.dispose();
       thicknessMap.dispose();
+      roughnessMap.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -258,5 +303,15 @@ export const MotherOfPearlDisc3D: React.FC<MotherOfPearlDisc3DProps> = ({
     };
   }, []);
 
-  return <div ref={containerRef} className={className} aria-hidden="true" />;
+  return (
+    <div
+      ref={containerRef}
+      className={className}
+      style={{
+        background:
+          'radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(242,216,228,0.85) 36%, rgba(208,238,234,0.85) 68%, rgba(236,228,208,0.92) 100%)',
+      }}
+      aria-hidden="true"
+    />
+  );
 };
