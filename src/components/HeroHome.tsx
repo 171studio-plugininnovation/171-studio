@@ -481,7 +481,7 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
             {/* Realistic 33 RPM Control Room vinyl strictly in z-0 background, centered on 171 STUDIO */}
             <div
               className={`absolute inset-0 z-0 pointer-events-none overflow-hidden transition-opacity duration-700 ${
-                isSpotifyPlaying ? 'opacity-80' : 'opacity-50'
+                isSpotifyPlaying ? 'opacity-85' : 'opacity-60'
               }`}
               aria-hidden="true"
             >
@@ -493,62 +493,103 @@ export const HeroHome: React.FC<HeroHomeProps> = ({
                 }}
               >
                 <div
-                  className="relative w-[175vmax] h-[175vmax] rounded-full will-change-transform animate-spin border border-white/[0.08] shadow-[inset_0_0_120px_rgba(0,0,0,0.95)]"
+                  className="relative w-[195vmax] h-[195vmax] rounded-full will-change-transform animate-spin border border-white/[0.1] shadow-[inset_0_0_140px_rgba(0,0,0,0.95)]"
                   style={{
                     animationDuration: '18s',
                     animationTimingFunction: 'linear',
                     animationPlayState: isSpotifyPlaying ? 'running' : 'paused',
-                    backgroundColor: '#09090B',
+                    backgroundColor: '#08080A',
                     backgroundImage: `
                       conic-gradient(
-                        from 32deg,
+                        from 34deg,
                         transparent 0deg,
-                        rgba(237,237,235,0.13) 14deg,
-                        rgba(255,77,0,0.22) 30deg,
-                        rgba(237,237,235,0.06) 48deg,
+                        rgba(237,237,235,0.16) 14deg,
+                        rgba(255,77,0,0.24) 30deg,
+                        rgba(237,237,235,0.07) 48deg,
                         transparent 74deg,
                         transparent 180deg,
-                        rgba(229,37,33,0.18) 202deg,
-                        rgba(237,237,235,0.11) 220deg,
-                        rgba(255,77,0,0.08) 238deg,
+                        rgba(229,37,33,0.20) 202deg,
+                        rgba(237,237,235,0.13) 220deg,
+                        rgba(255,77,0,0.09) 238deg,
                         transparent 265deg
                       ),
                       radial-gradient(circle at center,
-                        rgba(20,20,20,0) 0%,
-                        rgba(20,20,20,0) 14.5%,
-                        rgba(255,77,0,0.14) 14.7%,
-                        rgba(10,10,11,0.95) 15.1%,
-                        rgba(10,10,11,0.92) 23.8%,
-                        rgba(237,237,235,0.09) 24.0%,
-                        rgba(10,10,11,0.92) 24.3%,
-                        rgba(10,10,11,0.92) 32.8%,
-                        rgba(255,77,0,0.08) 33.0%,
-                        rgba(10,10,11,0.92) 33.3%,
-                        rgba(10,10,11,0.92) 41.8%,
-                        rgba(237,237,235,0.08) 42.0%,
-                        rgba(10,10,11,0.92) 42.3%,
+                        rgba(10,10,11,0) 0%,
+                        rgba(10,10,11,0) 15.8%,
+                        rgba(255,77,0,0.18) 16.0%,
+                        rgba(10,10,11,0.95) 16.4%,
+                        rgba(10,10,11,0.92) 24.5%,
+                        rgba(237,237,235,0.10) 24.7%,
+                        rgba(10,10,11,0.92) 25.0%,
+                        rgba(10,10,11,0.92) 33.4%,
+                        rgba(255,77,0,0.10) 33.6%,
+                        rgba(10,10,11,0.92) 33.9%,
+                        rgba(10,10,11,0.92) 42.2%,
+                        rgba(237,237,235,0.09) 42.4%,
+                        rgba(10,10,11,0.92) 42.7%,
                         rgba(10,10,11,0.98) 50%
                       ),
                       repeating-radial-gradient(
                         circle at center,
-                        rgba(237,237,235,0.055) 0px,
-                        rgba(237,237,235,0.055) 1px,
-                        rgba(10,10,11,0.96) 1px,
-                        rgba(10,10,11,0.96) 3.5px
+                        rgba(237,237,235,0.065) 0px,
+                        rgba(237,237,235,0.065) 1px,
+                        rgba(9,9,11,0.96) 1px,
+                        rgba(9,9,11,0.96) 3.2px
                       )
                     `,
                   }}
                 >
                   {/* Realistic track breaks (matte bands) & run-out groove */}
-                  <div className="absolute inset-[14%] rounded-full border border-[#FF4D00]/25" />
-                  <div className="absolute inset-[22%] rounded-full border border-white/[0.08]" />
-                  <div className="absolute inset-[31%] rounded-full border border-white/[0.07]" />
-                  <div className="absolute inset-[39%] rounded-full border border-[#E52521]/25" />
-                  {/* Center Vinyl Label in Control Room palette */}
-                  <div className="absolute inset-[43.5%] rounded-full bg-[#141414] border border-white/[0.14] flex items-center justify-center shadow-[inset_0_0_24px_rgba(0,0,0,0.85)]">
-                    <div className="w-[74%] h-[74%] rounded-full border border-[#FF4D00]/35 flex items-center justify-center">
-                      <div className="w-3 h-3 rounded-full bg-[#0A0A0A] border border-white/25" />
-                    </div>
+                  <div className="absolute inset-[15.5%] rounded-full border border-[#FF4D00]/25" />
+                  <div className="absolute inset-[23.5%] rounded-full border border-white/[0.09]" />
+                  <div className="absolute inset-[32%] rounded-full border border-white/[0.08]" />
+                  <div className="absolute inset-[39.5%] rounded-full border border-[#E52521]/30" />
+
+                  {/* White Center Vinyl Label with circular "171STUDIO2026" border text */}
+                  <div className="absolute inset-[41.8%] rounded-full bg-[#EDEDEB] border-2 border-[#0A0A0A] flex items-center justify-center shadow-[0_0_40px_rgba(0,0,0,0.9),inset_0_0_20px_rgba(0,0,0,0.12)]">
+                    <svg
+                      viewBox="0 0 200 200"
+                      className="w-full h-full"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <path
+                          id="vinylLabelCirclePath"
+                          d="M 100,100 m -82,0 a 82,82 0 1,1 164,0 a 82,82 0 1,1 -164,0"
+                        />
+                      </defs>
+                      <circle
+                        cx="100"
+                        cy="100"
+                        r="93"
+                        fill="none"
+                        stroke="#0A0A0A"
+                        strokeWidth="1"
+                        strokeOpacity="0.25"
+                      />
+                      <circle
+                        cx="100"
+                        cy="100"
+                        r="68"
+                        fill="none"
+                        stroke="#FF4D00"
+                        strokeWidth="1.2"
+                        strokeOpacity="0.7"
+                      />
+                      <text
+                        fill="#0A0A0A"
+                        fontSize="10.2"
+                        fontWeight="800"
+                        fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                        letterSpacing="2.8"
+                      >
+                        <textPath href="#vinylLabelCirclePath" startOffset="0%">
+                          171STUDIO2026 • 171STUDIO2026 • 171STUDIO2026 •
+                        </textPath>
+                      </text>
+                      <circle cx="100" cy="100" r="14" fill="#0A0A0A" />
+                      <circle cx="100" cy="100" r="18" fill="none" stroke="#E52521" strokeWidth="1.5" />
+                    </svg>
                   </div>
                 </div>
               </div>

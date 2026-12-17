@@ -51,7 +51,7 @@ function MainApp() {
   const [isMasterDashboardOpen, setIsMasterDashboardOpen] = useState(false);
   const scrollProgressRef = useRef<HTMLDivElement | null>(null);
   const { isMaster } = useStudio();
-  const showShellChrome = currentPage !== 'home' || hasEnteredSite;
+  const showShellChrome = currentPage !== 'home' || hasEnteredSite || isMasterDashboardOpen;
 
   // Lightweight scroll progress fallback only when CSS animation-timeline: scroll() is unsupported
   useEffect(() => {
@@ -186,6 +186,7 @@ function MainApp() {
 
   const closeMasterDashboard = () => {
     setIsMasterDashboardOpen(false);
+    setHasEnteredSite(true);
     window.location.hash = currentPage === 'home' ? '' : currentPage;
   };
 
